@@ -1,18 +1,24 @@
 apply plugin: 'application'
 
 
-java.sourceCompatibility = 23
-java.targetCompatibility = 23
+java.sourceCompatibility = 21
+java.targetCompatibility = 21
 if (JavaVersion.current().isJava9Compatible()) {
-        compileJava.options.release.set(23)
+  compileJava.options.release.set(21)
 }
 
-mainClassName = 'ee.taltech.iti0301.server.ServerLauncher'
+mainClassName = 'ee.taltech.examplegame.server.ServerLauncher'
 application.setMainClass(mainClassName)
 eclipse.project.name = appName + '-server'
 
 dependencies {
-  implementation 'com.esotericsoftware:kryonet:2.22.0-RC1'
+  implementation project(':shared')
+  implementation group: 'com.esotericsoftware', name: 'kryonet', version: '2.22.0-RC1'
+  implementation group: 'com.google.code.gson', name: 'gson', version: '2.11.0'
+
+  // you must enable annotation processing in intellij settings.
+  compileOnly 'org.projectlombok:lombok:1.18.36'
+  annotationProcessor 'org.projectlombok:lombok:1.18.36'
 }
 
 jar {
