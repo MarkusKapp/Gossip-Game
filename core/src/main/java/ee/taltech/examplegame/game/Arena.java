@@ -60,7 +60,7 @@ public class Arena {
     }
 
     private void renderMap(SpriteBatch spriteBatch) {
-        spriteBatch.draw(taltechMapTexture, 0, 0, ARENA_UPPER_BOUND_X, ARENA_UPPER_BOUND_Y);
+        //spriteBatch.draw(taltechMapTexture, 0, 0, ARENA_UPPER_BOUND_X, ARENA_UPPER_BOUND_Y);
     }
 
     private void renderPlayers(SpriteBatch spriteBatch) {

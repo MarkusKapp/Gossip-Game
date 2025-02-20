@@ -1,6 +1,7 @@
 
 buildscript {
   repositories {
+    mavenCentral()
     gradlePluginPortal()
   }
   dependencies {
@@ -32,6 +33,7 @@ dependencies {
   implementation "com.badlogicgames.gdx:gdx-backend-lwjgl3:$gdxVersion"
   implementation "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-desktop"
   implementation project(':core')
+  implementation 'org.jbox2d:jbox2d-library:2.2.1.1'
 
   if(enableGraalNative == 'true') {
     implementation "io.github.berstanio:gdx-svmhelper-backend-lwjgl3:$graalHelperVersion"
