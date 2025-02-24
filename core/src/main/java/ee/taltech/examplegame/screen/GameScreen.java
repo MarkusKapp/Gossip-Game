@@ -10,8 +10,12 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.maps.tiled.TmxMapLoader;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
+import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.physics.box2d.Box2DDebugRenderer;
+import com.badlogic.gdx.physics.box2d.World;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import ee.taltech.examplegame.game.Arena;
+import ee.taltech.examplegame.game.Box2DWorldGenerator;
 import ee.taltech.examplegame.game.GameStateManager;
 import ee.taltech.examplegame.game.PlayerInputManager;
 import ee.taltech.examplegame.screen.overlay.Hud;
@@ -33,6 +37,14 @@ public class GameScreen extends ScreenAdapter {
     private final TmxMapLoader mapLoader;
     private final TiledMap map;
     private final OrthogonalTiledMapRenderer renderer;
+
+    //Physics and gravity
+    private final World world;
+    private final Box2DDebugRenderer b2dr;
+    private final Box2DWorldGenerator worldGen;
+
+
+    //
     /**
      * Initialize new GameScreen, where the main gameplay happens.
      *
@@ -55,6 +67,11 @@ public class GameScreen extends ScreenAdapter {
         this.map = mapLoader.load("tester_map.tmx");
         this.renderer = new OrthogonalTiledMapRenderer(map, 1);
 
+
+        //Physics
+        this.world = new World(new Vector2(0, 0), true);
+        this.b2dr = new Box2DDebugRenderer();
+        this.worldGen = new Box2DWorldGenerator(world, map);
     }
 
     /**
@@ -69,7 +86,7 @@ public class GameScreen extends ScreenAdapter {
         Gdx.gl.glClearColor(192 / 255f, 192 / 255f, 192 / 255f, 1); // to get that win 95 look
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 //
-        this.renderer.render();
+
         playerInputManager.handleMovementInput(); // send player movement info to server
         playerInputManager.handleShootingInput(); // send player shooting info to server
         handleScreenNavigation(game); // ESC - navigate back to Title screen
@@ -78,8 +95,12 @@ public class GameScreen extends ScreenAdapter {
         arena.update(currentGameState);  // update players' and bullets' positions
         hud.update(currentGameState);  // update info overlay time, lives etc
 
-        camera.update();
 
+        camera.update();
+        float timeStep = 1 / 60f; // 60 updates per second
+        int velocityIterations = 6; // Recommended for Box2D
+        int positionIterations = 2; // Recommended for Box2D
+        world.step(timeStep, velocityIterations, positionIterations);
         renderer.setView(camera);
         renderer.render();
 
@@ -89,6 +110,9 @@ public class GameScreen extends ScreenAdapter {
         spriteBatch.begin();
         arena.render(spriteBatch);  // all spriteBatch rendering should occur between .begin() and .end()
         spriteBatch.end();
+        this.b2dr.render(world, camera.combined);
+        //Draws lines around bodies for debug, set to false to remove
+        this.b2dr.setDrawBodies(true);
 
         hud.render(); // render the HUD last to ensure it appears on top of all other content
 
