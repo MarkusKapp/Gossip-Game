@@ -12,13 +12,17 @@ import static constant.Constants.*;
 @Setter
 public class Monster {
 
-    private float x = 200;
-    private float y = 200;
+    private float x = 100;
+    private float y = 100;
     private int lives = MONSTER_LIVES_COUNT;
 
     public Monster() {
     }
 
+
+    /**
+     * Returns the current state of the monster, consisting of their position and remaining lives.
+     */
     public MonsterState getState() {
         MonsterState monsterState = new MonsterState();
         monsterState.setX(x);
@@ -29,7 +33,7 @@ public class Monster {
 
     public void decreaseLives() {
         if (lives > 0) {
-            setLives(getLives() - 1);
+            lives--;
         }
     }
 }

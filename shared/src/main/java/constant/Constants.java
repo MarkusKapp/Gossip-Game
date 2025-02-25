@@ -15,7 +15,7 @@ public class Constants {
     public static final float PLAYER_WIDTH_IN_PIXELS = 16;
 
     // monster constants
-    public static final int MONSTER_LIVES_COUNT = 2;
+    public static final int MONSTER_LIVES_COUNT = 10;
     public static final float MONSTER_HEIGHT_IN_PIXELS = 32;
     public static final float MONSTER_WIDTH_IN_PIXELS = 32;
 

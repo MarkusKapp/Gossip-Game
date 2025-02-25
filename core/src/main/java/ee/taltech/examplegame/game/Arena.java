@@ -4,6 +4,7 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import ee.taltech.examplegame.util.Sprites;
 import message.dto.BulletState;
 import message.GameStateMessage;
+import message.dto.MonsterState;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -26,6 +27,7 @@ public class Arena {
     private final List<Player> players = new ArrayList<>();
     private List<BulletState> bullets = new ArrayList<>();
     private Monster monsterRender = new Monster();
+    private Monster monster = new Monster();
 
     /**
      * Update players and bullets, so they are later rendered in the correct position.
@@ -47,6 +49,12 @@ public class Arena {
             player.setX(playerState.getX());
             player.setY(playerState.getY());
         });
+        // Client-side: receiving the monster state and updating the position
+        var monsterState = gameStateMessage.getMonsterState();  // assuming this is the method to get the state from the message
+        monster.setX(monsterState.getX());
+        monster.setY(monsterState.getY());
+
+
 
         this.bullets = gameStateMessage.getBulletStates();
     }
@@ -60,14 +68,14 @@ public class Arena {
         renderMap(spriteBatch);
         renderPlayers(spriteBatch);
         renderBullets(spriteBatch);
-        rendermonster(spriteBatch);
+        renderMonster(spriteBatch);
     }
 
     private void renderMap(SpriteBatch spriteBatch) {
         //spriteBatch.draw(taltechMapTexture, 0, 0, ARENA_UPPER_BOUND_X, ARENA_UPPER_BOUND_Y);
     }
 
-    private void rendermonster(SpriteBatch spriteBatch) {
+    private void renderMonster(SpriteBatch spriteBatch) {
         monsterRender.render(spriteBatch);
     }
 

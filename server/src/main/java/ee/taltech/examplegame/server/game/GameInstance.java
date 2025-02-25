@@ -108,10 +108,10 @@ public class GameInstance extends Thread {
 
             // update bullets, check for collisions and remove out of bounds bullets
             bullets.forEach(Bullet::update);
-            bullets = collisionHandler.handleCollisions(bullets, players);
+            bullets = collisionHandler.handleCollisions(bullets, players, monster);
 
             // construct gameStateMessage
-            var gameStateMessage = gameStateHandler.getGameStateMessage(players, bullets);
+            var gameStateMessage = gameStateHandler.getGameStateMessage(players, bullets, monster);
             // send the state of current game to all connected clients
             connections.forEach(connection -> connection.sendUDP(gameStateMessage));
 

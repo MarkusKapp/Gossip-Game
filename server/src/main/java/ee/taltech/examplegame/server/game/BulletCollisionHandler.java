@@ -25,7 +25,6 @@ import static constant.Constants.MONSTER_WIDTH_IN_PIXELS;
  */
 public class BulletCollisionHandler {
 
-    private static Monster monster = new Monster();
 
     /**
      * Checks for collisions between bullets and players, removes bullets that hit players or moved out of bounds.
@@ -34,29 +33,33 @@ public class BulletCollisionHandler {
      * @param players The list of players to check for collisions.
      * @return A list of remaining bullets after handling collisions.
      */
-    public List<Bullet> handleCollisions(List<Bullet> bullets, List<Player> players) {
+    public List<Bullet> handleCollisions(List<Bullet> bullets, List<Player> players, Monster monster) {
         List<Bullet> bulletsToBeRemoved = new ArrayList<>();
-        for (Player player : players) {
-            Rectangle PlayerhitBox = constructPlayerHitBox(player);
-            for (Bullet bullet : bullets) {
+        Rectangle Monsterhitbox = (monster != null) ? constructMonsterHitBox(monster) : null;
+
+        for (Bullet bullet : bullets) {
+            boolean hitSomething = false;
+
+            for (Player player : players) {
+                Rectangle PlayerhitBox = constructPlayerHitBox(player);
                 if (bullet.getShotById() != player.getId() && PlayerhitBox.contains(bullet.getX(), bullet.getY())) {
                     player.decreaseLives();
                     bulletsToBeRemoved.add(bullet);
                     Log.info("Player with id " + player.getId() + " was hit. " + player.getLives() + " lives left.");
+                    hitSomething = true;
+                    break;
                 }
             }
-        }
 
-        Rectangle Monsterhitbox = constructMonsterHitBox(monster);
-        for (Bullet bullet : bullets) {
-            if (Monsterhitbox.contains(bullet.getX(), bullet.getY())) {
+            if (!hitSomething && monster != null && Monsterhitbox.contains(bullet.getX(), bullet.getY())) {
                 monster.decreaseLives();
                 bulletsToBeRemoved.add(bullet);
             }
         }
 
         bulletsToBeRemoved.addAll(findOutOfBoundsBullets(bullets));
-        bullets.removeAll(bulletsToBeRemoved);  // remove bullets that hit a player or move out of bounds
+        bullets.removeAll(bulletsToBeRemoved);
+
         return bullets;
     }
 
