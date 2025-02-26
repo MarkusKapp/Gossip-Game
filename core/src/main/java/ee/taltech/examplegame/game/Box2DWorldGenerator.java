@@ -37,15 +37,15 @@ public class Box2DWorldGenerator {
 
                 bdef.type = BodyDef.BodyType.StaticBody;
                 bdef.position.set(
-                    (rectangle.getX() + rectangle.getWidth() / 2) / PPM,
-                    (rectangle.getY() + rectangle.getHeight() / 2) / PPM
+                    (rectangle.getX() + rectangle.getWidth() / 2),
+                    (rectangle.getY() + rectangle.getHeight() / 2)
                 );
 
                 body = world.createBody(bdef);
 
                 shape.setAsBox(
-                    rectangle.getWidth() / 2 / PPM,
-                    rectangle.getHeight() / 2 / PPM
+                    rectangle.getWidth() / 2 * PPM,
+                    rectangle.getHeight() / 2 * PPM
                 );
                 fdef.shape = shape;
                 fdef.density = 1.0f; // Set density
