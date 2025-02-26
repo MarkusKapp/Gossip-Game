@@ -1,21 +1,18 @@
-# example-game
+# Team Gossips game
 
 A [libGDX](https://libgdx.com/) project generated with [gdx-liftoff](https://github.com/libgdx/gdx-liftoff).
-
-An example 2D game for a course in TalTech. Project is intended for newcomers to take inspiration from. The example project is a multiplayer game utilizing LibGDX library for the game and Kryonet for server-side networking.
-
-[Excalidraw diagram about the structure of this game](https://excalidraw.com/#json=kq2idkeEMGFr-LRx4AVKx,Qv7z8Ks417BKfwIkaTcV5A)
 
 
 ## Gameplay description
 
-Currently, the server is configured to run only one game instance at a time, with a maximum capacity of two players.
+Currently, the server is configured to run only one game instance at a time, with a maximum capacity of two players. It is supposed to be a Fireboy Watergirl type puzzle game with monster fights at the end of the puzzle but it is far away from that right now. Currently you can shoot at each other or a monster in our custom made worlds in TiledMap.
 
 - On the title screen, press "Start" to begin a new game or "Exit" to close the application.
 - Wait for the second player to join—the game will begin automatically.
 - Both players can move using the WASD keys and shoot bullets using the arrow keys.
-- Each bullet hit decreases the opponent’s lives by 1. The game ends when one player’s lives reach 0.
-- Once the game is over, players can return to the title screen and start a new match.
+- Theres a monster both players can shoot at currently
+- Each bullet hit decreases the opponent’s lives by 1. The game ends when one player’s lives reach 0 or the monster dies from several hits.
+- Once the game is over, you have to close the game and start again to play it.
 
 ## How to run
 
