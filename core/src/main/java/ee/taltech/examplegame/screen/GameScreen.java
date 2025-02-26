@@ -72,6 +72,8 @@ public class GameScreen extends ScreenAdapter {
         this.world = new World(new Vector2(0, 0), true);
         this.b2dr = new Box2DDebugRenderer();
         this.worldGen = new Box2DWorldGenerator(world, map);
+        //Draws lines around bodies for debug, set to false to remove
+        this.b2dr.setDrawBodies(true);
     }
 
     /**
@@ -111,8 +113,7 @@ public class GameScreen extends ScreenAdapter {
         arena.render(spriteBatch);  // all spriteBatch rendering should occur between .begin() and .end()
         spriteBatch.end();
         this.b2dr.render(world, camera.combined);
-        //Draws lines around bodies for debug, set to false to remove
-        this.b2dr.setDrawBodies(true);
+
 
         hud.render(); // render the HUD last to ensure it appears on top of all other content
 
