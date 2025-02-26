@@ -6,4 +6,5 @@ public class Sprites {
     public static final Texture playerTexture = new Texture("sprites/koalio-single.png");
     public static final Texture bulletTexture = new Texture("sprites/bullet.png");
     public static final Texture taltechMapTexture = new Texture("sprites/taltech-map.png");
+    public static final Texture monster = new Texture("sprites/Monster.png");
 }

@@ -21,6 +21,7 @@ import static ee.taltech.examplegame.component.LabelComponents.createLabelWithBa
 
 public class Hud {
 
+
     private static final Integer LABEL_SIZE = 20;
     private static final Integer TABLE_PADDING_TOP = 20;
     public static final Integer GAME_STATUS_LABEL_PADDING_TOP = 150;
@@ -140,6 +141,9 @@ public class Hud {
             } else if (player.getId() != localPLayerId && player.getLives() == 0) {
                 gameStatusLabel.getStyle().fontColor = Color.GREEN;  // Make displayed game status message green
                 gameStatusLabel.setText("You won");
+            } else if (gameState.getMonsterState().getLives() == 0) {
+                gameStatusLabel.getStyle().fontColor = Color.GREEN;  // Make displayed game status message green
+                gameStatusLabel.setText("YALL WON");
             }
         }
     }

@@ -1,12 +1,14 @@
 package ee.taltech.examplegame.server.game;
 
 import ee.taltech.examplegame.server.game.object.Bullet;
+import ee.taltech.examplegame.server.game.object.Monster;
 import ee.taltech.examplegame.server.game.object.Player;
 import lombok.Getter;
 import lombok.Setter;
 import message.GameStateMessage;
 import message.dto.BulletState;
 import message.dto.PlayerState;
+import message.dto.MonsterState;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -26,10 +28,13 @@ public class GameStateHandler {
         }
     }
 
-    public GameStateMessage getGameStateMessage(List<Player> players, List<Bullet> bullets) {
+    public GameStateMessage getGameStateMessage(List<Player> players, List<Bullet> bullets, Monster gameMonster) {
         // get the state of all players
         var playerStates = new ArrayList<PlayerState>();
         players.forEach(player -> playerStates.add(player.getState()));
+
+        var monsterState = gameMonster.getState();
+
 
         // get state of all bullets
         var bulletStates = new ArrayList<BulletState>();
@@ -39,6 +44,7 @@ public class GameStateHandler {
         var gameStateMessage = new GameStateMessage();
         gameStateMessage.setPlayerStates(playerStates);
         gameStateMessage.setBulletStates(bulletStates);
+        gameStateMessage.setMonsterState(monsterState);
         gameStateMessage.setGameTime(Math.round(gameTime));
         gameStateMessage.setAllPlayersHaveJoined(allPlayersHaveJoined);
 

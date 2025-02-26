@@ -4,6 +4,7 @@ import com.esotericsoftware.kryonet.Connection;
 import com.esotericsoftware.minlog.Log;
 import ee.taltech.examplegame.server.game.object.Bullet;
 import ee.taltech.examplegame.server.game.object.Player;
+import ee.taltech.examplegame.server.game.object.Monster;
 import ee.taltech.examplegame.server.listener.ServerListener;
 
 import java.time.Duration;
@@ -32,6 +33,7 @@ public class GameInstance extends Thread {
     private final Set<Connection> connections = new HashSet<>();  // Avoid a connection (player) joining the game twice
     private final List<Player> players = new ArrayList<>();
     private List<Bullet> bullets = new ArrayList<>();
+    private Monster monster = new Monster();
 
     /**
      * Initializes the game instance.
@@ -106,10 +108,10 @@ public class GameInstance extends Thread {
 
             // update bullets, check for collisions and remove out of bounds bullets
             bullets.forEach(Bullet::update);
-            bullets = collisionHandler.handleCollisions(bullets, players);
+            bullets = collisionHandler.handleCollisions(bullets, players, monster);
 
             // construct gameStateMessage
-            var gameStateMessage = gameStateHandler.getGameStateMessage(players, bullets);
+            var gameStateMessage = gameStateHandler.getGameStateMessage(players, bullets, monster);
             // send the state of current game to all connected clients
             connections.forEach(connection -> connection.sendUDP(gameStateMessage));
 
@@ -120,6 +122,12 @@ public class GameInstance extends Thread {
                 connections.forEach(connection -> connection.sendTCP(gameStateMessage));
                 disposeGame();
                 isGameRunning = false;
+            } else if (monster.getLives() == 0) {
+                // Use TCP to ensure that the last gameStateMessage reaches all clients
+                connections.forEach(connection -> connection.sendTCP(gameStateMessage));
+                disposeGame();
+                isGameRunning = false;
+
             }
             // If no players are connected, stop the game loop
             if (connections.isEmpty()) {

@@ -4,6 +4,7 @@ import com.esotericsoftware.kryo.Kryo;
 import message.PlayerShootingMessage;
 import message.dto.BulletState;
 import message.dto.Direction;
+import message.dto.MonsterState;
 import message.dto.PlayerState;
 
 import java.util.ArrayList;
@@ -21,6 +22,7 @@ public class KryoHelper {
         kryo.register(message.GameStateMessage.class);
         kryo.register(PlayerState.class);
         kryo.register(BulletState.class);
+        kryo.register(MonsterState.class);
         kryo.register(PlayerShootingMessage.class);
     }
 }
