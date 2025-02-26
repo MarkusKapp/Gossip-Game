@@ -40,7 +40,7 @@ Learn more about Lombok here: [Introduction to Lombok on GeeksforGeeks](https://
 
 ## Other files and directories
 
-- `assets`: Contains game resources like sprites, images, fonts, and sounds used by the client.
+- `assets`: Contains game resources like sprites, TiedMap Maps, images, backgrounds, fonts, and sounds used by the client.
 - `gradle/wrapper`: No need to modify. Contains files for the Gradle wrapper, ensuring consistent Gradle version across different environments.
 - `.editorconfig`: No need to modify. Defines coding style rules, such as indentation and line endings in the whole project.
 - `.gitattributes`: No need to modify. This .gitattributes file ensures consistent line endings for .bat files.
