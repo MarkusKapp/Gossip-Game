@@ -10,7 +10,7 @@ public class Box2DWorldGenerator {
     private World world;
     private TiledMap map;
 
-    public static final float PPM = 100f; // Pixels Per Meter
+    public static final float PPM = 120f; // Pixels Per Meter
 
     public Box2DWorldGenerator(World world, TiledMap map) {
         if (world == null) {
