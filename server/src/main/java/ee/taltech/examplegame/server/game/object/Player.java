@@ -33,10 +33,13 @@ public class Player {
 
     private final int id;
     private final GameInstance game;
-    private float x = 300, y = 300;
+    private float x = 300f, y = 0f;
     private int lives = PLAYER_LIVES_COUNT;
-    private float gravityForce = Constants.GRAVITY_FORCE;
-    private final float JUMP_HEIGHT = 400f;
+    private float velocityY = 0f;
+    private final float gravity = 0.5f;
+    private final float jumpStrength = 10f;
+
+    private boolean isGrounded = true; // True if the player can jump
 
     /**
      * Initializes a new server-side representation of a Player with a game reference and connection to client-side.
@@ -63,10 +66,9 @@ public class Player {
         if (direction == null) return;
 
         switch (direction) {
-            case UP -> y += 1 * PLAYER_SPEED;
-            case DOWN -> y -= 1 * PLAYER_SPEED;
-            case LEFT -> x -= 1 * PLAYER_SPEED;
-            case RIGHT -> x += 1 * PLAYER_SPEED;
+            case UP -> jump();
+            case LEFT -> moveLeft();
+            case RIGHT -> moveRight();
         }
 
         // enforce arena bounds
@@ -76,11 +78,52 @@ public class Player {
     }
 
     /**
+     * Move left.
+     */
+    public void moveLeft() {
+        if (isGrounded) {
+            x -= 1 * PLAYER_SPEED;
+        } else {
+            x -= 2 * PLAYER_SPEED;
+        }
+    }
+
+    /**
+     * Move right.
+     */
+    public void moveRight() {
+        if (isGrounded) {
+            x += 1 * PLAYER_SPEED;
+        } else {
+            x += 2 * PLAYER_SPEED;
+        }
+    }
+
+
+    /**
+     * Jump.
+     */
+    public void jump() {
+        if (isGrounded) {
+            isGrounded = false;
+            velocityY = jumpStrength;
+        }
+    }
+
+    /**
      * Gravitation on player.
      */
     public void applyGravitation() {
         // Apply gravity
-        y -= gravityForce;
+        if (!isGrounded) {
+            velocityY -= gravity;
+            y += velocityY;
+        }
+
+        if (y == 0f) {
+            velocityY = 0;    // Reset vertical velocity
+            isGrounded = true; // Allow jumping again
+        }
 
         // Set bounds
         x = Math.max(ARENA_LOWER_BOUND_X, Math.min(x, ARENA_UPPER_BOUND_X - PLAYER_WIDTH_IN_PIXELS));
