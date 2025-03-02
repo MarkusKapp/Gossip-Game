@@ -1,6 +1,7 @@
 package ee.taltech.examplegame.server.game.object;
 
 import com.esotericsoftware.kryonet.Connection;
+import constant.Constants;
 import ee.taltech.examplegame.server.game.GameInstance;
 import ee.taltech.examplegame.server.listener.PlayerMovementListener;
 import ee.taltech.examplegame.server.listener.PlayerShootingListener;
@@ -32,8 +33,10 @@ public class Player {
 
     private final int id;
     private final GameInstance game;
-    private float x, y = 0f;
+    private float x = 300, y = 300;
     private int lives = PLAYER_LIVES_COUNT;
+    private float gravityForce = Constants.GRAVITY_FORCE;
+    private final float JUMP_HEIGHT = 400f;
 
     /**
      * Initializes a new server-side representation of a Player with a game reference and connection to client-side.
@@ -48,6 +51,8 @@ public class Player {
         this.connection.addListener(movementListener);
         this.connection.addListener(shootingListener);
     }
+
+
 
     /**
      * Moves the player in the specified direction within the arena bounds.
@@ -68,6 +73,18 @@ public class Player {
         x = Math.max(ARENA_LOWER_BOUND_X, Math.min(x, ARENA_UPPER_BOUND_X - PLAYER_WIDTH_IN_PIXELS));
         y = Math.max(ARENA_LOWER_BOUND_Y, Math.min(y, ARENA_UPPER_BOUND_Y - PLAYER_HEIGHT_IN_PIXELS));
 
+    }
+
+    /**
+     * Gravitation on player.
+     */
+    public void applyGravitation() {
+        // Apply gravity
+        y -= gravityForce;
+
+        // Set bounds
+        x = Math.max(ARENA_LOWER_BOUND_X, Math.min(x, ARENA_UPPER_BOUND_X - PLAYER_WIDTH_IN_PIXELS));
+        y = Math.max(ARENA_LOWER_BOUND_Y, Math.min(y, ARENA_UPPER_BOUND_Y - PLAYER_HEIGHT_IN_PIXELS));
     }
 
     /**

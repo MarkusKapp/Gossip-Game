@@ -115,6 +115,9 @@ public class GameInstance extends Thread {
             // send the state of current game to all connected clients
             connections.forEach(connection -> connection.sendUDP(gameStateMessage));
 
+            // Apply gravitation
+            players.forEach(Player::applyGravitation);
+
 
             // If any player is dead, end the game
             if (players.stream().anyMatch(x -> x.getLives() == 0)) {
