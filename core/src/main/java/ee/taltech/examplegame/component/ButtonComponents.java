@@ -56,7 +56,7 @@ public class ButtonComponents {
         TextButtonStyle style = new TextButton.TextButtonStyle();
         style.fontColor = BLACK;
         style.font = getPixelFont(fontSize);
-        style.up = new TextureRegionDrawable(new TextureRegion(new Texture("button/up.png")));
+        style.up = new TextureRegionDrawable(new TextureRegion(new Texture("button/32.png")));
         style.over = new TextureRegionDrawable(new TextureRegion(new Texture("button/down.png")));
         return style;
     }

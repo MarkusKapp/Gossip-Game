@@ -33,12 +33,18 @@ public class TitleScreen extends ScreenAdapter {
         });
         var exitButton = getButton(20, "Exit", () -> Gdx.app.exit());
 
+        var designCharacterButton = getButton(20, "Design character", () -> {
+            game.setScreen(new DesignCharacterScreen(game));
+        });
+
         // positioning the buttons. you can think of the following as a table (or flexbox) in HTML
         var table = new Table();
         table.setFillParent(true);
         table.add(startButton).padBottom(20);
         table.row();
-        table.add(exitButton);
+        table.add(exitButton).padBottom(20);;
+        table.row();
+        table.add(designCharacterButton);
 
         stage.addActor(table);
     }
