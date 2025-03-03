@@ -1,6 +1,7 @@
 package ee.taltech.examplegame.game;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
 import ee.taltech.examplegame.network.ServerConnection;
 import message.dto.Direction;
 import message.PlayerMovementMessage;
@@ -20,10 +21,9 @@ public class PlayerInputManager {
             movementMessage.setDirection(Direction.LEFT);
         } else if (Gdx.input.isKeyPressed(com.badlogic.gdx.Input.Keys.D)) {
             movementMessage.setDirection(Direction.RIGHT);
-        } else if (Gdx.input.isKeyPressed(com.badlogic.gdx.Input.Keys.W)) {
+        }
+        if (Gdx.input.isKeyPressed(Input.Keys.SPACE)) {
             movementMessage.setDirection(Direction.UP);
-        } else if (Gdx.input.isKeyPressed(com.badlogic.gdx.Input.Keys.S)) {
-            movementMessage.setDirection(Direction.DOWN);
         }
 
         // don't send anything if player is not moving

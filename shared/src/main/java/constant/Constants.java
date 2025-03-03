@@ -35,4 +35,6 @@ public class Constants {
     public static final int ARENA_LOWER_BOUND_Y = 0;
     public static final int ARENA_UPPER_BOUND_Y = 480;
 
+    // gravity
+    public static final float GRAVITY_FORCE = 3f;
 }
