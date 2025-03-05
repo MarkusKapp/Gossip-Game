@@ -7,4 +7,5 @@ public class Sprites {
     public static final Texture bulletTexture = new Texture("sprites/bullet.png");
     public static final Texture taltechMapTexture = new Texture("sprites/taltech-map.png");
     public static final Texture monster = new Texture("sprites/Monster.png");
+    public static final Texture testingPlayer = new Texture("sprites/monkes.png");
 }
