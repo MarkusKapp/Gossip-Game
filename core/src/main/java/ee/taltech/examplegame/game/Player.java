@@ -1,5 +1,6 @@
 package ee.taltech.examplegame.game;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -18,34 +19,18 @@ public class Player {
     TextureRegion[] frames;
     float stateTime;
     Animation<TextureRegion> animation;
+    float prevX;
+    float prevY;
 
     private static final int FRAME_COLS = 8;
     private static final int FRAME_ROWS = 8;
-    private static final float FRAME_DURATION = 0.5f;
+    private static final float FRAME_DURATION = 0.05f;
 
     private Animation<TextureRegion> walkRightAnimation;
     private Animation<TextureRegion> walkLeftAnimation;
 
     public Player(int id) {
         this.id = id;
-
-        TextureRegion[][] tmp = TextureRegion.split(Sprites.testingPlayer,
-            16 / FRAME_COLS,
-            16 / FRAME_ROWS);
-
-        // Extract right-walking frames (row 0)
-        TextureRegion[] rightFrames = new TextureRegion[FRAME_COLS];
-        for (int i = 0; i < 4; i++) {
-            rightFrames[i] = new TextureRegion(tmp[6][i], 16, 16, 16, 16);
-        }
-        walkRightAnimation = new Animation<>(FRAME_DURATION, rightFrames);
-
-        // Extract left-walking frames (row 1)
-        TextureRegion[] leftFrames = new TextureRegion[FRAME_COLS];
-        for (int i = 0; i < 4; i++) {
-            leftFrames[i] = new TextureRegion(tmp[2][i], 16, 16, 16, 16);
-        }
-        walkLeftAnimation = new Animation<>(FRAME_DURATION, leftFrames);
     }
 
 
@@ -60,6 +45,7 @@ public class Player {
             direction = Direction.LEFT;
         }
         this.x = x;
+        stateTime++;
     }
 
     public void setY(float y) {
@@ -67,36 +53,49 @@ public class Player {
     }
 
     public void render(SpriteBatch spriteBatch) {
-        if (Sprites.testingPlayer == null) {
-            System.out.println("Texture not loaded correctly!");
-            return;
+        // Splitting the sprite sheet into columns and rows
+        TextureRegion[][] tmp = TextureRegion.split(Sprites.testingPlayer,
+            Sprites.testingPlayer.getWidth() / 8,
+            Sprites.testingPlayer.getHeight() / 8);
+
+        boolean isMoving = (x != prevX);
+
+        // Update stateTime only if the player is moving
+        if (isMoving) {
+            stateTime += Gdx.graphics.getDeltaTime();
         }
 
-        try {
-            // Splitting the sprite sheet into 6 columns and 8 rows
-            TextureRegion[][] tmp = TextureRegion.split(Sprites.testingPlayer,
-                Sprites.testingPlayer.getWidth() / 6,
-                Sprites.testingPlayer.getHeight() / 8);
+        // Update previous position
+        prevX = x;
+        prevY = y;
 
-            // Use the appropriate row based on the direction
-            TextureRegion currentFrame;
+        // Extract right-walking frames (row 6)
+        TextureRegion[] rightFrames = new TextureRegion[4];
+        for (int i = 0; i < 4; i++) {
+            rightFrames[i] = tmp[6][i];
+        }
+        walkRightAnimation = new Animation<>(FRAME_DURATION, rightFrames);
 
-            if (direction == Direction.RIGHT) {
-                // Right movement frames are in row 5 (index 5)
-                int frameIndex = (int) (stateTime / FRAME_DURATION) % 6; // Loop through the 6 frames
-                currentFrame = tmp[5][frameIndex]; // Row 6, columns 0-5 for right animation
-            } else {
-                // Left movement frames are in row 1 (index 1)
-                int frameIndex = (int) (stateTime / FRAME_DURATION) % 6; // Loop through the 6 frames
-                currentFrame = tmp[1][frameIndex]; // Row 2, columns 0-5 for left animation
-            }
+        // Extract left-walking frames (row 2)
+        TextureRegion[] leftFrames = new TextureRegion[4];
+        for (int i = 0; i < 4; i++) {
+            leftFrames[i] = tmp[2][i];
+        }
+        walkLeftAnimation = new Animation<>(FRAME_DURATION, leftFrames);
 
-            // Draw the current frame
-            spriteBatch.draw(currentFrame, x, y, PLAYER_WIDTH_IN_PIXELS, PLAYER_HEIGHT_IN_PIXELS);
+        // Use the appropriate animation based on the direction
+        TextureRegion currentFrame;
 
-        } catch (Exception e) {
-            e.printStackTrace();
-            System.out.println("Error while rendering animation!");
+        if (direction == Direction.RIGHT) {
+            currentFrame = walkRightAnimation.getKeyFrame(stateTime, true);
+        } else {
+            currentFrame = walkLeftAnimation.getKeyFrame(stateTime, true);
+        }
+
+        // Draw the current frame
+        spriteBatch.draw(currentFrame, x, y, PLAYER_WIDTH_IN_PIXELS, PLAYER_HEIGHT_IN_PIXELS);
+
         }
     }
-}
+
+
