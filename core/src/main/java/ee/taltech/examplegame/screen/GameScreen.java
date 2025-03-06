@@ -7,8 +7,11 @@ import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.maps.MapObject;
 import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.maps.tiled.TmxMapLoader;
+import com.badlogic.gdx.maps.tiled.objects.TiledMapTileMapObject;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.Box2DDebugRenderer;
@@ -20,6 +23,8 @@ import ee.taltech.examplegame.game.GameStateManager;
 import ee.taltech.examplegame.game.PlayerInputManager;
 import ee.taltech.examplegame.screen.overlay.Hud;
 import message.GameStateMessage;
+
+import static ee.taltech.examplegame.game.Box2DWorldGenerator.PPM;
 
 public class GameScreen extends ScreenAdapter {
 
@@ -42,6 +47,7 @@ public class GameScreen extends ScreenAdapter {
     private final World world;
     private final Box2DDebugRenderer b2dr;
     private final Box2DWorldGenerator worldGen;
+
 
 
     //
@@ -106,11 +112,33 @@ public class GameScreen extends ScreenAdapter {
         renderer.setView(camera);
         renderer.render();
 
+
         spriteBatch.setProjectionMatrix(camera.combined);
 
         // render players and bullets onto the screen
         spriteBatch.begin();
         arena.render(spriteBatch);  // all spriteBatch rendering should occur between .begin() and .end()
+        for (MapObject object : map.getLayers().get("Collisions").getObjects().getByType(TiledMapTileMapObject.class)) {
+            TiledMapTileMapObject tileObject = (TiledMapTileMapObject) object;
+
+            if (tileObject.getTile() != null) {
+                TextureRegion region = tileObject.getTile().getTextureRegion();
+
+                if (region == null) {
+                    System.out.println("No texture region at (" + tileObject.getX() + ", " + tileObject.getY() + ")");
+                    continue; // Skip empty tiles
+                }
+
+                float x = tileObject.getX(); // Scale correctly
+                float y = tileObject.getY();
+                float width = region.getRegionWidth();
+                float height = region.getRegionHeight();
+
+                // Flip Y-axis for LibGDX coordinates
+                spriteBatch.draw(region, x, y, width, height);
+            }
+        }
+
         spriteBatch.end();
         this.b2dr.render(world, camera.combined);
 
