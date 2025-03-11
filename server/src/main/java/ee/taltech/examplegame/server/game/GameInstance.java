@@ -118,19 +118,15 @@ public class GameInstance extends Thread {
             // Apply gravitation
             players.forEach(Player::applyGravitation);
 
+            // monster updating
+            monster.move();
 
             // If any player is dead, end the game
-            if (players.stream().anyMatch(x -> x.getLives() == 0)) {
+            if (players.stream().anyMatch(x -> x.getLives() == 0) || monster.getLives() == 0) {
                 // Use TCP to ensure that the last gameStateMessage reaches all clients
                 connections.forEach(connection -> connection.sendTCP(gameStateMessage));
                 disposeGame();
                 isGameRunning = false;
-            } else if (monster.getLives() == 0) {
-                // Use TCP to ensure that the last gameStateMessage reaches all clients
-                connections.forEach(connection -> connection.sendTCP(gameStateMessage));
-                disposeGame();
-                isGameRunning = false;
-
             }
             // If no players are connected, stop the game loop
             if (connections.isEmpty()) {

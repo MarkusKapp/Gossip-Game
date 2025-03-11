@@ -35,14 +35,14 @@ public class BulletCollisionHandler {
      */
     public List<Bullet> handleCollisions(List<Bullet> bullets, List<Player> players, Monster monster) {
         List<Bullet> bulletsToBeRemoved = new ArrayList<>();
-        Rectangle Monsterhitbox = (monster != null) ? constructMonsterHitBox(monster) : null;
+        Rectangle monsterhitbox = (monster != null) ? constructMonsterHitBox(monster) : null;
 
         for (Bullet bullet : bullets) {
             boolean hitSomething = false;
 
             for (Player player : players) {
-                Rectangle PlayerhitBox = constructPlayerHitBox(player);
-                if (bullet.getShotById() != player.getId() && PlayerhitBox.contains(bullet.getX(), bullet.getY())) {
+                Rectangle playerhitBox = constructPlayerHitBox(player);
+                if (bullet.getShotById() != player.getId() && playerhitBox.contains(bullet.getX(), bullet.getY())) {
                     player.decreaseLives();
                     bulletsToBeRemoved.add(bullet);
                     Log.info("Player with id " + player.getId() + " was hit. " + player.getLives() + " lives left.");
@@ -51,9 +51,10 @@ public class BulletCollisionHandler {
                 }
             }
 
-            if (!hitSomething && monster != null && Monsterhitbox.contains(bullet.getX(), bullet.getY())) {
+            if (!hitSomething && monster != null && monsterhitbox.contains(bullet.getX(), bullet.getY())) {
                 monster.decreaseLives();
                 bulletsToBeRemoved.add(bullet);
+                monster.move();
             }
         }
 
