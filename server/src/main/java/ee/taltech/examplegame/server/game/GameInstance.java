@@ -118,8 +118,10 @@ public class GameInstance extends Thread {
             // Apply gravitation
             players.forEach(Player::applyGravitation);
 
+            // Monster follow player
+            monster.follow(players.getFirst(), players.getLast());
+
             // monster updating
-            monster.move();
 
             // If any player is dead, end the game
             if (players.stream().anyMatch(x -> x.getLives() == 0) || monster.getLives() == 0) {
