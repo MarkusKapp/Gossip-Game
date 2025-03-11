@@ -2,7 +2,6 @@ package ee.taltech.examplegame.game;
 
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.physics.box2d.*;
-import ee.taltech.examplegame.screen.Demo;
 import ee.taltech.examplegame.util.Sprites;
 
 
@@ -23,20 +22,9 @@ public class Player {
     public Player(World world) {
         this(0);
         this.world = world;
-        definePlayer();
-    }
-    private void definePlayer() {
-        BodyDef bdef = new BodyDef();
-        bdef.position.set(32 / Demo.PPM, 32 / Demo.PPM);
-        bdef.type = BodyDef.BodyType.DynamicBody;
-        b2body = world.createBody(bdef);
-        FixtureDef fdef = new FixtureDef();
-        CircleShape shape = new CircleShape();
-        shape.setRadius(10 / Demo.PPM);
 
-        fdef.shape = shape;
-        b2body.createFixture(fdef);
     }
+
 
     public int getId() {
         return id;
