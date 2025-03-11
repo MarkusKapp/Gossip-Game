@@ -4,8 +4,11 @@ import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.graphics.GL20;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import ee.taltech.examplegame.network.ServerConnection;
 import message.GameJoinMessage;
 
@@ -17,6 +20,7 @@ import static ee.taltech.examplegame.component.ButtonComponents.getButton;
  */
 public class TitleScreen extends ScreenAdapter {
     private final Stage stage;
+    private final Texture backgroundTexture;
 
     public TitleScreen(Game game) {
         stage = new Stage();
@@ -25,15 +29,21 @@ public class TitleScreen extends ScreenAdapter {
         // For example when this is not set no hover or click events will be triggered
         Gdx.input.setInputProcessor(stage);
 
+        // Load background
+        backgroundTexture = new Texture(Gdx.files.internal("menu_bg.png"));
+        Image backgroundImage = new Image(new TextureRegionDrawable(backgroundTexture));
+        backgroundImage.setFillParent(true); // Ensure that the background fills the entire screen.
+        stage.addActor(backgroundImage); // Add the background first.
+
         // menu buttons
-        var startButton = getButton(20, "Start", () -> {
+        var startButton = getButton(16, "Start", () -> {
             // send a message to the server that the player wants to join the game
             ServerConnection.getInstance().getClient().sendTCP(new GameJoinMessage());
             game.setScreen(new GameScreen(game));
         });
-        var exitButton = getButton(20, "Exit", () -> Gdx.app.exit());
+        var exitButton = getButton(16, "Design", () -> Gdx.app.exit());
 
-        var designCharacterButton = getButton(20, "Design character", () -> {
+        var designCharacterButton = getButton(16, "Exit", () -> {
             game.setScreen(new DesignCharacterScreen(game));
         });
 
@@ -71,5 +81,12 @@ public class TitleScreen extends ScreenAdapter {
         super.resize(width, height);
 
         stage.getViewport().update(width, height, true);
+    }
+
+    @Override
+    public void dispose() {
+        super.dispose();
+        stage.dispose();
+        backgroundTexture.dispose(); // Ensure that the texture is freed from memory.
     }
 }
