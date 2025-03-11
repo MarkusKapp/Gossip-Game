@@ -4,14 +4,22 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.physics.box2d.Body;
+import com.badlogic.gdx.physics.box2d.BodyDef;
+import com.badlogic.gdx.physics.box2d.CircleShape;
+import com.badlogic.gdx.physics.box2d.FixtureDef;
+import com.badlogic.gdx.physics.box2d.World;
 import ee.taltech.examplegame.util.Sprites;
 import message.dto.Direction;
 
+
 import static constant.Constants.PLAYER_HEIGHT_IN_PIXELS;
 import static constant.Constants.PLAYER_WIDTH_IN_PIXELS;
+import static ee.taltech.examplegame.game.Box2DWorldGenerator.PPM;
 
 public class Player {
-    private final int id;
+    private int id;
+    private World world;
     private float x;
     private float y;
     private Direction direction = Direction.RIGHT;
@@ -31,6 +39,24 @@ public class Player {
 
     public Player(int id) {
         this.id = id;
+    }
+    public Player of(int id, World world) {
+        this.id = id;
+        this.world = world;
+        definePlayer();
+        return null;
+    }
+    private void definePlayer() {
+        BodyDef bdef = new BodyDef();
+        bdef.position.set(32 / PPM, 32 / PPM);
+        bdef.type = BodyDef.BodyType.DynamicBody;
+        Body b2body = world.createBody(bdef);
+        FixtureDef fdef = new FixtureDef();
+        CircleShape shape = new CircleShape();
+        shape.setRadius(10 / PPM);
+
+        fdef.shape = shape;
+        b2body.createFixture(fdef);
     }
 
 
