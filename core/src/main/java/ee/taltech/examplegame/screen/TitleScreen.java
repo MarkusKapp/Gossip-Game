@@ -36,25 +36,18 @@ public class TitleScreen extends ScreenAdapter {
         stage.addActor(backgroundImage); // Add the background first.
 
         // menu buttons
+        // start viib praegu mängu, aga kui lobby tööle saada, siis viib lobbysse ja lobbyst juba saab mängu
         var startButton = getButton(16, "Start", () -> {
-            // send a message to the server that the player wants to join the game
-            ServerConnection.getInstance().getClient().sendTCP(new GameJoinMessage());
-            game.setScreen(new GameScreen(game));
+            game.setScreen(new LobbyScreen1(game));
         });
-        var exitButton = getButton(16, "Design", () -> Gdx.app.exit());
-
-        var designCharacterButton = getButton(16, "Exit", () -> {
-            game.setScreen(new DesignCharacterScreen(game));
-        });
+        var exitButton = getButton(16, "Exit", () -> Gdx.app.exit());
 
         // positioning the buttons. you can think of the following as a table (or flexbox) in HTML
         var table = new Table();
         table.setFillParent(true);
         table.add(startButton).padBottom(20);
         table.row();
-        table.add(exitButton).padBottom(20);;
-        table.row();
-        table.add(designCharacterButton);
+        table.add(exitButton);
 
         stage.addActor(table);
     }
