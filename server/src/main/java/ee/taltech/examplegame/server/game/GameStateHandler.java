@@ -8,7 +8,6 @@ import lombok.Setter;
 import message.GameStateMessage;
 import message.dto.BulletState;
 import message.dto.PlayerState;
-import message.dto.MonsterState;
 
 import java.util.ArrayList;
 import java.util.List;

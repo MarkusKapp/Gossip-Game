@@ -5,7 +5,6 @@ import com.esotericsoftware.minlog.Log;
 import ee.taltech.examplegame.server.game.object.Bullet;
 import ee.taltech.examplegame.server.game.object.Player;
 import ee.taltech.examplegame.server.game.object.Monster;
-import ee.taltech.examplegame.server.listener.ServerListener;
 import ee.taltech.examplegame.server.lobby.Lobby;
 
 import java.time.Duration;

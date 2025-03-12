@@ -1,7 +1,5 @@
 package ee.taltech.examplegame.server.game.object;
 
-import ee.taltech.examplegame.server.game.GameInstance;
-import ee.taltech.examplegame.server.listener.PlayerShootingListener;
 import lombok.Getter;
 import lombok.Setter;
 import message.dto.MonsterState;

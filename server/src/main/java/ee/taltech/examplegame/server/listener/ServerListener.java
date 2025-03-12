@@ -4,7 +4,6 @@ import com.esotericsoftware.kryonet.Connection;
 import com.esotericsoftware.kryonet.Listener;
 import com.esotericsoftware.kryonet.Server;
 import com.esotericsoftware.minlog.Log;
-import ee.taltech.examplegame.server.game.GameInstance;
 import ee.taltech.examplegame.server.lobby.Lobby;
 import message.GameJoinMessage;
 
