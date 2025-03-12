@@ -27,7 +27,7 @@ public class ServerLauncher {
             // this will listen for all connections and messages,
             // that are sent to the server by the clients
             // look in the ServerListener class for more information
-            server.addListener(new ServerListener());
+            server.addListener(new ServerListener(server));
         } catch (IOException e) {
             Log.error("Server failed to start.", e);
         }
