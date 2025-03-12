@@ -2,7 +2,6 @@ package ee.taltech.examplegame.server.lobby;
 
 import com.esotericsoftware.kryonet.Connection;
 import ee.taltech.examplegame.server.game.GameInstance;
-import message.GameStartMessage;
 
 import java.util.ArrayList;
 import java.util.List;

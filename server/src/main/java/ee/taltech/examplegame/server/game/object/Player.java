@@ -1,7 +1,6 @@
 package ee.taltech.examplegame.server.game.object;
 
 import com.esotericsoftware.kryonet.Connection;
-import constant.Constants;
 import ee.taltech.examplegame.server.game.GameInstance;
 import ee.taltech.examplegame.server.listener.PlayerMovementListener;
 import ee.taltech.examplegame.server.listener.PlayerShootingListener;

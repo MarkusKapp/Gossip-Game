@@ -4,17 +4,12 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import ee.taltech.examplegame.util.Sprites;
 import message.dto.BulletState;
 import message.GameStateMessage;
-import message.dto.MonsterState;
 
 import java.util.ArrayList;
 import java.util.List;
 
-import static constant.Constants.ARENA_UPPER_BOUND_X;
-import static constant.Constants.ARENA_UPPER_BOUND_Y;
 import static constant.Constants.BULLET_HEIGHT_IN_PIXELS;
 import static constant.Constants.BULLET_WIDTH_IN_PIXELS;
-import static ee.taltech.examplegame.util.Sprites.taltechMapTexture;
-import static ee.taltech.examplegame.util.Sprites.monster;
 
 
 /**
