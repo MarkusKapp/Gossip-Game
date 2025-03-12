@@ -49,9 +49,18 @@ public class BulletCollisionHandler {
                     hitSomething = true;
                     break;
                 }
+                assert monster != null;
+                if (playerhitBox.contains(monster.getX(), monster.getY())) {
+                    player.decreaseLives();
+                    monster.move();
+                    hitSomething = true;
+                    Log.info("Hit by monster");
+                    break;
+                }
             }
 
             if (!hitSomething && monster != null && monsterhitbox.contains(bullet.getX(), bullet.getY())) {
+                System.out.println("HIRT");
                 monster.decreaseLives();
                 bulletsToBeRemoved.add(bullet);
                 monster.move();

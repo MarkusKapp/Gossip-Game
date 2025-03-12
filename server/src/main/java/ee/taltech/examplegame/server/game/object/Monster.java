@@ -32,8 +32,8 @@ public class Monster {
      * Follows player to greater lengths.
      */
     public void follow(Player player1, Player player2) {
-        float player1x = player1.getX() - 5;
-        float player2x = player2.getX() - 5;
+        float player1x = player1.getX() - 10;
+        float player2x = player2.getX() - 10;
         float player1y = player1.getY() + 5;
         float player2y = player2.getY() + 5;
         float difference = 10;
@@ -51,36 +51,34 @@ public class Monster {
         if (distanceToPlayer1 < distanceToPlayer2) {
             if (player1x + difference > this.x || this.x > player1x + difference) {
                 if (player1x > this.x) {
-                    this.x += 0.2f;
+                    this.x += 0.4f;
                 } else {
-                    this.x -= 0.2f;
+                    this.x -= 0.4f;
                 }
             }
             if (player1y + difference > this.x || this.x > player1y + difference) {
                 if (player1y > this.y) {
-                    this.y += 0.2f;
+                    this.y += 0.4f;
                 } else {
-                    this.y -= 0.2f;
+                    this.y -= 0.4f;
                 }
             }
-            System.out.println(1);
         } else {
             if (player2x + difference > this.x || this.x > player2x + difference) {
                 if (player1x > this.x) {
-                    this.x += 0.2f;
+                    this.x += 0.4f;
                 } else {
-                    this.x -= 0.2f;
+                    this.x -= 0.4f;
                 }
             }
             if (player2y + difference > this.x || this.x > player2y + difference) {
                 if (player1y > this.y) {
-                    this.y += 0.2f;
+                    this.y += 0.4f;
                 } else {
-                    this.y -= 0.2f;
+                    this.y -= 0.4f;
                 }
             }
         }
-        System.out.println(2);
     }
 
 
