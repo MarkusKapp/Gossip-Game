@@ -110,6 +110,9 @@ public class GameInstance extends Thread {
             bullets.forEach(Bullet::update);
             bullets = collisionHandler.handleCollisions(bullets, players, monster);
 
+            //Monster damage do
+            collisionHandler.monsterDamage(players, monster);
+
             // construct gameStateMessage
             var gameStateMessage = gameStateHandler.getGameStateMessage(players, bullets, monster);
             // send the state of current game to all connected clients

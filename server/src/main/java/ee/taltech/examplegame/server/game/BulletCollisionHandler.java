@@ -65,6 +65,21 @@ public class BulletCollisionHandler {
     }
 
     /**
+     * Checks if monster is inside player, if so then does damage and moves on.
+     */
+    public void monsterDamage(List<Player> players, Monster monster) {
+        Rectangle monsterHitBox = constructMonsterHitBox(monster);
+        for (Player player : players) {
+            Rectangle playerhitBox = constructPlayerHitBox(player);
+            if (playerhitBox.intersects(monsterHitBox)) {
+                player.decreaseLives();
+                monster.move();
+                Log.info("Hit by monster");
+            }
+        }
+    }
+
+    /**
      * Finds bullets that are out of the arena bounds.
      *
      * @param bullets All active bullets.
