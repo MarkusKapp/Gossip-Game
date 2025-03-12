@@ -12,6 +12,8 @@ Currently, the server is configured to run only one game instance at a time, wit
 - Both players can move using the WASD keys and shoot bullets using the arrow keys.
 - Theres a monster both players can shoot at currently
 - Each bullet hit decreases the opponent’s lives by 1. The game ends when one player’s lives reach 0 or the monster dies from several hits.
+- Monster moves and if it gets to a player then it damages the player by 1 and teleports to a random location in the world.
+- If the monster is shot then he moves to a random location in the screen.
 - Once the game is over, you have to close the game and start again to play it.
 
 ## How to run
