@@ -26,7 +26,6 @@ public class Arena {
 
     private final List<Player> players = new ArrayList<>();
     private List<BulletState> bullets = new ArrayList<>();
-    private Monster monsterRender = new Monster();
     private Monster monster = new Monster();
 
     /**
@@ -50,7 +49,7 @@ public class Arena {
             player.setY(playerState.getY());
         });
         // Client-side: receiving the monster state and updating the position
-        var monsterState = gameStateMessage.getMonsterState();  // assuming this is the method to get the state from the message
+        var monsterState = gameStateMessage.getMonsterState();
         monster.setX(monsterState.getX());
         monster.setY(monsterState.getY());
 
@@ -76,7 +75,7 @@ public class Arena {
     }
 
     private void renderMonster(SpriteBatch spriteBatch) {
-        monsterRender.render(spriteBatch);
+        monster.render(spriteBatch);
     }
 
     private void renderPlayers(SpriteBatch spriteBatch) {

@@ -7,8 +7,8 @@ import static constant.Constants.MONSTER_WIDTH_IN_PIXELS;
 import static constant.Constants.MONSTER_HEIGHT_IN_PIXELS;
 
 public class Monster {
-    private float x = 100;
-    private float y = 100;
+    private float x = 0;
+    private float y = 0;
 
     public void setX(float x) {
         this.x = x;

@@ -111,6 +111,9 @@ public class GameInstance extends Thread {
             bullets.forEach(Bullet::update);
             bullets = collisionHandler.handleCollisions(bullets, players, monster);
 
+            //Monster damage do
+            collisionHandler.monsterDamage(players, monster);
+
             // construct gameStateMessage
             var gameStateMessage = gameStateHandler.getGameStateMessage(players, bullets, monster);
             // send the state of current game to all connected clients
@@ -119,19 +122,17 @@ public class GameInstance extends Thread {
             // Apply gravitation
             players.forEach(Player::applyGravitation);
 
+            // Monster follow player
+            monster.follow(players.getFirst(), players.getLast());
+
+            // monster updating
 
             // If any player is dead, end the game
-            if (players.stream().anyMatch(x -> x.getLives() == 0)) {
+            if (players.stream().anyMatch(x -> x.getLives() == 0) || monster.getLives() == 0) {
                 // Use TCP to ensure that the last gameStateMessage reaches all clients
                 connections.forEach(connection -> connection.sendTCP(gameStateMessage));
                 disposeGame();
                 isGameRunning = false;
-            } else if (monster.getLives() == 0) {
-                // Use TCP to ensure that the last gameStateMessage reaches all clients
-                connections.forEach(connection -> connection.sendTCP(gameStateMessage));
-                disposeGame();
-                isGameRunning = false;
-
             }
             // If no players are connected, stop the game loop
             if (connections.isEmpty()) {
