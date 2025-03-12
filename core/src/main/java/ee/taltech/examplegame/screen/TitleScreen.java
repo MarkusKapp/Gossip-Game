@@ -9,8 +9,6 @@ import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
-import ee.taltech.examplegame.network.ServerConnection;
-import message.GameJoinMessage;
 
 import static ee.taltech.examplegame.component.ButtonComponents.getButton;
 
@@ -38,7 +36,7 @@ public class TitleScreen extends ScreenAdapter {
         // menu buttons
         // start viib praegu mängu, aga kui lobby tööle saada, siis viib lobbysse ja lobbyst juba saab mängu
         var startButton = getButton(16, "Start", () -> {
-            game.setScreen(new LobbyScreen1(game));
+            game.setScreen(new LobbySelectionScreen(game));
         });
         var exitButton = getButton(16, "Exit", () -> Gdx.app.exit());
 

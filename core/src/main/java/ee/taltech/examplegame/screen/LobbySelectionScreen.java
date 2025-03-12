@@ -8,30 +8,28 @@ import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
-import ee.taltech.examplegame.network.ServerConnection;
-import message.GameJoinMessage;
 
 import static ee.taltech.examplegame.component.ButtonComponents.getButton;
 
-public class LobbyScreen2 extends ScreenAdapter {
+public class LobbySelectionScreen extends ScreenAdapter {
     private final Stage stage;
 
-    public LobbyScreen2(Game game) {
+    public LobbySelectionScreen(Game game) {
         stage = new Stage();
         Gdx.input.setInputProcessor(stage);
 
-        var startGameButton = getButton(16, "Start game", () -> {
-            ServerConnection.getInstance().getClient().sendTCP(new GameJoinMessage());
-            game.setScreen(new GameScreen(game));
+        // lobby buttons
+        var joinLobbyButton = getButton(16, "Join", () -> {
+            game.setScreen(new LobbyScreen(game));
         });
 
         var goBackButton = getButton(16, "Back", () -> {
-            game.setScreen(new LobbyScreen1(game));
+            game.setScreen(new TitleScreen(game));
         });
 
         var table = new Table();
         table.setFillParent(true);
-        table.add(startGameButton).padBottom(20);
+        table.add(joinLobbyButton).padBottom(20);
         table.row();
         table.add(goBackButton);
 

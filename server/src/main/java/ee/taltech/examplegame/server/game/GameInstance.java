@@ -6,6 +6,7 @@ import ee.taltech.examplegame.server.game.object.Bullet;
 import ee.taltech.examplegame.server.game.object.Player;
 import ee.taltech.examplegame.server.game.object.Monster;
 import ee.taltech.examplegame.server.listener.ServerListener;
+import ee.taltech.examplegame.server.lobby.Lobby;
 
 import java.time.Duration;
 import java.util.ArrayList;
@@ -26,7 +27,7 @@ import static constant.Constants.PLAYER_COUNT_IN_GAME;
  */
 public class GameInstance extends Thread {
 
-    private final ServerListener server;
+    private final Lobby server;
     private final BulletCollisionHandler collisionHandler = new BulletCollisionHandler();
     private final GameStateHandler gameStateHandler = new GameStateHandler();
 
@@ -41,7 +42,7 @@ public class GameInstance extends Thread {
      * @param server Reference to ServerListener to call dispose() when the game is finished or all players leave.
      * @param firstConnection Connection of the first player.
      */
-    public GameInstance(ServerListener server, Connection firstConnection) {
+    public GameInstance(Lobby server, Connection firstConnection) {
         this.server = server;
         Player newPlayer = new Player(firstConnection, this);
         players.add(newPlayer);

@@ -2,9 +2,14 @@ package ee.taltech.examplegame.server.listener;
 
 import com.esotericsoftware.kryonet.Connection;
 import com.esotericsoftware.kryonet.Listener;
+import com.esotericsoftware.kryonet.Server;
 import com.esotericsoftware.minlog.Log;
 import ee.taltech.examplegame.server.game.GameInstance;
+import ee.taltech.examplegame.server.lobby.Lobby;
 import message.GameJoinMessage;
+
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
@@ -14,7 +19,14 @@ import message.GameJoinMessage;
  * It contains 3 methods that can be overridden to add custom logic
  */
 public class ServerListener extends Listener {
-    private GameInstance game;
+    private Server server;
+
+    private List<Lobby> lobbies = new ArrayList<>();
+
+    public ServerListener(Server server) {
+        this.server = server;
+        lobbies.add(new Lobby(2));  // 2 mängijaga lobby
+    }
 
     /**
      * When a client connects to the server, this method is called.
@@ -40,8 +52,8 @@ public class ServerListener extends Listener {
     @Override
     public void disconnected(Connection connection) {
         Log.info("Client disconnected");
-        if (game != null) {
-            game.removeConnection(connection);
+        if (lobbies.get(0) != null) {
+            lobbies.get(0).removeConnection(connection);
         }
         super.disconnected(connection);
     }
@@ -60,21 +72,9 @@ public class ServerListener extends Listener {
         // when a GameJoinMessage is received, the server will add the connection to the game instance
         // if there is no active instance, a new one is created
         if (object instanceof GameJoinMessage) {
-            if (game == null) {
-                game = new GameInstance(this, connection);  // Create a new game instance for the first player (connection)
-                game.start();  // Start the Thread, which contains the main game loop
-            } else {
-                game.addConnection(connection);  // Add a second player (connection) if there is enough room in the game
-            }
+            lobbies.get(0).addConnection(connection);
         }
 
         super.received(connection, object);
-    }
-
-    /**
-     * Disposes of the current game instance by setting the game reference to null.
-     */
-    public void disposeGame() {
-        this.game = null;
     }
 }
