@@ -3,8 +3,8 @@ package constant;
 public class Constants {
 
     // --- networking constants ---
-    public static final int PORT_TCP = 54555;
-    public static final int PORT_UDP = 54777;
+    public static final int PORT_TCP = 8081;
+    public static final int PORT_UDP = 8090;
     // this should be changed depending on where the server is hosted
     public static final String SERVER_IP = "localhost";
 
