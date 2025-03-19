@@ -6,6 +6,7 @@ import com.esotericsoftware.kryonet.Server;
 import com.esotericsoftware.minlog.Log;
 import ee.taltech.examplegame.server.lobby.Lobby;
 import message.GameJoinMessage;
+import message.LobbyDataMessage;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -21,10 +22,13 @@ public class ServerListener extends Listener {
     private Server server;
 
     private List<Lobby> lobbies = new ArrayList<>();
+    private Object LobbyDataMessage;
 
     public ServerListener(Server server) {
         this.server = server;
         lobbies.add(new Lobby(2));  // 2 mängijaga lobby
+        lobbies.add(new Lobby(2));
+        lobbies.add(new Lobby(2));
     }
 
     /**
@@ -37,7 +41,7 @@ public class ServerListener extends Listener {
     @Override
     public void connected(Connection connection) {
         Log.info("Client connected: " + connection.getRemoteAddressTCP().getAddress().getHostAddress());
-
+        Log.info(String.valueOf(connection.getID()));
         super.connected(connection);
     }
 
@@ -51,6 +55,7 @@ public class ServerListener extends Listener {
     @Override
     public void disconnected(Connection connection) {
         Log.info("Client disconnected");
+
         if (lobbies.get(0) != null) {
             lobbies.get(0).removeConnection(connection);
         }
@@ -72,6 +77,16 @@ public class ServerListener extends Listener {
         // if there is no active instance, a new one is created
         if (object instanceof GameJoinMessage) {
             lobbies.get(0).addConnection(connection);
+
+            Log.info(lobbies.getFirst().getConnections().toString());
+        }
+
+        if (object instanceof String && object.equals("Send lobby info please")) {
+            if (lobbies.get(1).getConnections().size() >= 2) {
+                server.sendToAllTCP("mine perse");
+            } else {
+                server.sendToAllUDP("Mdea");
+            }
         }
 
         super.received(connection, object);

@@ -43,6 +43,8 @@ public class GameInstance extends Thread {
      */
     public GameInstance(Lobby server, Connection firstConnection) {
         this.server = server;
+        Log.info("GameInstance created");
+        Log.info(String.valueOf(server.getConnections()));
         Player newPlayer = new Player(firstConnection, this);
         players.add(newPlayer);
         connections.add(firstConnection);
@@ -73,6 +75,7 @@ public class GameInstance extends Thread {
 
         // Add new player and connection
         Player newPlayer = new Player(connection, this);
+        Log.info("Player joined");
         players.add(newPlayer);
         connections.add(connection);
 
@@ -125,6 +128,7 @@ public class GameInstance extends Thread {
             monster.follow(players.getFirst(), players.getLast());
 
             // monster updating
+
 
             // If any player is dead, end the game
             if (players.stream().anyMatch(x -> x.getLives() == 0) || monster.getLives() == 0) {

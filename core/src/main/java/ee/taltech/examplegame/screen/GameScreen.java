@@ -11,6 +11,7 @@ import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.maps.tiled.TmxMapLoader;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import com.badlogic.gdx.utils.viewport.FitViewport;
+import com.esotericsoftware.kryonet.Client;
 import ee.taltech.examplegame.game.Arena;
 import ee.taltech.examplegame.game.GameStateManager;
 import ee.taltech.examplegame.game.PlayerInputManager;
@@ -33,13 +34,15 @@ public class GameScreen extends ScreenAdapter {
     private final TmxMapLoader mapLoader;
     private final TiledMap map;
     private final OrthogonalTiledMapRenderer renderer;
+    private final Client client;
     /**
      * Initialize new GameScreen, where the main gameplay happens.
      *
      * @param game Current game instance, used for navigating between screens, for example GameScreen -> TitleScreen
      */
-    public GameScreen(Game game) {
+    public GameScreen(Game game, Client client) {
         this.game = game;
+        this.client = client;
         gameStateManager = new GameStateManager();  // receives game state from the server
         playerInputManager = new PlayerInputManager();  // listens for user input and sends it to the server
 
@@ -98,7 +101,7 @@ public class GameScreen extends ScreenAdapter {
     private void handleScreenNavigation(Game game) {
         // navigate to TitleScreen
         if (Gdx.input.isKeyPressed(Input.Keys.ESCAPE)) {
-            game.setScreen(new TitleScreen(game));
+            game.setScreen(new TitleScreen(game, client));
         }
     }
 }

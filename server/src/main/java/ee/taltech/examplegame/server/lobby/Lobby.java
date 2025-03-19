@@ -14,6 +14,10 @@ public class Lobby {
     private GameInstance game;
 
 
+    public List<Connection> getConnections() {
+        return connections;
+    }
+
     public Lobby(int lobbySize) {
         this.connections = new ArrayList<>();
         this.lobbyId = id++;
@@ -47,6 +51,7 @@ public class Lobby {
     public int getLobbySize() {
         return this.lobbySize;
     }
+
 
     public int getCurrentPlayerCount() {
         return this.connections.size();
