@@ -2,12 +2,15 @@ package ee.taltech.examplegame.game;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.g2d.Animation;
+import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.physics.box2d.Body;
 import com.badlogic.gdx.physics.box2d.BodyDef;
 import com.badlogic.gdx.physics.box2d.CircleShape;
+import com.badlogic.gdx.physics.box2d.Fixture;
 import com.badlogic.gdx.physics.box2d.FixtureDef;
+import com.badlogic.gdx.physics.box2d.PolygonShape;
 import com.badlogic.gdx.physics.box2d.World;
 import ee.taltech.examplegame.util.Sprites;
 import message.dto.Direction;
@@ -29,6 +32,8 @@ public class Player {
     Animation<TextureRegion> animation;
     float prevX;
     float prevY;
+    public Body b2body;
+
 
     private static final int FRAME_COLS = 8;
     private static final int FRAME_ROWS = 8;
@@ -37,28 +42,31 @@ public class Player {
     private Animation<TextureRegion> walkRightAnimation;
     private Animation<TextureRegion> walkLeftAnimation;
 
+    public Player(World world) {
+        this.world = world;
+        definePlayer();
+    }
     public Player(int id) {
         this.id = id;
     }
-    public Player of(int id, World world) {
-        this.id = id;
-        this.world = world;
-        definePlayer();
-        return null;
-    }
-    private void definePlayer() {
+
+    public void definePlayer() {
         BodyDef bdef = new BodyDef();
-        bdef.position.set(32 / PPM, 32 / PPM);
+        bdef.position.set(32, 32);
         bdef.type = BodyDef.BodyType.DynamicBody;
-        Body b2body = world.createBody(bdef);
+        b2body = world.createBody(bdef);
+
         FixtureDef fdef = new FixtureDef();
-        CircleShape shape = new CircleShape();
-        shape.setRadius(10 / PPM);
+        // Use a box shape to match the server's collision shape
+        PolygonShape shape = new PolygonShape();
+        shape.setAsBox(PLAYER_WIDTH_IN_PIXELS / (2), PLAYER_HEIGHT_IN_PIXELS / (2));
 
         fdef.shape = shape;
-        b2body.createFixture(fdef);
-    }
+        Fixture fixture = b2body.createFixture(fdef);
+        fixture.setUserData(this); // Set user data to this Player instance
 
+        shape.dispose(); // Dispose of the shape
+    }
 
     public int getId() {
         return id;
@@ -76,6 +84,15 @@ public class Player {
 
     public void setY(float y) {
         this.y = y;
+    }
+    private boolean isGrounded = false;
+
+    public void setGrounded(boolean grounded) {
+        this.isGrounded = grounded;
+    }
+
+    public boolean isGrounded() {
+        return isGrounded;
     }
 
     public void render(SpriteBatch spriteBatch) {

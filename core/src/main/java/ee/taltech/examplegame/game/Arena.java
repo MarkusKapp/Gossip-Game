@@ -1,6 +1,7 @@
 package ee.taltech.examplegame.game;
 
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.math.Vector2;
 import ee.taltech.examplegame.util.Sprites;
 import message.dto.BulletState;
 import message.GameStateMessage;
@@ -35,6 +36,7 @@ public class Arena {
      * @param gameStateMessage latest game state received from the server
      */
     public void update(GameStateMessage gameStateMessage) {
+
         gameStateMessage.getPlayerStates().forEach(playerState -> {
             var player = players
                 .stream()

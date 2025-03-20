@@ -20,7 +20,9 @@ import com.badlogic.gdx.utils.viewport.FitViewport;
 import ee.taltech.examplegame.game.Arena;
 import ee.taltech.examplegame.game.Box2DWorldGenerator;
 import ee.taltech.examplegame.game.GameStateManager;
+import ee.taltech.examplegame.game.Player;
 import ee.taltech.examplegame.game.PlayerInputManager;
+import ee.taltech.examplegame.game.WorldContactListener;
 import ee.taltech.examplegame.screen.overlay.Hud;
 import message.GameStateMessage;
 
@@ -66,6 +68,12 @@ public class GameScreen extends ScreenAdapter {
         hud = new Hud(spriteBatch);  // info overlay
 
 
+        // COLLISIONS HOLD UP GUYS ITS HAPPENING AND GONNA WORK FO SHO
+
+        world = new World(new Vector2(0, -10), true); //GRAVITY
+//        Player player = new Player(world, this);
+        world.setContactListener(new WorldContactListener());
+
         camera = new OrthographicCamera();
         camera.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
         this.viewport = new FitViewport(800,400, camera);
@@ -75,11 +83,14 @@ public class GameScreen extends ScreenAdapter {
 
 
         //Physics
-        this.world = new World(new Vector2(0, 0), true);
+
         this.b2dr = new Box2DDebugRenderer();
         this.worldGen = new Box2DWorldGenerator(world, map);
+
         //Draws lines around bodies for debug, set to false to remove
         this.b2dr.setDrawBodies(true);
+
+
     }
 
     /**

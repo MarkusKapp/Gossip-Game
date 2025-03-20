@@ -12,6 +12,9 @@ application.setMainClass(mainClassName)
 eclipse.project.name = appName + '-server'
 
 dependencies {
+  implementation "com.badlogicgames.gdx:gdx-box2d:$gdxVersion"
+  implementation "com.badlogicgames.gdx:gdx-box2d-platform:$gdxVersion:natives-desktop"
+  implementation "com.badlogicgames.gdx:gdx-box2d:1.11.0"
   implementation project(':shared')
   implementation group: 'com.esotericsoftware', name: 'kryonet', version: '2.22.0-RC1'
   implementation group: 'com.google.code.gson', name: 'gson', version: '2.11.0'

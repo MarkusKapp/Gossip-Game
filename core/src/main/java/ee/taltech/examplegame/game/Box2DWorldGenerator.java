@@ -1,8 +1,12 @@
 package ee.taltech.examplegame.game;
 
 import com.badlogic.gdx.maps.MapObject;
+import com.badlogic.gdx.maps.objects.EllipseMapObject;
 import com.badlogic.gdx.maps.objects.RectangleMapObject;
 import com.badlogic.gdx.maps.tiled.TiledMap;
+import com.badlogic.gdx.maps.tiled.TiledMapTile;
+import com.badlogic.gdx.maps.tiled.objects.TiledMapTileMapObject;
+import com.badlogic.gdx.math.Ellipse;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.physics.box2d.*;
 
@@ -10,54 +14,61 @@ public class Box2DWorldGenerator {
     private World world;
     private TiledMap map;
 
-    public static final float PPM = 120f; // Pixels Per Meter
+    public static final float PPM = 100f; // Make sure this matches your Player class PPM
 
     public Box2DWorldGenerator(World world, TiledMap map) {
-        if (world == null) {
-            throw new IllegalArgumentException("World cannot be null");
-        }
-        if (map == null) {
-            throw new IllegalArgumentException("TiledMap cannot be null");
-        }
         this.world = world;
         this.map = map;
-        createWorldBorders();
+        createCollisionBodies();
     }
 
-    private void createWorldBorders() {
-        try {
-            BodyDef bdef = new BodyDef();
-            PolygonShape shape = new PolygonShape();
-            FixtureDef fdef = new FixtureDef();
-            Body body;
+    private void createCollisionBodies() {
+        BodyDef bdef = new BodyDef();
+        PolygonShape shape = new PolygonShape();
+        FixtureDef fdef = new FixtureDef();
+        Body body;
 
-            for (MapObject object : map.getLayers().get("Collisions").getObjects().getByType(RectangleMapObject.class)) {
-                Rectangle rectangle = ((RectangleMapObject) object).getRectangle();
-                System.out.println("Processing rectangle at: (" + rectangle.x + ", " + rectangle.y + ")");
+        // Process TiledMapTileMapObject objects (your tiles)
+        for (MapObject object : map.getLayers().get("Collisions").getObjects().getByType(TiledMapTileMapObject.class)) {
+            TiledMapTileMapObject tileObject = (TiledMapTileMapObject) object;
 
-                bdef.type = BodyDef.BodyType.StaticBody;
-                bdef.position.set(
-                    (rectangle.getX() + rectangle.getWidth() / 2),
-                    (rectangle.getY() + rectangle.getHeight() / 2)
-                );
+            float x = tileObject.getX();  // Convert to meters
+            float y = tileObject.getY();  // Convert to meters
 
-                body = world.createBody(bdef);
+            // Get the width and height, or default to tile width/height
+            float width;
+            float height;
 
-                shape.setAsBox(
-                    rectangle.getWidth() / 2 * PPM,
-                    rectangle.getHeight() / 2 * PPM
-                );
-                fdef.shape = shape;
-                fdef.density = 1.0f; // Set density
-                fdef.friction = 0.5f; // Set friction
-                fdef.restitution = 0.3f; // Set restitution
-                body.createFixture(fdef);
+            // Try to get width/height from properties
+            if (tileObject.getProperties().containsKey("width") && tileObject.getProperties().containsKey("height")) {
+                width = tileObject.getProperties().get("width", Float.class);
+                height = tileObject.getProperties().get("height", Float.class);
+            }
+            // Otherwise use the tile's default size
+            else if (tileObject.getTile() != null) {
+                width = tileObject.getTile().getTextureRegion().getRegionWidth();
+                height = tileObject.getTile().getTextureRegion().getRegionHeight();
+            } else {
+                // Skip if we can't determine size
+                continue;
             }
 
-            shape.dispose();
-        } catch (Exception e) {
-            System.err.println("Error in createWorldBorders: " + e.getMessage());
-            e.printStackTrace();
+            bdef.type = BodyDef.BodyType.StaticBody;
+            bdef.position.set(x + width / 2, y + height / 2);  // Center of the tile
+            body = world.createBody(bdef);
+
+            shape.setAsBox(width / 2, height / 2);  // Half-width and half-height for Box2D
+            fdef.shape = shape;
+            fdef.friction = 0.5f;
+            fdef.restitution = 0.1f;
+
+            // Create a fixture and tag it as "ground" for collision detection
+            body.createFixture(fdef).setUserData("ground");
         }
+
+        // Add code for RectangleMapObject and other types if needed
+
+        shape.dispose();
+
     }
 }
