@@ -22,7 +22,7 @@ public class PlayerInputManager {
         } else if (Gdx.input.isKeyPressed(com.badlogic.gdx.Input.Keys.D)) {
             movementMessage.setDirection(Direction.RIGHT);
         }
-        if (Gdx.input.isKeyPressed(Input.Keys.SPACE)) {
+        if (Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) {
             movementMessage.setDirection(Direction.UP);
         }
 

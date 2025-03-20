@@ -1,5 +1,7 @@
 package ee.taltech.examplegame.server.game;
 
+import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.physics.box2d.World;
 import com.esotericsoftware.kryonet.Connection;
 import com.esotericsoftware.minlog.Log;
 import ee.taltech.examplegame.server.game.object.Bullet;
@@ -34,6 +36,7 @@ public class GameInstance extends Thread {
     private final List<Player> players = new ArrayList<>();
     private List<Bullet> bullets = new ArrayList<>();
     private Monster monster = new Monster();
+    private final World world;
 
     /**
      * Initializes the game instance.
@@ -43,7 +46,8 @@ public class GameInstance extends Thread {
      */
     public GameInstance(Lobby server, Connection firstConnection) {
         this.server = server;
-        Player newPlayer = new Player(firstConnection, this);
+        this.world = new World(new Vector2(0, -9.8f), true);
+        Player newPlayer = new Player(firstConnection, this, world);
         players.add(newPlayer);
         connections.add(firstConnection);
     }
@@ -72,7 +76,7 @@ public class GameInstance extends Thread {
         }
 
         // Add new player and connection
-        Player newPlayer = new Player(connection, this);
+        Player newPlayer = new Player(connection, this, world);
         players.add(newPlayer);
         connections.add(connection);
 
@@ -102,10 +106,14 @@ public class GameInstance extends Thread {
     @Override
     public void run() {
         boolean isGameRunning = true;
+        float timeStep = 1.0f / GAME_TICK_RATE; // Time step in seconds
+        int velocityIterations = 6;
+        int positionIterations = 2;
 
         while (isGameRunning) {
             gameStateHandler.incrementGameTimeIfPlayersPresent();
 
+            world.step(timeStep, velocityIterations, positionIterations);
             // update bullets, check for collisions and remove out of bounds bullets
             bullets.forEach(Bullet::update);
             bullets = collisionHandler.handleCollisions(bullets, players, monster);
@@ -118,8 +126,8 @@ public class GameInstance extends Thread {
             // send the state of current game to all connected clients
             connections.forEach(connection -> connection.sendUDP(gameStateMessage));
 
-            // Apply gravitation
-            players.forEach(Player::applyGravitation);
+
+
 
             // Monster follow player
             monster.follow(players.getFirst(), players.getLast());
@@ -136,6 +144,10 @@ public class GameInstance extends Thread {
             // If no players are connected, stop the game loop
             if (connections.isEmpty()) {
                 Log.info("No players connected, stopping game loop.");
+                players.forEach(Player::dispose);  // remove movement and shooting listeners
+                connections.clear();
+                world.dispose();  // Dispose of the Box2D world
+                server.disposeGame();
                 disposeGame();
                 isGameRunning = false;
             }
