@@ -58,7 +58,7 @@ public class GameInstance extends Thread {
      * Check if the game has the required number of players to start.
      */
     public boolean hasEnoughPlayers() {
-        return connections.size() == PLAYER_COUNT_IN_GAME;
+        return connections.size() == 2;
     }
 
     /**

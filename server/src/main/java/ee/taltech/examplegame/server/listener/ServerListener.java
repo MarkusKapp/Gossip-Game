@@ -77,17 +77,21 @@ public class ServerListener extends Listener {
         // if there is no active instance, a new one is created
         if (object instanceof GameJoinMessage) {
             lobbies.get(0).addConnection(connection);
-
-            Log.info(lobbies.getFirst().getConnections().toString());
+            Log.info(String.valueOf(lobbies.getFirst().getCurrentPlayerCount()));
+            Log.info("Keegi liitus");
+            server.sendToAllTCP(lobbies.getFirst().getCurrentPlayerCount());
+            server.sendToAllUDP(lobbies.getFirst().getCurrentPlayerCount());
         }
 
-        if (object instanceof String && object.equals("Send lobby info please")) {
-            if (lobbies.get(1).getConnections().size() >= 2) {
-                server.sendToAllTCP("mine perse");
-            } else {
-                server.sendToAllUDP("Mdea");
-            }
-        }
+//        if (object instanceof String && object.equals("Send lobby info please")) {
+//            if (lobbies.get(0).getCurrentPlayerCount() >= 2) {
+//                server.sendToAllTCP("mine perse");
+//                server.sendToAllUDP("mine perse");
+//            } else {
+//                server.sendToAllUDP("Tühi");
+//                server.sendToAllTCP("Tühi");
+//            }
+//        }
 
         super.received(connection, object);
     }

@@ -12,6 +12,7 @@ import com.esotericsoftware.kryonet.Client;
 import com.esotericsoftware.kryonet.Connection;
 import com.esotericsoftware.kryonet.Listener;
 import com.esotericsoftware.minlog.Log;
+import message.GameJoinMessage;
 
 import static ee.taltech.examplegame.component.ButtonComponents.getButton;
 
@@ -28,18 +29,17 @@ public class LobbySelectionScreen extends ScreenAdapter {
         this.game = game;
 
         var joinLobbyButton1 = getButton(16, "Lobby 1", () -> {
-            client.sendUDP("Send lobby info please");
+            client.sendUDP(new GameJoinMessage());
             client.addListener(new Listener.ThreadedListener(new Listener() {
                 @Override
                 public void received(Connection connection, Object object) {
-                    if (object instanceof String && object.equals("mine perse")) {
-                        Log.info("mine perse");
-                    } else if (object instanceof String && object.equals("Mine siis")){
-                        Log.info("Mine siis");
+                    if (object.equals(2)) {
+                        Log.info("mine perse, jah");
+                    } else {
+                        game.setScreen(new LobbyScreen(game, client));
                     }
                 }
             }));
-            game.setScreen(new LobbyScreen(game, client));
         });
 
         var joinLobbyButton2 = getButton(16, "Lobby 2", () -> {

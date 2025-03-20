@@ -26,9 +26,11 @@ public class Lobby {
 
     public void addConnection(Connection connection) {
         if (game == null) {
+            connections.add(connection);
             game = new GameInstance(this, connection);  // Create a new game instance for the first player (connection)
             game.start();  // Start the Thread, which contains the main game loop
         } else {
+            connections.add(connection);
             game.addConnection(connection);  // Add a second player (connection) if there is enough room in the game
         }
     }
@@ -41,19 +43,15 @@ public class Lobby {
     }
 
     public void disposeGame() {
-        this.game = null;
+        game = null;
     }
 
     public int getLobbyId() {
-        return this.lobbyId;
-    }
-
-    public int getLobbySize() {
-        return this.lobbySize;
+        return lobbyId;
     }
 
 
     public int getCurrentPlayerCount() {
-        return this.connections.size();
+        return connections.size();
     }
 }
