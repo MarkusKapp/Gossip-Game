@@ -38,6 +38,14 @@ public class Player {
         return id;
     }
 
+    public float getY() {
+        return y;
+    }
+
+    public float getX() {
+        return x;
+    }
+
     public void setX(float x) {
         if (x > this.x) {
             direction = Direction.RIGHT;

@@ -54,6 +54,24 @@ public class Arena {
     }
 
     /**
+     * Calculates if the ghost is close enough. If he is then returns true, else false.
+     */
+    public boolean isMonsterCloseEnough() {
+        float monsterX = monster.getX();
+        float monsterY = monster.getY();
+        for (Player player : players) {
+            float distanceToPlayer = (float) Math.sqrt(
+                (player.getX() - monsterX) * (player.getX() - monsterX) +
+                    (player.getY() - monsterY) * (player.getY() - monsterY)
+            );
+            if (distanceToPlayer < 100) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
      * Render map, players and bullets. This makes them visible on the screen.
      *
      * @param spriteBatch used for rendering (and scaling/resizing) all visual elements
@@ -70,7 +88,9 @@ public class Arena {
     }
 
     private void renderMonster(SpriteBatch spriteBatch) {
-        monster.render(spriteBatch);
+        if (isMonsterCloseEnough()) {
+            monster.render(spriteBatch);
+        }
     }
 
     private void renderPlayers(SpriteBatch spriteBatch) {

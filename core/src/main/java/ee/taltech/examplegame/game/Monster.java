@@ -18,6 +18,14 @@ public class Monster {
         this.y = y;
     }
 
+    public float getX() {
+        return x;
+    }
+
+    public float getY() {
+        return y;
+    }
+
     public void render(SpriteBatch spriteBatch) {
         spriteBatch.draw(Sprites.monster, x, y, MONSTER_WIDTH_IN_PIXELS, MONSTER_HEIGHT_IN_PIXELS);
     }
