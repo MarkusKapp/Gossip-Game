@@ -9,6 +9,8 @@ import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
+import ee.taltech.examplegame.network.ServerConnection;
+import message.GameJoinMessage;
 
 import static ee.taltech.examplegame.component.ButtonComponents.getButton;
 
@@ -34,18 +36,25 @@ public class TitleScreen extends ScreenAdapter {
         stage.addActor(backgroundImage); // Add the background first.
 
         // menu buttons
-        // start viib praegu mängu, aga kui lobby tööle saada, siis viib lobbysse ja lobbyst juba saab mängu
         var startButton = getButton(16, "Start", () -> {
-            game.setScreen(new LobbySelectionScreen(game));
+            // send a message to the server that the player wants to join the game
+            ServerConnection.getInstance().getClient().sendTCP(new GameJoinMessage());
+            game.setScreen(new GameScreen(game));
         });
-        var exitButton = getButton(16, "Exit", () -> Gdx.app.exit());
+        var exitButton = getButton(16, "Design", () -> Gdx.app.exit());
+
+        var designCharacterButton = getButton(16, "Exit", () -> {
+            game.setScreen(new DesignCharacterScreen(game));
+        });
 
         // positioning the buttons. you can think of the following as a table (or flexbox) in HTML
         var table = new Table();
         table.setFillParent(true);
         table.add(startButton).padBottom(20);
         table.row();
-        table.add(exitButton);
+        table.add(exitButton).padBottom(20);;
+        table.row();
+        table.add(designCharacterButton);
 
         stage.addActor(table);
     }

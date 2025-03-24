@@ -7,7 +7,7 @@ import com.esotericsoftware.minlog.Log;
 import ee.taltech.examplegame.server.game.object.Bullet;
 import ee.taltech.examplegame.server.game.object.Player;
 import ee.taltech.examplegame.server.game.object.Monster;
-import ee.taltech.examplegame.server.lobby.Lobby;
+import ee.taltech.examplegame.server.listener.ServerListener;
 
 import java.time.Duration;
 import java.util.ArrayList;
@@ -28,7 +28,7 @@ import static constant.Constants.PLAYER_COUNT_IN_GAME;
  */
 public class GameInstance extends Thread {
 
-    private final Lobby server;
+    private final ServerListener server;
     private final BulletCollisionHandler collisionHandler = new BulletCollisionHandler();
     private final GameStateHandler gameStateHandler = new GameStateHandler();
 
@@ -44,7 +44,7 @@ public class GameInstance extends Thread {
      * @param server Reference to ServerListener to call dispose() when the game is finished or all players leave.
      * @param firstConnection Connection of the first player.
      */
-    public GameInstance(Lobby server, Connection firstConnection) {
+    public GameInstance(ServerListener server, Connection firstConnection) {
         this.server = server;
         this.world = new World(new Vector2(0, -9.8f), true);
         Player newPlayer = new Player(firstConnection, this, world);
@@ -118,9 +118,6 @@ public class GameInstance extends Thread {
             bullets.forEach(Bullet::update);
             bullets = collisionHandler.handleCollisions(bullets, players, monster);
 
-            //Monster damage do
-            collisionHandler.monsterDamage(players, monster);
-
             // construct gameStateMessage
             var gameStateMessage = gameStateHandler.getGameStateMessage(players, bullets, monster);
             // send the state of current game to all connected clients
@@ -129,17 +126,19 @@ public class GameInstance extends Thread {
 
 
 
-            // Monster follow player
-            monster.follow(players.getFirst(), players.getLast());
-
-            // monster updating
 
             // If any player is dead, end the game
-            if (players.stream().anyMatch(x -> x.getLives() == 0) || monster.getLives() == 0) {
+            if (players.stream().anyMatch(x -> x.getLives() == 0)) {
                 // Use TCP to ensure that the last gameStateMessage reaches all clients
                 connections.forEach(connection -> connection.sendTCP(gameStateMessage));
                 disposeGame();
                 isGameRunning = false;
+            } else if (monster.getLives() == 0) {
+                // Use TCP to ensure that the last gameStateMessage reaches all clients
+                connections.forEach(connection -> connection.sendTCP(gameStateMessage));
+                disposeGame();
+                isGameRunning = false;
+
             }
             // If no players are connected, stop the game loop
             if (connections.isEmpty()) {
