@@ -18,12 +18,40 @@ Currently, the server is configured to run only one game instance at a time, wit
 
 ## How to run
 
-1. Open the project in an IDE, preferably IntelliJ. While it's possible to run the game from the command line, running multiple clients simultaneously can be tricky.
-2. Launch the server by running `ServerLauncher.java` from the `server` package.
-3. Launch two clients by running `Lwjgl3Launcher.java` from the `lwjgl3` package.
+1. Open the project in an IDE, preferably IntelliJ. While it's possible to run the game from the command line, running multiple clients simultaneously can be tricky. Recommended to sync gradle and check if you are missing any dependencies before starting.
+2. Launch the server by running `ServerLauncher.java` from the `server/src/main/java/ee/taltech/examplegame/server/ServerLauncher.java` package.
+3. Launch two clients by running `Lwjgl3Launcher.java` from the `lwjgl3/src/main/java/ee/taltech/examplegame/lwjgl3/Lwjgl3Launcher.java` package.
    - It’s recommended to start the clients by pressing the green triangle at the top of the screen in IntelliJ.
    - To avoid issues when running multiple clients, select "Current file" in the Run Configuration settings.
 4. Start playing!
+
+
+## Creators of the game:
+
+Markus
+
+Sander
+
+Getter
+
+## Technologies used:
+
+-Java
+
+-LibGDX
+
+-Kryonet
+
+-Gradle
+
+## Features
+
+- Multiplayer - can be played with up to 2 people
+- Game menu - Start and exit button with lobby screen
+- Shooting - you can shoot up, down, left and right
+- Jumping and movement functionality
+- AI enemy - enemy chases you and kills you if he hits you
+
 
 ## Lombok library
 
