@@ -1,7 +1,11 @@
+
 package ee.taltech.examplegame.game;
 
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.physics.box2d.World;
+import ee.taltech.examplegame.game.Monster;
+import ee.taltech.examplegame.game.Player;
 import ee.taltech.examplegame.util.Sprites;
 import message.dto.BulletState;
 import message.GameStateMessage;
@@ -21,8 +25,13 @@ import static constant.Constants.BULLET_WIDTH_IN_PIXELS;
 public class Arena {
 
     private final List<Player> players = new ArrayList<>();
+    private final World world;
     private List<BulletState> bullets = new ArrayList<>();
     private Monster monster = new Monster();
+
+    public Arena(World world) {
+        this.world = world;
+    }
 
     /**
      * Update players and bullets, so they are later rendered in the correct position.
@@ -37,40 +46,28 @@ public class Arena {
                 .filter(p -> p.getId() == playerState.getId())
                 .findFirst()
                 .orElseGet(() -> {
-                    var newPlayer = new Player(playerState.getId());
+                    var newPlayer = new Player(world, playerState.getId());
+                    // Set initial position
+                    newPlayer.getBody().setTransform(
+                        playerState.getX(),
+                        playerState.getY(),
+                        0
+                    );
+
                     players.add(newPlayer);
                     return newPlayer;
                 });
 
-            player.setX(playerState.getX());
-            player.setY(playerState.getY());
+            // player.setX(playerState.getX());
+            // player.setY(playerState.getY());
+
         });
         // Client-side: receiving the monster state and updating the position
         var monsterState = gameStateMessage.getMonsterState();
         monster.setX(monsterState.getX());
         monster.setY(monsterState.getY());
 
-
-
         this.bullets = gameStateMessage.getBulletStates();
-    }
-
-    /**
-     * Calculates if the ghost is close enough. If he is then returns true, else false.
-     */
-    public boolean isMonsterCloseEnough() {
-        float monsterX = monster.getX();
-        float monsterY = monster.getY();
-        for (Player player : players) {
-            float distanceToPlayer = (float) Math.sqrt(
-                (player.getX() - monsterX) * (player.getX() - monsterX) +
-                    (player.getY() - monsterY) * (player.getY() - monsterY)
-            );
-            if (distanceToPlayer < 100) {
-                return true;
-            }
-        }
-        return false;
     }
 
     /**
@@ -90,9 +87,7 @@ public class Arena {
     }
 
     private void renderMonster(SpriteBatch spriteBatch) {
-        if (isMonsterCloseEnough()) {
-            monster.render(spriteBatch);
-        }
+        monster.render(spriteBatch);
     }
 
     private void renderPlayers(SpriteBatch spriteBatch) {

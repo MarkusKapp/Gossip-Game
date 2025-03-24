@@ -7,7 +7,7 @@ import com.esotericsoftware.minlog.Log;
 import ee.taltech.examplegame.server.game.object.Bullet;
 import ee.taltech.examplegame.server.game.object.Player;
 import ee.taltech.examplegame.server.game.object.Monster;
-import ee.taltech.examplegame.server.listener.ServerListener;
+import ee.taltech.examplegame.server.lobby.Lobby;
 
 import java.time.Duration;
 import java.util.ArrayList;
@@ -28,15 +28,15 @@ import static constant.Constants.PLAYER_COUNT_IN_GAME;
  */
 public class GameInstance extends Thread {
 
-    private final ServerListener server;
+    private final Lobby server;
     private final BulletCollisionHandler collisionHandler = new BulletCollisionHandler();
     private final GameStateHandler gameStateHandler = new GameStateHandler();
 
     private final Set<Connection> connections = new HashSet<>();  // Avoid a connection (player) joining the game twice
     private final List<Player> players = new ArrayList<>();
+    private final World world;
     private List<Bullet> bullets = new ArrayList<>();
     private Monster monster = new Monster();
-    private final World world;
 
     /**
      * Initializes the game instance.
@@ -44,10 +44,10 @@ public class GameInstance extends Thread {
      * @param server Reference to ServerListener to call dispose() when the game is finished or all players leave.
      * @param firstConnection Connection of the first player.
      */
-    public GameInstance(ServerListener server, Connection firstConnection) {
+    public GameInstance(Lobby server, Connection firstConnection) {
         this.server = server;
         this.world = new World(new Vector2(0, -9.8f), true);
-        Player newPlayer = new Player(firstConnection, this, world);
+        Player newPlayer = new Player(firstConnection, this);
         players.add(newPlayer);
         connections.add(firstConnection);
     }
@@ -76,7 +76,7 @@ public class GameInstance extends Thread {
         }
 
         // Add new player and connection
-        Player newPlayer = new Player(connection, this, world);
+        Player newPlayer = new Player(connection, this);
         players.add(newPlayer);
         connections.add(connection);
 
@@ -106,47 +106,40 @@ public class GameInstance extends Thread {
     @Override
     public void run() {
         boolean isGameRunning = true;
-        float timeStep = 1.0f / GAME_TICK_RATE; // Time step in seconds
-        int velocityIterations = 6;
-        int positionIterations = 2;
 
         while (isGameRunning) {
             gameStateHandler.incrementGameTimeIfPlayersPresent();
 
-            world.step(timeStep, velocityIterations, positionIterations);
             // update bullets, check for collisions and remove out of bounds bullets
             bullets.forEach(Bullet::update);
             bullets = collisionHandler.handleCollisions(bullets, players, monster);
+
+            //Monster damage do
+            collisionHandler.monsterDamage(players, monster);
 
             // construct gameStateMessage
             var gameStateMessage = gameStateHandler.getGameStateMessage(players, bullets, monster);
             // send the state of current game to all connected clients
             connections.forEach(connection -> connection.sendUDP(gameStateMessage));
 
+            // Apply gravitation
+            players.forEach(Player::applyGravitation);
 
+            // Monster follow player
+            monster.follow(players.getFirst(), players.getLast());
 
-
+            // monster updating
 
             // If any player is dead, end the game
-            if (players.stream().anyMatch(x -> x.getLives() == 0)) {
+            if (players.stream().anyMatch(x -> x.getLives() == 0) || monster.getLives() == 0) {
                 // Use TCP to ensure that the last gameStateMessage reaches all clients
                 connections.forEach(connection -> connection.sendTCP(gameStateMessage));
                 disposeGame();
                 isGameRunning = false;
-            } else if (monster.getLives() == 0) {
-                // Use TCP to ensure that the last gameStateMessage reaches all clients
-                connections.forEach(connection -> connection.sendTCP(gameStateMessage));
-                disposeGame();
-                isGameRunning = false;
-
             }
             // If no players are connected, stop the game loop
             if (connections.isEmpty()) {
                 Log.info("No players connected, stopping game loop.");
-                players.forEach(Player::dispose);  // remove movement and shooting listeners
-                connections.clear();
-                world.dispose();  // Dispose of the Box2D world
-                server.disposeGame();
                 disposeGame();
                 isGameRunning = false;
             }

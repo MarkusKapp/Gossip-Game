@@ -2,27 +2,22 @@ package ee.taltech.examplegame.game;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.g2d.Animation;
-import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.physics.box2d.Body;
 import com.badlogic.gdx.physics.box2d.BodyDef;
-import com.badlogic.gdx.physics.box2d.CircleShape;
-import com.badlogic.gdx.physics.box2d.Fixture;
 import com.badlogic.gdx.physics.box2d.FixtureDef;
 import com.badlogic.gdx.physics.box2d.PolygonShape;
 import com.badlogic.gdx.physics.box2d.World;
 import ee.taltech.examplegame.util.Sprites;
 import message.dto.Direction;
 
-
 import static constant.Constants.PLAYER_HEIGHT_IN_PIXELS;
 import static constant.Constants.PLAYER_WIDTH_IN_PIXELS;
-import static ee.taltech.examplegame.game.Box2DWorldGenerator.PPM;
 
 public class Player {
-    private int id;
-    private World world;
+    private final int id;
+    private final World world;
     private float x;
     private float y;
     private Direction direction = Direction.RIGHT;
@@ -32,8 +27,6 @@ public class Player {
     Animation<TextureRegion> animation;
     float prevX;
     float prevY;
-    public Body b2body;
-
 
     private static final int FRAME_COLS = 8;
     private static final int FRAME_ROWS = 8;
@@ -41,43 +34,43 @@ public class Player {
 
     private Animation<TextureRegion> walkRightAnimation;
     private Animation<TextureRegion> walkLeftAnimation;
+    private boolean grounded;
+    private Body body;
 
-    public Player(World world) {
+    public Player(World world, int id) {
         this.world = world;
-        definePlayer();
-    }
-    public Player(int id) {
         this.id = id;
+        createBody();
     }
 
-    public void definePlayer() {
+    private void createBody() {
+        // Define body definition
         BodyDef bdef = new BodyDef();
-        bdef.position.set(32, 32);
         bdef.type = BodyDef.BodyType.DynamicBody;
-        b2body = world.createBody(bdef);
+        bdef.position.set(x, y); // or whatever initial pos
+
+        // Create the body in the world
+        body = world.createBody(bdef);
+
+        // Define shape and fixture
+        PolygonShape shape = new PolygonShape();
+        shape.setAsBox(8, 12); // half-width, half-height
 
         FixtureDef fdef = new FixtureDef();
-        // Use a box shape to match the server's collision shape
-        PolygonShape shape = new PolygonShape();
-        shape.setAsBox(PLAYER_WIDTH_IN_PIXELS / (2), PLAYER_HEIGHT_IN_PIXELS / (2));
-
         fdef.shape = shape;
-        Fixture fixture = b2body.createFixture(fdef);
-        fixture.setUserData(this); // Set user data to this Player instance
-
-        shape.dispose(); // Dispose of the shape
+        fdef.density = 1f;
+        fdef.friction = 0.5f;
+        body.createFixture(fdef);
+        shape.dispose();
     }
+
+    public Body getBody() {
+        return body;
+    }
+
 
     public int getId() {
         return id;
-    }
-
-    public float getY() {
-        return y;
-    }
-
-    public float getX() {
-        return x;
     }
 
     public void setX(float x) {
@@ -90,17 +83,16 @@ public class Player {
         stateTime++;
     }
 
+    public float getX() {
+        return x;
+    }
+
     public void setY(float y) {
         this.y = y;
     }
-    private boolean isGrounded = false;
 
-    public void setGrounded(boolean grounded) {
-        this.isGrounded = grounded;
-    }
-
-    public boolean isGrounded() {
-        return isGrounded;
+    public float getY() {
+        return y;
     }
 
     public void render(SpriteBatch spriteBatch) {
@@ -146,7 +138,9 @@ public class Player {
         // Draw the current frame
         spriteBatch.draw(currentFrame, x, y, PLAYER_WIDTH_IN_PIXELS, PLAYER_HEIGHT_IN_PIXELS);
 
-        }
     }
 
-
+    public void setGrounded(boolean b) {
+        this.grounded = b;
+    }
+}

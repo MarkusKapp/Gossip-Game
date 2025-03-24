@@ -1,7 +1,5 @@
 package ee.taltech.examplegame.server.game.object;
 
-import com.badlogic.gdx.math.Vector2;
-import com.badlogic.gdx.physics.box2d.*;
 import com.esotericsoftware.kryonet.Connection;
 import ee.taltech.examplegame.server.game.GameInstance;
 import ee.taltech.examplegame.server.listener.PlayerMovementListener;
@@ -11,7 +9,14 @@ import lombok.Setter;
 import message.dto.Direction;
 import message.dto.PlayerState;
 
-import static constant.Constants.*;
+import static constant.Constants.ARENA_LOWER_BOUND_X;
+import static constant.Constants.ARENA_LOWER_BOUND_Y;
+import static constant.Constants.ARENA_UPPER_BOUND_X;
+import static constant.Constants.ARENA_UPPER_BOUND_Y;
+import static constant.Constants.PLAYER_HEIGHT_IN_PIXELS;
+import static constant.Constants.PLAYER_LIVES_COUNT;
+import static constant.Constants.PLAYER_SPEED;
+import static constant.Constants.PLAYER_WIDTH_IN_PIXELS;
 
 /**
  * Server-side representation of a player in the game. This class listens for player movements or shooting actions
@@ -20,9 +25,6 @@ import static constant.Constants.*;
 @Getter
 @Setter
 public class Player {
-    // Physics conversion scale - pixels per meter
-    public static final float PPM = 100f;
-
     private final Connection connection;
     // Keep track of listener objects for each player connection, so they can be disposed when the game ends
     private final PlayerMovementListener movementListener = new PlayerMovementListener(this);
@@ -30,9 +32,12 @@ public class Player {
 
     private final int id;
     private final GameInstance game;
-    private final World world;
-    private Body body;
+    private float x = 300f;
+    private float y = 0f;
     private int lives = PLAYER_LIVES_COUNT;
+    private float velocityY = 0f;
+    private static final float gravity = 0.5f;
+    private static final float jumpStrength = 10f;
 
     private boolean isGrounded = true; // True if the player can jump
 
@@ -41,49 +46,16 @@ public class Player {
      *
      * @param connection Connection to client-side.
      * @param game Game instance that this player is a part of.
-     * @param world Box2D world for physics simulation.
      */
-    public Player(Connection connection, GameInstance game, World world) {
+    public Player(Connection connection, GameInstance game) {
         this.connection = connection;
         this.id = connection.getID();
         this.game = game;
-        this.world = world;
         this.connection.addListener(movementListener);
         this.connection.addListener(shootingListener);
-
-        // Create the physics body
-        createBody();
     }
 
-    /**
-     * Creates the Box2D body for the player
-     */
-    private void createBody() {
-        // Define the body
-        BodyDef bodyDef = new BodyDef();
-        bodyDef.type = BodyDef.BodyType.DynamicBody;
-        bodyDef.position.set(300f, 0f);  // Initial position converted to meters
 
-        // Create the body in the world
-        body = world.createBody(bodyDef);
-
-        // Define the shape
-        PolygonShape shape = new PolygonShape();
-        shape.setAsBox(PLAYER_WIDTH_IN_PIXELS / (2), PLAYER_HEIGHT_IN_PIXELS / (2));
-
-        // Define the fixture
-        FixtureDef fixtureDef = new FixtureDef();
-        fixtureDef.shape = shape;
-        fixtureDef.density = 1.0f;
-        fixtureDef.friction = 0.4f;
-        fixtureDef.restitution = 0.1f;
-
-        // Create the fixture and attach it to the body
-        body.createFixture(fixtureDef).setUserData(this);
-
-        // Dispose of the shape as it's no longer needed
-        shape.dispose();
-    }
 
     /**
      * Moves the player in the specified direction within the arena bounds.
@@ -98,48 +70,65 @@ public class Player {
             case LEFT -> moveLeft();
             case RIGHT -> moveRight();
         }
+        applyGravitation();
 
-        // Box2D will enforce physics constraints, but we can still clamp position if needed
-        Vector2 position = body.getPosition();
-        position.x = Math.max(ARENA_LOWER_BOUND_X, Math.min(position.x, (ARENA_UPPER_BOUND_X - PLAYER_WIDTH_IN_PIXELS)));
-        position.y = Math.max(ARENA_LOWER_BOUND_Y, Math.min(position.y, (ARENA_UPPER_BOUND_Y - PLAYER_HEIGHT_IN_PIXELS)));
-        body.setTransform(position, body.getAngle());
+        // enforce arena bounds
+        x = Math.max(ARENA_LOWER_BOUND_X, Math.min(x, ARENA_UPPER_BOUND_X - PLAYER_WIDTH_IN_PIXELS));
+        y = Math.max(ARENA_LOWER_BOUND_Y, Math.min(y, ARENA_UPPER_BOUND_Y - PLAYER_HEIGHT_IN_PIXELS));
+
     }
 
     /**
      * Move left.
      */
     public void moveLeft() {
-        float xVelocity = -PLAYER_SPEED;
-        // Keep existing y velocity
-        body.setLinearVelocity(xVelocity, body.getLinearVelocity().y);
+        if (isGrounded) {
+            x -= 1 * PLAYER_SPEED;
+        } else {
+            x -= 2 * PLAYER_SPEED;
+        }
     }
 
     /**
      * Move right.
      */
     public void moveRight() {
-        float xVelocity = PLAYER_SPEED;
-        // Keep existing y velocity
-        body.setLinearVelocity(xVelocity, body.getLinearVelocity().y);
+        if (isGrounded) {
+            x += 1 * PLAYER_SPEED;
+        } else {
+            x += 2 * PLAYER_SPEED;
+        }
     }
+
 
     /**
      * Jump.
      */
     public void jump() {
         if (isGrounded) {
-            // Apply an impulse at the center of the body to make it jump
-            body.applyLinearImpulse(new Vector2(0, 10f), body.getWorldCenter(), true);
             isGrounded = false;
+            velocityY = jumpStrength;
         }
     }
 
     /**
-     * Ground contact detection - can be called by a contact listener when player touches ground
+     * Gravitation on player.
      */
-    public void setGrounded(boolean grounded) {
-        this.isGrounded = grounded;
+    public void applyGravitation() {
+        // Apply gravity
+        if (!isGrounded) {
+            velocityY -= gravity;
+            y += velocityY;
+        }
+
+        if (y == 0f) {
+            velocityY = 0;    // Reset vertical velocity
+            isGrounded = true; // Allow jumping again
+        }
+
+        // Set bounds
+        x = Math.max(ARENA_LOWER_BOUND_X, Math.min(x, ARENA_UPPER_BOUND_X - PLAYER_WIDTH_IN_PIXELS));
+        y = Math.max(ARENA_LOWER_BOUND_Y, Math.min(y, ARENA_UPPER_BOUND_Y - PLAYER_HEIGHT_IN_PIXELS));
     }
 
     /**
@@ -148,19 +137,16 @@ public class Player {
     public PlayerState getState() {
         PlayerState playerState = new PlayerState();
         playerState.setId(connection.getID());
-        // Convert back to pixel coordinates for rendering
-        playerState.setX(body.getPosition().x);
-        playerState.setY(body.getPosition().y);
+        playerState.setX(x);
+        playerState.setY(y);
         playerState.setLives(lives);
         return playerState;
     }
 
     public void shoot(Direction direction) {
-        // Adjust bullet spawn position to be in the center of player
-        float centerX = body.getPosition().x + PLAYER_WIDTH_IN_PIXELS / 2;
-        float centerY = body.getPosition().y + PLAYER_HEIGHT_IN_PIXELS / 2;
+        // adjust bullet spawn position to be in the center of player
         game.addBullet(
-            new Bullet(centerX, centerY, direction, id)
+            new Bullet(x + PLAYER_WIDTH_IN_PIXELS / 2, y + PLAYER_HEIGHT_IN_PIXELS / 2, direction, id)
         );
     }
 
@@ -171,16 +157,14 @@ public class Player {
     }
 
     /**
-     * Removes the movement and shooting listeners from the player's connection and disposes of Box2D body.
+     * Removes the movement and shooting listeners from the player's connection.
      * This should be called when the player disconnects or the game ends.
+     * Disposing of the listeners prevents potential thread exceptions when reusing
+     * same connections for future game instances.
      */
     public void dispose() {
         connection.removeListener(movementListener);
         connection.removeListener(shootingListener);
-        // Clean up Box2D resources
-        if (world != null && body != null) {
-            world.destroyBody(body);
-            body = null;
-        }
     }
+
 }

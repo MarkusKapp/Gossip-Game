@@ -13,8 +13,13 @@ import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.maps.tiled.TmxMapLoader;
 import com.badlogic.gdx.maps.tiled.objects.TiledMapTileMapObject;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
+import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.physics.box2d.Body;
+import com.badlogic.gdx.physics.box2d.BodyDef;
 import com.badlogic.gdx.physics.box2d.Box2DDebugRenderer;
+import com.badlogic.gdx.physics.box2d.FixtureDef;
+import com.badlogic.gdx.physics.box2d.PolygonShape;
 import com.badlogic.gdx.physics.box2d.World;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import ee.taltech.examplegame.game.Arena;
@@ -51,8 +56,6 @@ public class GameScreen extends ScreenAdapter {
     private final Box2DWorldGenerator worldGen;
 
 
-
-    //
     /**
      * Initialize new GameScreen, where the main gameplay happens.
      *
@@ -64,14 +67,13 @@ public class GameScreen extends ScreenAdapter {
         playerInputManager = new PlayerInputManager();  // listens for user input and sends it to the server
 
         spriteBatch = new SpriteBatch();  // where all the content is rendered
-        arena = new Arena();  // manages players and bullets
+        world = new World(new Vector2(0, -10), true); //GRAVITY
+        arena = new Arena(world);  // manages players and bullets
         hud = new Hud(spriteBatch);  // info overlay
 
 
         // COLLISIONS HOLD UP GUYS ITS HAPPENING AND GONNA WORK FO SHO
 
-        world = new World(new Vector2(0, -10), true); //GRAVITY
-//        Player player = new Player(world, this);
         world.setContactListener(new WorldContactListener());
 
         camera = new OrthographicCamera();
@@ -86,12 +88,8 @@ public class GameScreen extends ScreenAdapter {
 
         this.b2dr = new Box2DDebugRenderer();
         this.worldGen = new Box2DWorldGenerator(world, map);
-
-        //Draws lines around bodies for debug, set to false to remove
-        this.b2dr.setDrawBodies(true);
-
-
     }
+
 
     /**
      * Render a new frame.
@@ -151,7 +149,7 @@ public class GameScreen extends ScreenAdapter {
         }
 
         spriteBatch.end();
-        this.b2dr.render(world, camera.combined);
+        b2dr.render(world, camera.combined);
 
 
         hud.render(); // render the HUD last to ensure it appears on top of all other content
