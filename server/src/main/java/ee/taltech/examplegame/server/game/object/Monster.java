@@ -80,7 +80,7 @@ public class Monster {
      */
     public void followPlayer1(Player player1, float difference) {
         float player1x = player1.getX() - 5;
-        float player1y = player1.getX() + 5;
+        float player1y = player1.getY() + 5;
         if (Math.abs(player1x - this.x) > difference) {
             if (player1x > this.x) {
                 this.x += 0.4f;
