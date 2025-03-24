@@ -21,7 +21,8 @@ public class Arena {
 
     private final List<Player> players = new ArrayList<>();
     private List<BulletState> bullets = new ArrayList<>();
-    private Monster monster = new Monster();
+    private final Monster monster = new Monster();
+    private final List<aiBot> aiBots = new ArrayList<>();
 
     /**
      * Update players and bullets, so they are later rendered in the correct position.
@@ -42,6 +43,18 @@ public class Arena {
 
             player.setX(playerState.getX());
             player.setY(playerState.getY());
+        });
+        gameStateMessage.getAiBotStates().forEach(aiBotState -> {
+            var aibot = aiBots.stream().filter(aiBot -> aiBot.getId() == aiBotState.getId())
+                .findFirst()
+                .orElseGet(() -> {
+                    var newaiBot = new aiBot(aiBotState.getId());
+                    aiBots.add(newaiBot);
+                    return newaiBot;
+                });
+
+            aibot.setX(aiBotState.getX());
+            aibot.setY(aiBotState.getY());
         });
         // Client-side: receiving the monster state and updating the position
         var monsterState = gameStateMessage.getMonsterState();
@@ -81,6 +94,7 @@ public class Arena {
         renderPlayers(spriteBatch);
         renderBullets(spriteBatch);
         renderMonster(spriteBatch);
+        renderAiBots(spriteBatch);
     }
 
     private void renderMap(SpriteBatch spriteBatch) {
@@ -95,6 +109,10 @@ public class Arena {
 
     private void renderPlayers(SpriteBatch spriteBatch) {
         players.forEach(player -> player.render(spriteBatch));
+    }
+
+    private void renderAiBots(SpriteBatch spriteBatch) {
+        aiBots.forEach(aiBot -> aiBot.render(spriteBatch));
     }
 
     private void renderBullets(SpriteBatch spriteBatch) {

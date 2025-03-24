@@ -3,11 +3,13 @@ package ee.taltech.examplegame.server.game;
 import ee.taltech.examplegame.server.game.object.Bullet;
 import ee.taltech.examplegame.server.game.object.Monster;
 import ee.taltech.examplegame.server.game.object.Player;
+import ee.taltech.examplegame.server.game.object.aiBot;
 import lombok.Getter;
 import lombok.Setter;
 import message.GameStateMessage;
 import message.dto.BulletState;
 import message.dto.PlayerState;
+import message.dto.aiBotState;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -27,12 +29,17 @@ public class GameStateHandler {
         }
     }
 
-    public GameStateMessage getGameStateMessage(List<Player> players, List<Bullet> bullets, Monster gameMonster) {
+    public GameStateMessage getGameStateMessage(List<Player> players, List<Bullet> bullets, Monster gameMonster, List<aiBot> aiBots) {
         // get the state of all players
         var playerStates = new ArrayList<PlayerState>();
         players.forEach(player -> playerStates.add(player.getState()));
 
+        // get state of da MONSTEr
         var monsterState = gameMonster.getState();
+
+        // get state of the aibots
+        var aiBotsStates = new ArrayList<aiBotState>();
+        aiBots.forEach(aiBot -> aiBotsStates.add(aiBot.getState()));
 
 
         // get state of all bullets
@@ -44,6 +51,7 @@ public class GameStateHandler {
         gameStateMessage.setPlayerStates(playerStates);
         gameStateMessage.setBulletStates(bulletStates);
         gameStateMessage.setMonsterState(monsterState);
+        gameStateMessage.setAiBotStates(aiBotsStates);
         gameStateMessage.setGameTime(Math.round(gameTime));
         gameStateMessage.setAllPlayersHaveJoined(allPlayersHaveJoined);
 

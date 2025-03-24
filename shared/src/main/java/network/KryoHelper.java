@@ -6,6 +6,7 @@ import message.dto.BulletState;
 import message.dto.Direction;
 import message.dto.MonsterState;
 import message.dto.PlayerState;
+import message.dto.aiBotState;
 
 import java.util.ArrayList;
 
@@ -24,5 +25,6 @@ public class KryoHelper {
         kryo.register(BulletState.class);
         kryo.register(MonsterState.class);
         kryo.register(PlayerShootingMessage.class);
+        kryo.register(aiBotState.class);
     }
 }

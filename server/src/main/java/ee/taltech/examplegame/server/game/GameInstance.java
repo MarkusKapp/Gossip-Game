@@ -5,6 +5,7 @@ import com.esotericsoftware.minlog.Log;
 import ee.taltech.examplegame.server.game.object.Bullet;
 import ee.taltech.examplegame.server.game.object.Player;
 import ee.taltech.examplegame.server.game.object.Monster;
+import ee.taltech.examplegame.server.game.object.aiBot;
 import ee.taltech.examplegame.server.lobby.Lobby;
 
 import java.time.Duration;
@@ -33,6 +34,7 @@ public class GameInstance extends Thread {
     private final Set<Connection> connections = new HashSet<>();  // Avoid a connection (player) joining the game twice
     private final List<Player> players = new ArrayList<>();
     private List<Bullet> bullets = new ArrayList<>();
+    private List<aiBot> aiBots = new ArrayList<>();
     private Monster monster = new Monster();
 
     /**
@@ -95,6 +97,11 @@ public class GameInstance extends Thread {
         server.disposeGame();  // Sets the active game instance in main server to null
     }
 
+    private void generateAiBots() {
+        this.aiBots.add(new aiBot(0, 0));
+        this.aiBots.add(new aiBot(50, 50));
+    }
+
     /**
      * Game loop. Updates the game state, checks for collisions, and sends updates to clients.
      * The game loop runs until the game is stopped or no players remain.
@@ -102,6 +109,7 @@ public class GameInstance extends Thread {
     @Override
     public void run() {
         boolean isGameRunning = true;
+        generateAiBots();
 
         while (isGameRunning) {
             gameStateHandler.incrementGameTimeIfPlayersPresent();
@@ -114,7 +122,7 @@ public class GameInstance extends Thread {
             collisionHandler.monsterDamage(players, monster);
 
             // construct gameStateMessage
-            var gameStateMessage = gameStateHandler.getGameStateMessage(players, bullets, monster);
+            var gameStateMessage = gameStateHandler.getGameStateMessage(players, bullets, monster, aiBots);
             // send the state of current game to all connected clients
             connections.forEach(connection -> connection.sendUDP(gameStateMessage));
 
@@ -123,8 +131,6 @@ public class GameInstance extends Thread {
 
             // Monster follow player
             monster.follow(players.getFirst(), players.getLast());
-
-            // monster updating
 
             // If any player is dead, end the game
             if (players.stream().anyMatch(x -> x.getLives() == 0) || monster.getLives() == 0) {
