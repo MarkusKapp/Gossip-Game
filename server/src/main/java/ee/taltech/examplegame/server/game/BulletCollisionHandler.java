@@ -49,13 +49,14 @@ public class BulletCollisionHandler {
                     hitSomething = true;
                     break;
                 }
-                assert monster != null;
+                if (monster != null) {
                 if (playerhitBox.contains(monster.getX(), monster.getY())) {
                     player.decreaseLives();
                     monster.move();
                     hitSomething = true;
                     Log.info("Hit by monster");
                     break;
+                }
                 }
             }
 
