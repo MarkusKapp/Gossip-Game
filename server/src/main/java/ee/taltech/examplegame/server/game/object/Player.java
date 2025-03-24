@@ -32,11 +32,12 @@ public class Player {
 
     private final int id;
     private final GameInstance game;
-    private float x = 300f, y = 0f;
+    private float x = 300f;
+    private float y = 0f;
     private int lives = PLAYER_LIVES_COUNT;
     private float velocityY = 0f;
-    private final float gravity = 0.5f;
-    private final float jumpStrength = 10f;
+    private static final float gravity = 0.5f;
+    private static final float jumpStrength = 10f;
 
     private boolean isGrounded = true; // True if the player can jump
 
