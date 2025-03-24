@@ -4,22 +4,20 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.Body;
 import com.badlogic.gdx.physics.box2d.BodyDef;
 import com.badlogic.gdx.physics.box2d.FixtureDef;
 import com.badlogic.gdx.physics.box2d.PolygonShape;
 import com.badlogic.gdx.physics.box2d.World;
-
 import ee.taltech.examplegame.util.Sprites;
 import message.dto.Direction;
-import message.dto.PlayerState;
 
 import static constant.Constants.PLAYER_HEIGHT_IN_PIXELS;
 import static constant.Constants.PLAYER_WIDTH_IN_PIXELS;
 
-public class Player extends Sprites {
+public class Player {
     private final int id;
+    private final World world;
     private float x;
     private float y;
     private Direction direction = Direction.RIGHT;
@@ -40,11 +38,30 @@ public class Player extends Sprites {
     private Body body;
 
     public Player(World world, int id) {
-        //this.world = world;
+        this.world = world;
         this.id = id;
-        this.x = 300;
-        this.y = 50f;
-        //createBody(world);
+        createBody();
+    }
+
+    private void createBody() {
+        // Define body definition
+        BodyDef bdef = new BodyDef();
+        bdef.type = BodyDef.BodyType.DynamicBody;
+        bdef.position.set(x, y); // or whatever initial pos
+
+        // Create the body in the world
+        body = world.createBody(bdef);
+
+        // Define shape and fixture
+        PolygonShape shape = new PolygonShape();
+        shape.setAsBox(8, 12); // half-width, half-height
+
+        FixtureDef fdef = new FixtureDef();
+        fdef.shape = shape;
+        fdef.density = 1f;
+        fdef.friction = 0.5f;
+        body.createFixture(fdef);
+        shape.dispose();
     }
 
     public Body getBody() {
@@ -91,6 +108,10 @@ public class Player extends Sprites {
             stateTime += Gdx.graphics.getDeltaTime();
         }
 
+        // Update previous position
+        prevX = x;
+        prevY = y;
+
         // Extract right-walking frames (row 6)
         TextureRegion[] rightFrames = new TextureRegion[4];
         for (int i = 0; i < 4; i++) {
@@ -115,17 +136,8 @@ public class Player extends Sprites {
         }
 
         // Draw the current frame
-        spriteBatch.draw(currentFrame,
-            x - PLAYER_WIDTH_IN_PIXELS / 2,
-            y - PLAYER_HEIGHT_IN_PIXELS,
-            PLAYER_WIDTH_IN_PIXELS,
-            PLAYER_HEIGHT_IN_PIXELS);
+        spriteBatch.draw(currentFrame, x, y, PLAYER_WIDTH_IN_PIXELS, PLAYER_HEIGHT_IN_PIXELS);
 
-    }
-
-    public void updateFromServer(PlayerState state) {
-        this.x = state.getX();
-        this.y = state.getY();
     }
 
     public void setGrounded(boolean b) {
