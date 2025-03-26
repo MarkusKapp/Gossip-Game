@@ -3,10 +3,10 @@ package constant;
 public class Constants {
 
     // --- networking constants ---
-    public static final int PORT_TCP = 8081;
-    public static final int PORT_UDP = 8090;
+    public static final int PORT_TCP = 8086;
+    public static final int PORT_UDP = 8092;
     // this should be changed depending on where the server is hosted
-    public static final String SERVER_IP = "193.40.255.33";
+    public static final String SERVER_IP = "localhost";
 
     // --- player constants ---
     public static final float PLAYER_SPEED = 2.0f;

@@ -1,11 +1,5 @@
 package ee.taltech.examplegame.server.game.object;
 
-import com.badlogic.gdx.math.Vector2;
-import com.badlogic.gdx.physics.box2d.Body;
-import com.badlogic.gdx.physics.box2d.BodyDef;
-import com.badlogic.gdx.physics.box2d.FixtureDef;
-import com.badlogic.gdx.physics.box2d.PolygonShape;
-import com.badlogic.gdx.physics.box2d.World;
 import com.esotericsoftware.kryonet.Connection;
 import ee.taltech.examplegame.server.game.GameInstance;
 import ee.taltech.examplegame.server.listener.PlayerMovementListener;
@@ -44,8 +38,6 @@ public class Player {
     private float velocityY = 0f;
     private static final float gravity = 0.5f;
     private static final float jumpStrength = 10f;
-    private final Body body;
-    public static final float PPM = 100f;
 
     private boolean isGrounded = true; // True if the player can jump
 
@@ -55,29 +47,10 @@ public class Player {
      * @param connection Connection to client-side.
      * @param game Game instance that this player is a part of.
      */
-    public Player(Connection connection, GameInstance game, World world) {
+    public Player(Connection connection, GameInstance game) {
         this.connection = connection;
         this.id = connection.getID();
         this.game = game;
-
-        // Initialize the player's Box2D body
-        BodyDef bodyDef = new BodyDef();
-        bodyDef.type = BodyDef.BodyType.DynamicBody;
-        bodyDef.position.set(300 / PPM, 0 / PPM);  // Set initial position (in meters)
-        this.body = world.createBody(bodyDef);
-
-        PolygonShape shape = new PolygonShape();
-        shape.setAsBox(PLAYER_WIDTH_IN_PIXELS / 2 / PPM, PLAYER_HEIGHT_IN_PIXELS / 2 / PPM);  // Set size of the player hitbox
-
-        FixtureDef fixtureDef = new FixtureDef();
-        fixtureDef.shape = shape;
-        fixtureDef.density = 1f;
-        fixtureDef.friction = 0.3f;
-        fixtureDef.restitution = 0.1f;
-
-        body.createFixture(fixtureDef);
-        shape.dispose();
-
         this.connection.addListener(movementListener);
         this.connection.addListener(shootingListener);
     }
@@ -92,34 +65,59 @@ public class Player {
     public void move(Direction direction) {
         if (direction == null) return;
 
-        float currentVelocityX = body.getLinearVelocity().x;
-        float movementSpeed = isGrounded() ? PLAYER_SPEED : PLAYER_SPEED * 0.6f;
-
         switch (direction) {
-            case LEFT -> {
-                body.setLinearVelocity(-movementSpeed, body.getLinearVelocity().y);
-            }
-            case RIGHT -> {
-                body.setLinearVelocity(movementSpeed, body.getLinearVelocity().y);
-            }
             case UP -> jump();
+            case LEFT -> x -= PLAYER_SPEED;
+            case RIGHT -> x += PLAYER_SPEED;
         }
+
+        applyGravitation();
+        enforceArenaBounds();
     }
 
+
+    /**
+     * Move left.
+     */
+    public void moveLeft() {
+        float movementFactor = isGrounded ? 1f : 0.6f; // Reduce control in air
+        x -= PLAYER_SPEED * movementFactor;
+    }
+
+    /**
+     * Move right.
+     */
+    public void moveRight() {
+        float movementFactor = isGrounded ? 1f : 0.6f; // Reduce control in air
+        x += PLAYER_SPEED * movementFactor;
+    }
 
 
     /**
      * Jump.
      */
     public void jump() {
-        if (isGrounded()) {
-            body.applyLinearImpulse(new Vector2(0, jumpStrength), body.getWorldCenter(), true);
+        if (isGrounded) {
+            isGrounded = false;
+
+            velocityY = jumpStrength;
         }
     }
 
-    private boolean isGrounded() {
-        return body.getLinearVelocity().y == 0;
+    /**
+     * Gravitation on player.
+     */
+    public void applyGravitation() {
+        velocityY -= gravity; // Apply gravity continuously
+        y += velocityY;
+
+        if (y <= 0) { // Ground collision detection
+            y = 0;
+            velocityY = 0;
+            isGrounded = true;
+        }
     }
+
     /**
      * Ensures the player stays within the arena bounds.
      */
@@ -134,9 +132,9 @@ public class Player {
     public PlayerState getState() {
         PlayerState playerState = new PlayerState();
         playerState.setId(id);
-        playerState.setX(body.getPosition().x * PPM);  // Convert to pixels
-        playerState.setY(body.getPosition().y * PPM);
-        playerState.setLives((int) body.getUserData());  // Track player lives via user data
+        playerState.setX(x);
+        playerState.setY(y);
+        playerState.setLives(lives);
         return playerState;
     }
 

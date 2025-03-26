@@ -10,6 +10,7 @@ import com.badlogic.gdx.physics.box2d.CircleShape;
 import com.badlogic.gdx.physics.box2d.FixtureDef;
 import com.badlogic.gdx.physics.box2d.PolygonShape;
 import com.badlogic.gdx.physics.box2d.World;
+import ee.taltech.examplegame.util.CollisionCategories;
 import ee.taltech.examplegame.util.Sprites;
 import message.dto.Direction;
 import message.dto.PlayerState;
@@ -43,6 +44,8 @@ public class Player extends Sprites {
     public Player(World world, int id) {
         this.world = world;
         this.id = id;
+        this.x = 300;
+        this.y = 0;
         createBody(world);
     }
 
@@ -59,10 +62,12 @@ public class Player extends Sprites {
             PolygonShape shape = new PolygonShape();
             shape.setAsBox(8, 12); // half-width, half-height
 
+
             FixtureDef fdef = new FixtureDef();
-            CircleShape shape2 = new CircleShape();
-            shape2.setRadius(6);
-            fdef.shape = shape2;
+            // Add collision filtering
+            fdef.filter.categoryBits = CollisionCategories.PLAYER_BIT; // I am a player
+            fdef.filter.maskBits = CollisionCategories.GROUND_BIT | CollisionCategories.OBJECT_BIT; // I collide with ground and objects
+            fdef.shape = shape;
             fdef.density = 1f;
             fdef.friction = 0.5f;
             body.createFixture(fdef);
@@ -149,7 +154,9 @@ public class Player extends Sprites {
     }
 
     public void updateFromServer(PlayerState state) {
-        body.setTransform(state.getX(), state.getY(), 0);
+        this.x = state.getX();
+        this.y = state.getY();
+        body.setTransform(state.getX(), state.getY(), 0); // Convert to meters
     }
 
     public void setGrounded(boolean b) {

@@ -47,7 +47,7 @@ public class GameInstance extends Thread {
     public GameInstance(Lobby server, Connection firstConnection) {
         this.server = server;
         this.world = new World(new Vector2(0, -9.8f), true);
-        Player newPlayer = new Player(firstConnection, this, world);
+        Player newPlayer = new Player(firstConnection, this);
         players.add(newPlayer);
         connections.add(firstConnection);
     }
@@ -76,7 +76,7 @@ public class GameInstance extends Thread {
         }
 
         // Add new player and connection
-        Player newPlayer = new Player(connection, this, world);
+        Player newPlayer = new Player(connection, this);
         players.add(newPlayer);
         connections.add(connection);
 
@@ -116,6 +116,7 @@ public class GameInstance extends Thread {
 
             //Monster damage do
             collisionHandler.monsterDamage(players, monster);
+            players.forEach(Player::applyGravitation);
 
             // construct gameStateMessage
             var gameStateMessage = gameStateHandler.getGameStateMessage(players, bullets, monster);
