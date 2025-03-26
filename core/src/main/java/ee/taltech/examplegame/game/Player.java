@@ -142,15 +142,17 @@ public class Player extends Sprites {
 
         // Draw the current frame
         spriteBatch.draw(currentFrame, x, y, PLAYER_WIDTH_IN_PIXELS, PLAYER_HEIGHT_IN_PIXELS);
-
     }
     public void update() {
         // Sync visual position with physics body
-        x = body.getPosition().x  - (PLAYER_WIDTH_IN_PIXELS / 2);
-        y = body.getPosition().y - (PLAYER_HEIGHT_IN_PIXELS / 2);
+        // Update the position of the player based on physics body
+        x = body.getPosition().x * PPM - (PLAYER_WIDTH_IN_PIXELS / 2);  // Ensure to use PPM for correct scale
+        y = body.getPosition().y * PPM - (PLAYER_HEIGHT_IN_PIXELS / 2);
     }
+
     public void updateFromServer(PlayerState state) {
-        body.setTransform(state.getX(), state.getY(), 0);
+        // Update the physics body with the position from the server
+        body.setTransform(state.getX() / PPM, state.getY() / PPM, 0);  // Convert from pixels to meters
     }
 
     public void setGrounded(boolean b) {

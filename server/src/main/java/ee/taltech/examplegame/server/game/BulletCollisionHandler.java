@@ -45,7 +45,7 @@ public class BulletCollisionHandler {
                 if (bullet.getShotById() != player.getId() && playerhitBox.contains(bullet.getX(), bullet.getY())) {
                     player.decreaseLives();
                     bulletsToBeRemoved.add(bullet);
-                    Log.info("Player with id " + player.getId() + " was hit. " + player.getLives() + " lives left.");
+                    Log.info("Player with id " + player.getId() + " was hit. " + player.getState() + " lives left.");
                     hitSomething = true;
                     break;
                 }

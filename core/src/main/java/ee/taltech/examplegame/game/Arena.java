@@ -61,8 +61,8 @@ public class Arena {
                     return newPlayer;
                 });
 
-            // player.setX(playerState.getX());
-            // player.setY(playerState.getY());
+             player.setX(playerState.getX());
+             player.setY(playerState.getY());
 
         });
         for (Player p : players) {

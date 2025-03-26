@@ -67,6 +67,7 @@ public class GameScreen extends ScreenAdapter {
         playerInputManager = new PlayerInputManager();  // listens for user input and sends it to the server
 
         spriteBatch = new SpriteBatch();  // where all the content is rendered
+        Vector2 gravity = new Vector2(0, -9.8f); // Gravity pulling downwards
         world = new World(new Vector2(0, -10), true); //GRAVITY
         arena = new Arena(world);  // manages players and bullets
         hud = new Hud(spriteBatch);  // info overlay
