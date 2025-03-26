@@ -25,7 +25,7 @@ public class LobbyScreen extends ScreenAdapter {
         Gdx.input.setInputProcessor(stage);
 
        // if ()
-        var startGameButton = getButton(16, "Start game", () -> {
+        var startGameButton = getButton(16, "Start game (lobbyscreen)", () -> {
             ServerConnection.getInstance().getClient().sendTCP(new GameJoinMessage());
             game.setScreen(new GameScreen(game, client));
         });

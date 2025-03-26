@@ -12,6 +12,10 @@ import com.esotericsoftware.kryonet.Client;
 import com.esotericsoftware.kryonet.Connection;
 import com.esotericsoftware.kryonet.Listener;
 import com.esotericsoftware.minlog.Log;
+import ee.taltech.examplegame.game.LobbyDataManager;
+import ee.taltech.examplegame.network.ServerConnection;
+import message.GameJoinMessage;
+import message.LobbyJoinMessage;
 
 import static ee.taltech.examplegame.component.ButtonComponents.getButton;
 
@@ -19,27 +23,30 @@ public class LobbySelectionScreen extends ScreenAdapter {
     private final Stage stage;
     private final Game game;
     private final Client client;
+    private final LobbyDataManager lobbyDataManager = new LobbyDataManager(this);
 
     public LobbySelectionScreen(Game game, Client client) {
         this.client = client;
         stage = new Stage();
         Gdx.input.setInputProcessor(stage);
-        // lobby buttons
         this.game = game;
+        ServerConnection.getInstance().getClient().sendTCP(new GameJoinMessage());
 
         var joinLobbyButton1 = getButton(16, "Lobby 1", () -> {
-            client.sendUDP("Send lobby info please");
-            client.addListener(new Listener.ThreadedListener(new Listener() {
-                @Override
-                public void received(Connection connection, Object object) {
-                    if (object instanceof String && object.equals("mine perse")) {
-                        Log.info("mine perse");
-                    } else if (object instanceof String && object.equals("Mine siis")){
-                        Log.info("Mine siis");
-                    }
-                }
-            }));
-            game.setScreen(new LobbyScreen(game, client));
+            client.sendTCP(new LobbyJoinMessage(1));
+            game.setScreen(new GameScreen(game, client));
+
+           // client.addListener(new Listener.ThreadedListener(new Listener() {
+            //    @Override
+            //    public void received(Connection connection, Object object) {
+              //      Log.info("Saadud objekt: " + object + " (klass: " + object.getClass().getName() + ")");
+             //       if (object.equals(2)) {
+              //          Log.info("Lobby on täis.");
+             //       } else {
+              //      }
+             //   }
+
+         //   }));
         });
 
         var joinLobbyButton2 = getButton(16, "Lobby 2", () -> {
@@ -66,6 +73,7 @@ public class LobbySelectionScreen extends ScreenAdapter {
 
         stage.addActor(table);
     }
+
     /**
      * Renders the TitleScreen, clearing it and drawing the buttons.
      *
