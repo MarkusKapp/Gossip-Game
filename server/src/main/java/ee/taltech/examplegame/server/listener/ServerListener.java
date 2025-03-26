@@ -6,6 +6,8 @@ import com.esotericsoftware.kryonet.Server;
 import com.esotericsoftware.minlog.Log;
 import ee.taltech.examplegame.server.lobby.Lobby;
 import message.GameJoinMessage;
+import message.LobbyDataMessage;
+import message.LobbyJoinMessage;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -25,6 +27,8 @@ public class ServerListener extends Listener {
     public ServerListener(Server server) {
         this.server = server;
         lobbies.add(new Lobby(2));  // 2 mängijaga lobby
+        lobbies.add(new Lobby(2));
+        lobbies.add(new Lobby(2));
     }
 
     /**
@@ -37,7 +41,7 @@ public class ServerListener extends Listener {
     @Override
     public void connected(Connection connection) {
         Log.info("Client connected: " + connection.getRemoteAddressTCP().getAddress().getHostAddress());
-
+        Log.info(String.valueOf(connection.getID()));
         super.connected(connection);
     }
 
@@ -51,6 +55,7 @@ public class ServerListener extends Listener {
     @Override
     public void disconnected(Connection connection) {
         Log.info("Client disconnected");
+
         if (lobbies.get(0) != null) {
             lobbies.get(0).removeConnection(connection);
         }
@@ -70,10 +75,41 @@ public class ServerListener extends Listener {
 
         // when a GameJoinMessage is received, the server will add the connection to the game instance
         // if there is no active instance, a new one is created
-        if (object instanceof GameJoinMessage) {
-            lobbies.get(0).addConnection(connection);
+        if (object instanceof LobbyJoinMessage) {
+            lobbies.get(((LobbyJoinMessage) object).getId()).addConnection(connection);
+            Log.info(String.valueOf(lobbies.getFirst().getCurrentPlayerCount()));
+            Log.info("Keegi liitus");
+            sendLobbyDataToClients();
         }
+
+        if (object instanceof GameJoinMessage) {
+            System.out.println("received");
+            sendLobbyDataToClients();
+        }
+
+//        if (object instanceof String && object.equals("Send lobby info please")) {
+//            if (lobbies.get(0).getCurrentPlayerCount() >= 2) {
+//                server.sendToAllTCP("mine perse");
+//                server.sendToAllUDP("mine perse");
+//            } else {
+//                server.sendToAllUDP("Tühi");
+//                server.sendToAllTCP("Tühi");
+//            }
+//        }
 
         super.received(connection, object);
     }
+
+    private void sendLobbyDataToClients() {
+        LobbyDataMessage lobbyDataMessage = new LobbyDataMessage();
+
+        for (Lobby l : lobbies) {
+            lobbyDataMessage.lobbies.put(l.getLobbyId(), "Lobby " + l.getLobbyId());
+            lobbyDataMessage.maxPlayers.put(l.getLobbySize(), l.getLobbySize());
+            lobbyDataMessage.playerCount.put(l.getCurrentPlayerCount(), l.getCurrentPlayerCount());
+
+        }
+        server.sendToAllTCP(lobbyDataMessage);
+    }
+
 }

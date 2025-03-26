@@ -9,6 +9,9 @@ import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
+import com.esotericsoftware.kryonet.Client;
+import ee.taltech.examplegame.network.ServerConnection;
+import message.GameJoinMessage;
 
 import static ee.taltech.examplegame.component.ButtonComponents.getButton;
 
@@ -20,7 +23,7 @@ public class TitleScreen extends ScreenAdapter {
     private final Stage stage;
     private final Texture backgroundTexture;
 
-    public TitleScreen(Game game) {
+    public TitleScreen(Game game, Client client) {
         stage = new Stage();
 
         // NB! important line - will make the stage listen for user input
@@ -36,7 +39,7 @@ public class TitleScreen extends ScreenAdapter {
         // menu buttons
         // start viib praegu mängu, aga kui lobby tööle saada, siis viib lobbysse ja lobbyst juba saab mängu
         var startButton = getButton(16, "Start", () -> {
-            game.setScreen(new LobbySelectionScreen(game));
+            game.setScreen(new LobbySelectionScreen(game, client));
         });
         var exitButton = getButton(16, "Exit", () -> Gdx.app.exit());
 

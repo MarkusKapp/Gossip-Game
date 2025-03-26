@@ -2,8 +2,10 @@ package ee.taltech.examplegame.network.listener;
 
 import com.esotericsoftware.kryonet.Connection;
 import com.esotericsoftware.kryonet.Listener;
+import com.esotericsoftware.minlog.Log;
 import ee.taltech.examplegame.game.GameStateManager;
 import message.GameStateMessage;
+import message.LobbyDataMessage;
 
 /**
  * Listener for handling incoming GameStateMessages from the server.
@@ -29,6 +31,9 @@ public class GameStateMessageListener extends Listener {
         if (object instanceof GameStateMessage gameStateMessage) {
             // Update the game state
             gameStateManager.setLatestGameStateMessage(gameStateMessage);
+        }
+        if (object instanceof LobbyDataMessage) {
+            Log.info("lobby");
         }
     }
 }

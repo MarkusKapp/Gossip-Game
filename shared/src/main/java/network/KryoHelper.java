@@ -1,6 +1,8 @@
 package network;
 
 import com.esotericsoftware.kryo.Kryo;
+import message.LobbyDataMessage;
+import message.LobbyJoinMessage;
 import message.PlayerShootingMessage;
 import message.dto.BulletState;
 import message.dto.Direction;
@@ -8,6 +10,7 @@ import message.dto.MonsterState;
 import message.dto.PlayerState;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 
 public class KryoHelper {
 
@@ -15,6 +18,7 @@ public class KryoHelper {
         // all classes that you want to send over the network
         // must be registered here. To make the handling of these classes
         // easier they are all stored in the "messages" package
+        kryo.register(LobbyJoinMessage.class);
         kryo.register(message.GameJoinMessage.class);
         kryo.register(message.PlayerMovementMessage.class);
         kryo.register(Direction.class);
@@ -24,5 +28,7 @@ public class KryoHelper {
         kryo.register(BulletState.class);
         kryo.register(MonsterState.class);
         kryo.register(PlayerShootingMessage.class);
+        kryo.register(message.LobbyDataMessage.class);
+        kryo.register(HashMap.class);
     }
 }

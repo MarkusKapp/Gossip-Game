@@ -8,6 +8,8 @@ import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.esotericsoftware.kryonet.Client;
+import com.esotericsoftware.kryonet.Connection;
 import ee.taltech.examplegame.network.ServerConnection;
 import message.GameJoinMessage;
 
@@ -15,18 +17,21 @@ import static ee.taltech.examplegame.component.ButtonComponents.getButton;
 
 public class LobbyScreen extends ScreenAdapter {
     private final Stage stage;
+    private final Client client;
 
-    public LobbyScreen(Game game) {
+    public LobbyScreen(Game game, Client client) {
+        this.client = client;
         stage = new Stage();
         Gdx.input.setInputProcessor(stage);
 
-        var startGameButton = getButton(16, "Start game", () -> {
+       // if ()
+        var startGameButton = getButton(16, "Start game (lobbyscreen)", () -> {
             ServerConnection.getInstance().getClient().sendTCP(new GameJoinMessage());
-            game.setScreen(new GameScreen(game));
+            game.setScreen(new GameScreen(game, client));
         });
 
         var goBackButton = getButton(16, "Back", () -> {
-            game.setScreen(new LobbySelectionScreen(game));
+            game.setScreen(new LobbySelectionScreen(game, client));
         });
 
         var table = new Table();
