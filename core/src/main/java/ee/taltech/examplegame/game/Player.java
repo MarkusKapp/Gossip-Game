@@ -43,30 +43,33 @@ public class Player extends Sprites {
     public Player(World world, int id) {
         this.world = world;
         this.id = id;
-        createBody(world, 0, 0);
+        createBody(world);
     }
 
-    private void createBody(World world, float x, float y) {
+    public void createBody(World world) {
         // Define body definition
-        BodyDef bdef = new BodyDef();
-        bdef.position.set(x, y); // or whatever initial pos
-        bdef.type = BodyDef.BodyType.DynamicBody;
-
         // Create the body in the world
-        body = world.createBody(bdef);
+        if (body == null) {
+            BodyDef bdef = new BodyDef();
+            bdef.position.set(x, y); // or whatever initial pos
+            bdef.type = BodyDef.BodyType.DynamicBody;
+            body = world.createBody(bdef);
 
-        // Define shape and fixture
-        PolygonShape shape = new PolygonShape();
-        shape.setAsBox(8, 12); // half-width, half-height
+            // Define shape and fixture
+            PolygonShape shape = new PolygonShape();
+            shape.setAsBox(8, 12); // half-width, half-height
 
-        FixtureDef fdef = new FixtureDef();
-        CircleShape shape2 = new CircleShape();
-        shape2.setRadius(6);
-        fdef.shape = shape2;
-        fdef.density = 1f;
-        fdef.friction = 0.5f;
-        body.createFixture(fdef);
-        shape.dispose();
+            FixtureDef fdef = new FixtureDef();
+            CircleShape shape2 = new CircleShape();
+            shape2.setRadius(6);
+            fdef.shape = shape2;
+            fdef.density = 1f;
+            fdef.friction = 0.5f;
+            body.createFixture(fdef);
+            shape.dispose();
+        } else {
+            this.body.setTransform(x + PLAYER_WIDTH_IN_PIXELS / 2, y + PLAYER_HEIGHT_IN_PIXELS / 2, 0);
+        }
     }
 
     public Body getBody() {
@@ -144,11 +147,7 @@ public class Player extends Sprites {
         spriteBatch.draw(currentFrame, x, y, PLAYER_WIDTH_IN_PIXELS, PLAYER_HEIGHT_IN_PIXELS);
 
     }
-    public void update() {
-        // Sync visual position with physics body
-        x = body.getPosition().x  - (PLAYER_WIDTH_IN_PIXELS / 2);
-        y = body.getPosition().y - (PLAYER_HEIGHT_IN_PIXELS / 2);
-    }
+
     public void updateFromServer(PlayerState state) {
         body.setTransform(state.getX(), state.getY(), 0);
     }

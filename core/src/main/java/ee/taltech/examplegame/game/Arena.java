@@ -61,13 +61,12 @@ public class Arena {
                     return newPlayer;
                 });
 
-            // player.setX(playerState.getX());
-            // player.setY(playerState.getY());
+            player.setX(playerState.getX());
+            player.setY(playerState.getY());
+            player.createBody(world);
 
         });
-        for (Player p : players) {
-            p.update();
-        }
+
         // Client-side: receiving the monster state and updating the position
         var monsterState = gameStateMessage.getMonsterState();
         monster.setX(monsterState.getX());
