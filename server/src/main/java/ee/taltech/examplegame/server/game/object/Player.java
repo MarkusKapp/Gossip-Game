@@ -67,37 +67,29 @@ public class Player {
 
         switch (direction) {
             case UP -> jump();
-            case LEFT -> moveLeft();
-            case RIGHT -> moveRight();
+            case LEFT -> x -= PLAYER_SPEED;
+            case RIGHT -> x += PLAYER_SPEED;
         }
+
         applyGravitation();
-
-        // enforce arena bounds
-        x = Math.max(ARENA_LOWER_BOUND_X, Math.min(x, ARENA_UPPER_BOUND_X - PLAYER_WIDTH_IN_PIXELS));
-        y = Math.max(ARENA_LOWER_BOUND_Y, Math.min(y, ARENA_UPPER_BOUND_Y - PLAYER_HEIGHT_IN_PIXELS));
-
+        enforceArenaBounds();
     }
+
 
     /**
      * Move left.
      */
     public void moveLeft() {
-        if (isGrounded) {
-            x -= 1 * PLAYER_SPEED;
-        } else {
-            x -= 2 * PLAYER_SPEED;
-        }
+        float movementFactor = isGrounded ? 1f : 0.6f; // Reduce control in air
+        x -= PLAYER_SPEED * movementFactor;
     }
 
     /**
      * Move right.
      */
     public void moveRight() {
-        if (isGrounded) {
-            x += 1 * PLAYER_SPEED;
-        } else {
-            x += 2 * PLAYER_SPEED;
-        }
+        float movementFactor = isGrounded ? 1f : 0.6f; // Reduce control in air
+        x += PLAYER_SPEED * movementFactor;
     }
 
 
@@ -107,6 +99,7 @@ public class Player {
     public void jump() {
         if (isGrounded) {
             isGrounded = false;
+
             velocityY = jumpStrength;
         }
     }
@@ -115,18 +108,20 @@ public class Player {
      * Gravitation on player.
      */
     public void applyGravitation() {
-        // Apply gravity
-        if (!isGrounded) {
-            velocityY -= gravity;
-            y += velocityY;
-        }
+        velocityY -= gravity; // Apply gravity continuously
+        y += velocityY;
 
-        if (y == 0f) {
-            velocityY = 0;    // Reset vertical velocity
-            isGrounded = true; // Allow jumping again
+        if (y <= 0) { // Ground collision detection
+            y = 0;
+            velocityY = 0;
+            isGrounded = true;
         }
+    }
 
-        // Set bounds
+    /**
+     * Ensures the player stays within the arena bounds.
+     */
+    private void enforceArenaBounds() {
         x = Math.max(ARENA_LOWER_BOUND_X, Math.min(x, ARENA_UPPER_BOUND_X - PLAYER_WIDTH_IN_PIXELS));
         y = Math.max(ARENA_LOWER_BOUND_Y, Math.min(y, ARENA_UPPER_BOUND_Y - PLAYER_HEIGHT_IN_PIXELS));
     }
@@ -136,7 +131,7 @@ public class Player {
      */
     public PlayerState getState() {
         PlayerState playerState = new PlayerState();
-        playerState.setId(connection.getID());
+        playerState.setId(id);
         playerState.setX(x);
         playerState.setY(y);
         playerState.setLives(lives);
@@ -150,11 +145,13 @@ public class Player {
         );
     }
 
+
     public void decreaseLives() {
         if (lives > 0) {
             setLives(getLives() - 1);
         }
     }
+
 
     /**
      * Removes the movement and shooting listeners from the player's connection.

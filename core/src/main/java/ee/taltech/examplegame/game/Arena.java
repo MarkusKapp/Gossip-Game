@@ -9,6 +9,7 @@ import ee.taltech.examplegame.game.Player;
 import ee.taltech.examplegame.util.Sprites;
 import message.dto.BulletState;
 import message.GameStateMessage;
+import message.dto.PlayerState;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -38,6 +39,7 @@ public class Arena {
      *
      * @param gameStateMessage latest game state received from the server
      */
+
     public void update(GameStateMessage gameStateMessage) {
 
         gameStateMessage.getPlayerStates().forEach(playerState -> {
@@ -48,6 +50,7 @@ public class Arena {
                 .orElseGet(() -> {
                     var newPlayer = new Player(world, playerState.getId());
                     // Set initial position
+
                     newPlayer.getBody().setTransform(
                         playerState.getX(),
                         playerState.getY(),
@@ -62,6 +65,9 @@ public class Arena {
             // player.setY(playerState.getY());
 
         });
+        for (Player p : players) {
+            p.update();
+        }
         // Client-side: receiving the monster state and updating the position
         var monsterState = gameStateMessage.getMonsterState();
         monster.setX(monsterState.getX());
