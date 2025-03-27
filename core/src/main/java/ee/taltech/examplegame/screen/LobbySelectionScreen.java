@@ -14,6 +14,7 @@ import com.esotericsoftware.kryonet.Listener;
 import com.esotericsoftware.minlog.Log;
 import ee.taltech.examplegame.game.LobbyDataManager;
 import ee.taltech.examplegame.network.ServerConnection;
+import ee.taltech.examplegame.network.listener.LobbyDataMessageListener;
 import message.GameJoinMessage;
 import message.LobbyJoinMessage;
 
@@ -96,5 +97,11 @@ public class LobbySelectionScreen extends ScreenAdapter {
         super.resize(width, height);
 
         // stage.getViewport().update(width, height, true);
+    }
+
+    @Override
+    public void show() {
+        // Lisame listeneri, mis kuulab LobbyDataMessage sõnumeid
+        client.addListener(new LobbyDataMessageListener(lobbyDataManager));
     }
 }

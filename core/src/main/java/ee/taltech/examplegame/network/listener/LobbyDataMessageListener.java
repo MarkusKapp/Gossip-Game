@@ -14,10 +14,10 @@ public class LobbyDataMessageListener extends Listener {
     @Override
     public void received(Connection connection, Object object) {
         super.received(connection, object);
-        System.out.println("received lobby data message");
 
 
         if (object instanceof LobbyDataMessage lobbyDataMessage) {
+            System.out.println("received lobby data message");
             lobbyDataManager.setLatestLobbyDataMessage(lobbyDataMessage);
         }
     }
