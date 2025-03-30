@@ -27,6 +27,8 @@ Currently, the server is configured to run only one game instance at a time, wit
    - To avoid issues when running multiple clients, select "Current file" in the Run Configuration settings.
 6. Start playing!
 
+!!! Kui on soov mängida läbi serveri siis tuleks vahetada `shared/src/main/java/constant/Constants.java` files serverIP "localhost"'i pealt 193.40.255.33 peale ja runnida lihtsalt 2 klient launcherit.
+
 
 ## Creators of the game:
 
