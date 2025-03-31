@@ -22,9 +22,9 @@ public class AStar {
     }
 
     public class Node {
-        int x;
+        public int x;
 
-        int y;
+        public int y;
 
         int gScore;
 
@@ -60,41 +60,42 @@ public class AStar {
             return Integer.hashCode(x + (y * maxX));
         }
 
-        public List<Node> findPath(int srcX, int srcY, int dstX, int dstY) {
-            List<Node> path = new ArrayList<>();
-            PriorityQueue<Node> openSet = new PriorityQueue<>(Comparator.comparing(AStar.Node::getFScore));
-            openSet.add(new Node(srcX, srcY));
-            Set<Node> closedSet = new HashSet<>();
-            while (!openSet.isEmpty()) {
-                AStar.Node current = openSet.poll();
-                if (current.x == dstX && current.y == dstY) {
-                    while (current != null) {
-                        path.add(current);
-                        current = current.parent;
-                    }
-                    return path;
+
+    }
+    public List<Node> findPath(int srcX, int srcY, int dstX, int dstY) {
+        List<Node> path = new ArrayList<>();
+        PriorityQueue<Node> openSet = new PriorityQueue<>(Comparator.comparing(AStar.Node::getFScore));
+        openSet.add(new Node(srcX, srcY));
+        Set<Node> closedSet = new HashSet<>();
+        while (!openSet.isEmpty()) {
+            AStar.Node current = openSet.poll();
+            if (current.x == dstX && current.y == dstY) {
+                while (current != null) {
+                    path.add(current);
+                    current = current.parent;
                 }
-                closedSet.add(current);
-                for (int[] neighbour : neighbours) {
-                    int x = current.x + neighbour[0];
-                    int y = current.y + neighbour[1];
-                    if (x < 0 || x>= maxX || y < 0 || y >= maxX || grid[y][x] == 1) {
-                        continue;
-                    }
-                    AStar.Node neighbor = new AStar.Node(x, y);
-                    int newGScore = current.gScore;
-                    if (closedSet.contains(neighbor)) {
-                        continue;
-                    }
-                    if (!openSet.contains(neighbor) || newGScore < neighbor.gScore) {
-                        neighbor.parent = current;
-                        neighbor.gScore = newGScore;
-                        neighbor.updateHScore(dstX, dstY);
-                        openSet.add(neighbor);
-                    }
+                return path;
+            }
+            closedSet.add(current);
+            for (int[] neighbour : neighbours) {
+                int x = current.x + neighbour[0];
+                int y = current.y + neighbour[1];
+                if (x < 0 || x>= maxX || y < 0 || y >= maxX || grid[y][x] == 1) {
+                    continue;
+                }
+                AStar.Node neighbor = new AStar.Node(x, y);
+                int newGScore = current.gScore;
+                if (closedSet.contains(neighbor)) {
+                    continue;
+                }
+                if (!openSet.contains(neighbor) || newGScore < neighbor.gScore) {
+                    neighbor.parent = current;
+                    neighbor.gScore = newGScore;
+                    neighbor.updateHScore(dstX, dstY);
+                    openSet.add(neighbor);
                 }
             }
-            return null;
         }
+        return null;
     }
 }

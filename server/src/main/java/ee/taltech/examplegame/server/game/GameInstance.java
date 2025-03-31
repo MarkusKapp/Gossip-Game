@@ -8,6 +8,7 @@ import ee.taltech.examplegame.server.game.object.Monster;
 import ee.taltech.examplegame.server.game.object.aiBot;
 import ee.taltech.examplegame.server.lobby.Lobby;
 
+
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -36,6 +37,8 @@ public class GameInstance extends Thread {
     private List<Bullet> bullets = new ArrayList<>();
     private List<aiBot> aiBots = new ArrayList<>();
     private Monster monster = new Monster();
+    private static final int[][] FAKE_MAP = new int[400][400];
+
 
     /**
      * Initializes the game instance.
@@ -84,6 +87,7 @@ public class GameInstance extends Thread {
         }
     }
 
+
     public void removeConnection(Connection connection) {
         this.connections.remove(connection);
     }
@@ -98,8 +102,8 @@ public class GameInstance extends Thread {
     }
 
     private void generateAiBots() {
-        this.aiBots.add(new aiBot(0, 0));
-        this.aiBots.add(new aiBot(50, 50));
+        this.aiBots.add(new aiBot(1, 1, this, FAKE_MAP));
+        this.aiBots.add(new aiBot(5, 5, this, FAKE_MAP));
     }
 
     /**
@@ -114,9 +118,12 @@ public class GameInstance extends Thread {
         while (isGameRunning) {
             gameStateHandler.incrementGameTimeIfPlayersPresent();
 
+            // Safely get all bot states
+            aiBots.forEach(aiBot::update);
+
             // update bullets, check for collisions and remove out of bounds bullets
             bullets.forEach(Bullet::update);
-            bullets = collisionHandler.handleCollisions(bullets, players, monster);
+            bullets = collisionHandler.handleCollisions(bullets, players, monster, aiBots);
 
             //Monster damage do
             collisionHandler.monsterDamage(players, monster);
@@ -128,6 +135,7 @@ public class GameInstance extends Thread {
 
             // Apply gravitation
             players.forEach(Player::applyGravitation);
+
 
             // Monster follow player
             monster.follow(players.getFirst(), players.getLast());

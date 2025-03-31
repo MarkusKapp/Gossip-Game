@@ -39,6 +39,6 @@ public class aiBot{
     }
 
     public void render(SpriteBatch spriteBatch) {
-        spriteBatch.draw(Sprites.monster, x, y, AIBOT_WIDTH_IN_PIXELS, AIBOT_HEIGHT_IN_PIXELS);
+        spriteBatch.draw(Sprites.aiBot, x, y, AIBOT_WIDTH_IN_PIXELS, AIBOT_HEIGHT_IN_PIXELS);
     }
 }
