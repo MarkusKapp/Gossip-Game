@@ -109,4 +109,11 @@ public class Arena {
         });
     }
 
+
+    public Player getPlayer() {
+        if (!players.isEmpty()) {
+            return players.getFirst();
+        }
+        return null;
+    }
 }

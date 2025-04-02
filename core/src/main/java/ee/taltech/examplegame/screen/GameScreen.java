@@ -15,6 +15,7 @@ import com.badlogic.gdx.utils.viewport.Viewport;
 import com.esotericsoftware.kryonet.Client;
 import ee.taltech.examplegame.game.Arena;
 import ee.taltech.examplegame.game.GameStateManager;
+import ee.taltech.examplegame.game.Player;
 import ee.taltech.examplegame.game.PlayerInputManager;
 import ee.taltech.examplegame.screen.overlay.Hud;
 import message.GameStateMessage;
@@ -60,6 +61,15 @@ public class GameScreen extends ScreenAdapter {
         Gdx.gl.glClearColor(192 / 255f, 192 / 255f, 192 / 255f, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
+        // Update camera position to follow the player
+        Player player = arena.getPlayer();
+        if (player != null) {
+            float playerX = player.getX();
+            float playerY = player.getY();
+            camera.position.set(playerX, playerY, 0);
+        }
+        camera.update();
+
         renderer.setView(camera);
         renderer.render();
 
@@ -71,7 +81,6 @@ public class GameScreen extends ScreenAdapter {
         arena.update(currentGameState);
         hud.update(currentGameState);
 
-        camera.update();
         spriteBatch.setProjectionMatrix(camera.combined);
 
         spriteBatch.begin();
