@@ -21,6 +21,7 @@ public class Player {
     Animation<TextureRegion> animation;
     float prevX;
     float prevY;
+    private Boolean isLocalPlayer;
 
     private static final int FRAME_COLS = 8;
     private static final int FRAME_ROWS = 8;
@@ -58,6 +59,10 @@ public class Player {
 
     public void setY(float y) {
         this.y = y;
+    }
+
+    public void setLocalPlayer(boolean localPlayer) {
+        isLocalPlayer = localPlayer;
     }
 
     public void render(SpriteBatch spriteBatch) {

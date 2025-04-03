@@ -20,6 +20,9 @@ import ee.taltech.examplegame.game.PlayerInputManager;
 import ee.taltech.examplegame.screen.overlay.Hud;
 import message.GameStateMessage;
 
+import static constant.Constants.ARENA_UPPER_BOUND_X;
+import static constant.Constants.ARENA_UPPER_BOUND_Y;
+
 public class GameScreen extends ScreenAdapter {
 
     private final Game game;
@@ -36,10 +39,18 @@ public class GameScreen extends ScreenAdapter {
     private final TiledMap map;
     private final OrthogonalTiledMapRenderer renderer;
     private final Client client;
+    private Player localPlayer;
+    private final int localPlayerId;
+
+    // Camera smoothing variables
+    private static final float CAMERA_LERP_FACTOR = 0.1f; // Adjust this value (0.1 = 10% movement per frame)
+    private static final float PLAYER_CAMERA_OFFSET_X = 16f;
+    private static final float PLAYER_CAMERA_OFFSET_Y = 16f;
 
     public GameScreen(Game game, Client client) {
         this.game = game;
         this.client = client;
+        this.localPlayerId = client.getID();
         gameStateManager = new GameStateManager();
         playerInputManager = new PlayerInputManager();
 
@@ -48,7 +59,7 @@ public class GameScreen extends ScreenAdapter {
         hud = new Hud(spriteBatch);
 
         camera = new OrthographicCamera();
-        viewport = new FitViewport(800, 400, camera);
+        viewport = new FitViewport(800, 460, camera);
 
         mapLoader = new TmxMapLoader();
         map = mapLoader.load("level 1 v1.tmx");
@@ -61,33 +72,67 @@ public class GameScreen extends ScreenAdapter {
         Gdx.gl.glClearColor(192 / 255f, 192 / 255f, 192 / 255f, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
-        // Update camera position to follow the player
-        Player player = arena.getPlayer();
-        if (player != null) {
-            float playerX = player.getX();
-            float playerY = player.getY();
-            camera.position.set(playerX, playerY, 0);
-        }
-        camera.update();
-
-        renderer.setView(camera);
-        renderer.render();
-
+        // Handle input and update game state first
         playerInputManager.handleMovementInput();
         playerInputManager.handleShootingInput();
         handleScreenNavigation(game);
 
+        // Get current game state and update arena
         GameStateMessage currentGameState = gameStateManager.getLatestGameStateMessage();
         arena.update(currentGameState);
         hud.update(currentGameState);
 
-        spriteBatch.setProjectionMatrix(camera.combined);
+        // Find local player by matching connection ID
+        if (localPlayer == null) {
+            localPlayer = arena.getPlayers().stream()
+                .filter(p -> p.getId() == client.getID())
+                .findFirst()
+                .orElse(null);
 
+            if (localPlayer != null) {
+                localPlayer.setLocalPlayer(true);
+            }
+        }
+
+        // Update camera to follow local player
+        if (localPlayer != null) {
+            float targetX = localPlayer.getX() + PLAYER_CAMERA_OFFSET_X;
+            float targetY = localPlayer.getY() + PLAYER_CAMERA_OFFSET_Y;
+
+            // Frame-rate independent smoothing
+            float adjustedLerp = CAMERA_LERP_FACTOR * Math.min(delta * 60f, 1f);
+            camera.position.x += (targetX - camera.position.x) * adjustedLerp;
+            camera.position.y += (targetY - camera.position.y) * adjustedLerp;
+
+            keepCameraInBounds();
+        }
+        camera.update();
+
+        // Render everything with updated positions
+        renderer.setView(camera);
+        renderer.render();
+
+        spriteBatch.setProjectionMatrix(camera.combined);
         spriteBatch.begin();
         arena.render(spriteBatch);
         spriteBatch.end();
 
         hud.render();
+    }
+
+    private void keepCameraInBounds() {
+        float halfViewportWidth = camera.viewportWidth / 2;
+        float halfViewportHeight = camera.viewportHeight / 2;
+
+        // X-axis bounds (working correctly)
+        camera.position.x = Math.max(halfViewportWidth,
+            Math.min(ARENA_UPPER_BOUND_X - halfViewportWidth,
+                camera.position.x));
+
+        // Y-axis bounds (fixed implementation)
+        camera.position.y = Math.max(halfViewportHeight,
+            Math.min(ARENA_UPPER_BOUND_Y - halfViewportHeight,
+                camera.position.y));
     }
 
     @Override
