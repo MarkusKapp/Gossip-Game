@@ -8,8 +8,10 @@ import ee.taltech.examplegame.server.lobby.Lobby;
 import message.GameJoinMessage;
 import message.LobbyDataMessage;
 import message.LobbyJoinMessage;
+import message.LobbyLeaveMessage;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 
 
@@ -21,14 +23,16 @@ import java.util.List;
  */
 public class ServerListener extends Listener {
     private Server server;
-
     private List<Lobby> lobbies = new ArrayList<>();
+    private LobbyDataMessageSender lobbyDataMessageSender;
 
     public ServerListener(Server server) {
         this.server = server;
         lobbies.add(new Lobby(2));  // 2 mängijaga lobby
         lobbies.add(new Lobby(2));
         lobbies.add(new Lobby(2));
+        LobbyDataMessageSender lobbyDataMessageSender = new LobbyDataMessageSender(this);
+        lobbyDataMessageSender.start();
     }
 
     /**
@@ -83,33 +87,25 @@ public class ServerListener extends Listener {
         }
 
         if (object instanceof GameJoinMessage) {
-            System.out.println("received");
             sendLobbyDataToClients();
         }
 
-//        if (object instanceof String && object.equals("Send lobby info please")) {
-//            if (lobbies.get(0).getCurrentPlayerCount() >= 2) {
-//                server.sendToAllTCP("mine perse");
-//                server.sendToAllUDP("mine perse");
-//            } else {
-//                server.sendToAllUDP("Tühi");
-//                server.sendToAllTCP("Tühi");
-//            }
-//        }
+        if (object instanceof LobbyLeaveMessage) {
+            lobbies.forEach(x -> x.removeConnection(connection));
+        }
 
         super.received(connection, object);
     }
 
-    private void sendLobbyDataToClients() {
+    public void sendLobbyDataToClients() {
         LobbyDataMessage lobbyDataMessage = new LobbyDataMessage();
 
         for (Lobby l : lobbies) {
             lobbyDataMessage.lobbies.put(l.getLobbyId(), "Lobby " + l.getLobbyId());
-            lobbyDataMessage.maxPlayers.put(l.getLobbySize(), l.getLobbySize());
-            lobbyDataMessage.playerCount.put(l.getCurrentPlayerCount(), l.getCurrentPlayerCount());
+            lobbyDataMessage.maxPlayers.put(l.getLobbyId(), l.getLobbySize());
+            lobbyDataMessage.playerCount.put(l.getLobbyId(), l.getCurrentPlayerCount());
 
         }
-        server.sendToAllTCP(lobbyDataMessage);
+        server.sendToAllUDP(lobbyDataMessage);
     }
-
 }

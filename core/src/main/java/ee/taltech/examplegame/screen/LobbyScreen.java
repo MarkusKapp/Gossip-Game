@@ -12,6 +12,7 @@ import com.esotericsoftware.kryonet.Client;
 import com.esotericsoftware.kryonet.Connection;
 import ee.taltech.examplegame.network.ServerConnection;
 import message.GameJoinMessage;
+import message.LobbyLeaveMessage;
 
 import static ee.taltech.examplegame.component.ButtonComponents.getButton;
 
@@ -32,6 +33,7 @@ public class LobbyScreen extends ScreenAdapter {
 
         var goBackButton = getButton(16, "Back", () -> {
             game.setScreen(new LobbySelectionScreen(game, client));
+            ServerConnection.getInstance().getClient().sendTCP(new LobbyLeaveMessage());
         });
 
         var table = new Table();

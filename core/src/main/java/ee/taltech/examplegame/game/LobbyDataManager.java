@@ -24,6 +24,7 @@ public class LobbyDataManager {
     public void setLatestLobbyDataMessage(LobbyDataMessage latestLobbyDataMessage) {
         System.out.println("lobby data manager");
         this.latestLobbyDataMessage = latestLobbyDataMessage;
+        lobbySelectionScreen.updateButtons(latestLobbyDataMessage);
     }
 
     public LobbyDataManager() {
