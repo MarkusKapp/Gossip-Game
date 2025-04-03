@@ -1,6 +1,5 @@
 package ee.taltech.examplegame.screen;
 
-// siin saadab sõnumi serverile
 
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
@@ -25,8 +24,11 @@ public class LobbyScreen extends ScreenAdapter {
         stage = new Stage();
         Gdx.input.setInputProcessor(stage);
 
+        var chooseCharacter1Button = getButton(16, "Char1", () -> {};
+        var chooseCharacter2Button = getButton(16, "Char2", () -> {};
+
        // if ()
-        var startGameButton = getButton(16, "Start game (lobbyscreen)", () -> {
+        var startGameButton = getButton(16, "Start game", () -> {
             ServerConnection.getInstance().getClient().sendTCP(new GameJoinMessage());
             game.setScreen(new GameScreen(game, client));
         });
@@ -44,6 +46,7 @@ public class LobbyScreen extends ScreenAdapter {
 
         stage.addActor(table);
     }
+
     /**
      * Renders the TitleScreen, clearing it and drawing the buttons.
      *
