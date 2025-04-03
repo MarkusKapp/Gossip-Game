@@ -43,7 +43,7 @@ public class LobbySelectionScreen extends ScreenAdapter {
 
         joinLobbyButton1 = getButton(16, "Lobby 1", () -> {
             client.sendTCP(new LobbyJoinMessage(0));
-            game.setScreen(new GameScreen(game, client));
+            game.setScreen(new LobbyScreen(game, client));
         });
 
         joinLobbyButton2 = getButton(16, "Lobby 2", () -> {
