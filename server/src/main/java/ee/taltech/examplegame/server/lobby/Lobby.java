@@ -16,7 +16,7 @@ public class Lobby {
     }
 
     private final int lobbySize;
-    private static int id = 1;
+    private static int id = 0;
     private final int lobbyId;
     private GameInstance game;
 

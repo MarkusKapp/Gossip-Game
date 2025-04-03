@@ -8,6 +8,7 @@ import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.esotericsoftware.kryonet.Client;
 import com.esotericsoftware.kryonet.Connection;
 import com.esotericsoftware.kryonet.Listener;
@@ -16,14 +17,21 @@ import ee.taltech.examplegame.game.LobbyDataManager;
 import ee.taltech.examplegame.network.ServerConnection;
 import ee.taltech.examplegame.network.listener.LobbyDataMessageListener;
 import message.GameJoinMessage;
+import message.LobbyDataMessage;
 import message.LobbyJoinMessage;
 
-import static ee.taltech.examplegame.component.ButtonComponents.getButton;
+import java.util.Objects;
+
+import static ee.taltech.examplegame.component.ButtonComponents.*;
 
 public class LobbySelectionScreen extends ScreenAdapter {
     private final Stage stage;
     private final Game game;
     private final Client client;
+    private TextButton joinLobbyButton1;
+    private TextButton joinLobbyButton2;
+    private TextButton joinLobbyButton3;
+
     private final LobbyDataManager lobbyDataManager = new LobbyDataManager(this);
 
     public LobbySelectionScreen(Game game, Client client) {
@@ -33,28 +41,18 @@ public class LobbySelectionScreen extends ScreenAdapter {
         this.game = game;
         ServerConnection.getInstance().getClient().sendTCP(new GameJoinMessage());
 
-        var joinLobbyButton1 = getButton(16, "Lobby 1", () -> {
-            client.sendTCP(new LobbyJoinMessage(1));
-            game.setScreen(new GameScreen(game, client));
-
-           // client.addListener(new Listener.ThreadedListener(new Listener() {
-            //    @Override
-            //    public void received(Connection connection, Object object) {
-              //      Log.info("Saadud objekt: " + object + " (klass: " + object.getClass().getName() + ")");
-             //       if (object.equals(2)) {
-              //          Log.info("Lobby on täis.");
-             //       } else {
-              //      }
-             //   }
-
-         //   }));
-        });
-
-        var joinLobbyButton2 = getButton(16, "Lobby 2", () -> {
+        joinLobbyButton1 = getButton(16, "Lobby 1", () -> {
+            client.sendTCP(new LobbyJoinMessage(0));
             game.setScreen(new LobbyScreen(game, client));
         });
 
-        var joinLobbyButton3 = getButton(16, "Lobby 3", () -> {
+        joinLobbyButton2 = getButton(16, "Lobby 2", () -> {
+            client.sendTCP(new LobbyJoinMessage(1));
+            game.setScreen(new LobbyScreen(game, client));
+        });
+
+        joinLobbyButton3 = getButton(16, "Lobby 3", () -> {
+            client.sendTCP(new LobbyJoinMessage(2));
             game.setScreen(new LobbyScreen(game, client));
         });
 
@@ -73,6 +71,30 @@ public class LobbySelectionScreen extends ScreenAdapter {
         table.add(goBackButton);
 
         stage.addActor(table);
+    }
+
+    public void updateButtons(LobbyDataMessage lobbyDataMessage) {
+        joinLobbyButton1.setText("Lobby 1 " + lobbyDataMessage.playerCount.get(0) + "/" + lobbyDataMessage.maxPlayers.get(0));
+        joinLobbyButton2.setText("Lobby 2 " + lobbyDataMessage.playerCount.get(1) + "/" + lobbyDataMessage.maxPlayers.get(1));
+        joinLobbyButton3.setText("Lobby 3 " + lobbyDataMessage.playerCount.get(2) + "/" + lobbyDataMessage.maxPlayers.get(2));
+
+        if (Objects.equals(lobbyDataMessage.playerCount.get(0), lobbyDataMessage.maxPlayers.get(0))) {
+            disableButton(joinLobbyButton1);
+        } else {
+            enableButton(joinLobbyButton1);
+        }
+
+        if (Objects.equals(lobbyDataMessage.playerCount.get(1), lobbyDataMessage.maxPlayers.get(1))) {
+            disableButton(joinLobbyButton1);
+        } else {
+            enableButton(joinLobbyButton1);
+        }
+
+        if (Objects.equals(lobbyDataMessage.playerCount.get(2), lobbyDataMessage.maxPlayers.get(2))) {
+            disableButton(joinLobbyButton1);
+        } else {
+            enableButton(joinLobbyButton1);
+        }
     }
 
     /**

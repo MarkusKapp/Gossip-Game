@@ -30,5 +30,6 @@ public class KryoHelper {
         kryo.register(PlayerShootingMessage.class);
         kryo.register(message.LobbyDataMessage.class);
         kryo.register(HashMap.class);
+        kryo.register(message.LobbyLeaveMessage.class);
     }
 }

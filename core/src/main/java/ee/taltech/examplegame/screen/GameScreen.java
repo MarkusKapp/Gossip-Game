@@ -15,8 +15,11 @@ import com.esotericsoftware.kryonet.Client;
 import ee.taltech.examplegame.game.Arena;
 import ee.taltech.examplegame.game.GameStateManager;
 import ee.taltech.examplegame.game.PlayerInputManager;
+import ee.taltech.examplegame.network.ServerConnection;
 import ee.taltech.examplegame.screen.overlay.Hud;
+import message.GameJoinMessage;
 import message.GameStateMessage;
+import message.LobbyLeaveMessage;
 
 public class GameScreen extends ScreenAdapter {
 
@@ -102,6 +105,7 @@ public class GameScreen extends ScreenAdapter {
         // navigate to TitleScreen
         if (Gdx.input.isKeyPressed(Input.Keys.ESCAPE)) {
             game.setScreen(new TitleScreen(game, client));
+            ServerConnection.getInstance().getClient().sendTCP(new LobbyLeaveMessage());
         }
     }
 }
