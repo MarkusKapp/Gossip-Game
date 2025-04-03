@@ -13,25 +13,18 @@ import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.maps.tiled.TmxMapLoader;
 import com.badlogic.gdx.maps.tiled.objects.TiledMapTileMapObject;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
-import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
-import com.badlogic.gdx.physics.box2d.Body;
-import com.badlogic.gdx.physics.box2d.BodyDef;
 import com.badlogic.gdx.physics.box2d.Box2DDebugRenderer;
-import com.badlogic.gdx.physics.box2d.FixtureDef;
-import com.badlogic.gdx.physics.box2d.PolygonShape;
 import com.badlogic.gdx.physics.box2d.World;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import ee.taltech.examplegame.game.Arena;
-import ee.taltech.examplegame.game.Box2DWorldGenerator;
 import ee.taltech.examplegame.game.GameStateManager;
-import ee.taltech.examplegame.game.Player;
 import ee.taltech.examplegame.game.PlayerInputManager;
 import ee.taltech.examplegame.game.WorldContactListener;
 import ee.taltech.examplegame.screen.overlay.Hud;
 import message.GameStateMessage;
 
-import static ee.taltech.examplegame.game.Box2DWorldGenerator.PPM;
+
 
 public class GameScreen extends ScreenAdapter {
 
@@ -53,7 +46,6 @@ public class GameScreen extends ScreenAdapter {
     //Physics and gravity
     private final World world;
     private final Box2DDebugRenderer b2dr;
-    private final Box2DWorldGenerator worldGen;
 
 
     /**
@@ -88,7 +80,7 @@ public class GameScreen extends ScreenAdapter {
         //Physics
 
         this.b2dr = new Box2DDebugRenderer();
-        this.worldGen = new Box2DWorldGenerator(world, map);
+
     }
 
 
@@ -151,6 +143,7 @@ public class GameScreen extends ScreenAdapter {
 
         spriteBatch.end();
         b2dr.render(world, camera.combined);
+        this.b2dr.setDrawBodies(true);
 
 
         hud.render(); // render the HUD last to ensure it appears on top of all other content

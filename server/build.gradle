@@ -17,6 +17,10 @@ if (JavaVersion.current().isJava9Compatible()) {
 eclipse.project.name = appName + '-server'
 
 dependencies {
+  // https://mvnrepository.com/artifact/com.badlogicgames.gdx/gdx-backend-headless
+  implementation group: 'com.badlogicgames.gdx', name: 'gdx-backend-headless', version: '1.13.1'
+  implementation "com.badlogicgames.gdx:gdx-backend-lwjgl3:1.11.0"
+  implementation "com.badlogicgames.gdx:gdx-platform:1.11.0:natives-desktop"
   implementation "com.badlogicgames.gdx:gdx-box2d:$gdxVersion"
   implementation "com.badlogicgames.gdx:gdx-box2d-platform:$gdxVersion:natives-desktop"
   implementation "com.badlogicgames.gdx:gdx-box2d:1.11.0"

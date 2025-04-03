@@ -1,4 +1,4 @@
-package ee.taltech.examplegame.util;
+package ee.taltech.examplegame.server.game;
 
 public class CollisionCategories {
     public static final short NOTHING_BIT = 0;

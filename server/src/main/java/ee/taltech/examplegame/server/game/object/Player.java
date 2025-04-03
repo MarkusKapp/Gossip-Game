@@ -1,5 +1,13 @@
 package ee.taltech.examplegame.server.game.object;
 
+import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.physics.box2d.Body;
+import com.badlogic.gdx.physics.box2d.BodyDef;
+import com.badlogic.gdx.physics.box2d.FixtureDef;
+import com.badlogic.gdx.physics.box2d.PolygonShape;
+import com.badlogic.gdx.physics.box2d.Shape;
+import com.badlogic.gdx.physics.box2d.World;
 import com.esotericsoftware.kryonet.Connection;
 import ee.taltech.examplegame.server.game.GameInstance;
 import ee.taltech.examplegame.server.listener.PlayerMovementListener;
@@ -33,11 +41,13 @@ public class Player {
     private final int id;
     private final GameInstance game;
     private float x = 300f;
-    private float y = 0f;
+    private float y = 200f;
     private int lives = PLAYER_LIVES_COUNT;
     private float velocityY = 0f;
     private static final float gravity = 0.5f;
     private static final float jumpStrength = 10f;
+    private Body body;
+
 
     private boolean isGrounded = true; // True if the player can jump
 
@@ -55,6 +65,32 @@ public class Player {
         this.connection.addListener(shootingListener);
     }
 
+    public void createBody(World world) {
+        // Define body definition
+        // Create the body in the world
+        if (body == null) {
+            BodyDef bdef = new BodyDef();
+            bdef.position.set(x, y);
+            bdef.type = BodyDef.BodyType.DynamicBody;
+            body = world.createBody(bdef);
+
+            // Define shape and fixture
+            PolygonShape shape = new PolygonShape();
+            shape.setAsBox(8, 12);
+
+            FixtureDef fdef = new FixtureDef();
+            // Add collision filtering
+            fdef.shape = (Shape) shape;
+            fdef.density = 1f;
+            fdef.friction = 1f;
+            body.createFixture(fdef);
+
+            shape.dispose();
+        } else {
+            this.body.setTransform(x + PLAYER_WIDTH_IN_PIXELS / 2, y + PLAYER_HEIGHT_IN_PIXELS / 2, 0);
+        }
+    }
+
 
 
     /**
@@ -67,11 +103,11 @@ public class Player {
 
         switch (direction) {
             case UP -> jump();
-            case LEFT -> x -= PLAYER_SPEED;
-            case RIGHT -> x += PLAYER_SPEED;
+            case LEFT -> body.applyForceToCenter(new Vector2(-50000f, 0), true);
+            case RIGHT -> body.applyForceToCenter(new Vector2(50000f, 0), true);
         }
 
-        applyGravitation();
+        //applyGravitation();
         enforceArenaBounds();
     }
 
@@ -97,11 +133,7 @@ public class Player {
      * Jump.
      */
     public void jump() {
-        if (isGrounded) {
-            isGrounded = false;
-
-            velocityY = jumpStrength;
-        }
+        body.applyLinearImpulse(new Vector2(0, 18000f), body.getPosition(), true);
     }
 
     /**
@@ -122,8 +154,8 @@ public class Player {
      * Ensures the player stays within the arena bounds.
      */
     private void enforceArenaBounds() {
-        x = Math.max(ARENA_LOWER_BOUND_X, Math.min(x, ARENA_UPPER_BOUND_X - PLAYER_WIDTH_IN_PIXELS));
-        y = Math.max(ARENA_LOWER_BOUND_Y, Math.min(y, ARENA_UPPER_BOUND_Y - PLAYER_HEIGHT_IN_PIXELS));
+        body.getPosition().x = Math.max(ARENA_LOWER_BOUND_X, Math.min(body.getPosition().x, ARENA_UPPER_BOUND_X - PLAYER_WIDTH_IN_PIXELS));
+        body.getPosition().y = Math.max(ARENA_LOWER_BOUND_Y, Math.min(body.getPosition().y, ARENA_UPPER_BOUND_Y - PLAYER_HEIGHT_IN_PIXELS));
     }
 
     /**
@@ -132,8 +164,8 @@ public class Player {
     public PlayerState getState() {
         PlayerState playerState = new PlayerState();
         playerState.setId(id);
-        playerState.setX(x);
-        playerState.setY(y);
+        playerState.setX(body.getPosition().x);
+        playerState.setY(body.getPosition().y);
         playerState.setLives(lives);
         return playerState;
     }

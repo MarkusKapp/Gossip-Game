@@ -1,9 +1,20 @@
 package ee.taltech.examplegame.server.game;
 
+import com.badlogic.gdx.maps.MapLayer;
+import com.badlogic.gdx.maps.MapObject;
+import com.badlogic.gdx.maps.tiled.TiledMap;
+import com.badlogic.gdx.maps.tiled.objects.TiledMapTileMapObject;
 import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.physics.box2d.Body;
+import com.badlogic.gdx.physics.box2d.BodyDef;
+import com.badlogic.gdx.physics.box2d.Fixture;
+import com.badlogic.gdx.physics.box2d.FixtureDef;
+import com.badlogic.gdx.physics.box2d.PolygonShape;
 import com.badlogic.gdx.physics.box2d.World;
 import com.esotericsoftware.kryonet.Connection;
 import com.esotericsoftware.minlog.Log;
+import ee.taltech.examplegame.server.TMXLoaders.HijackedTmxLoader;
+import ee.taltech.examplegame.server.TMXLoaders.MyServer;
 import ee.taltech.examplegame.server.game.object.Bullet;
 import ee.taltech.examplegame.server.game.object.Player;
 import ee.taltech.examplegame.server.game.object.Monster;
@@ -37,6 +48,9 @@ public class GameInstance extends Thread {
     private final World world;
     private List<Bullet> bullets = new ArrayList<>();
     private Monster monster = new Monster();
+    private TiledMap tiledMap;
+    private MapLayer mapLayer;
+
 
     /**
      * Initializes the game instance.
@@ -48,8 +62,60 @@ public class GameInstance extends Thread {
         this.server = server;
         this.world = new World(new Vector2(0, -9.8f), true);
         Player newPlayer = new Player(firstConnection, this);
+        newPlayer.createBody(world);
         players.add(newPlayer);
         connections.add(firstConnection);
+        initializeMap();
+    }
+
+    public void initializeMap() {
+        this.tiledMap = getMap();
+        this.mapLayer = tiledMap.getLayers().get("Collisions");
+
+        for (MapObject tileObject : mapLayer.getObjects().getByType(MapObject.class)) {
+
+            // 1. Create Body Definition
+            BodyDef bdef = new BodyDef();
+            bdef.type = BodyDef.BodyType.StaticBody;
+
+            // 2. Calculate Position and Dimensions
+            float x = (float) tileObject.getProperties().get("x");
+            float y = (float) tileObject.getProperties().get("y");
+            float width = tileObject.getProperties().get("width", Float.class);
+            float height = tileObject.getProperties().get("height", Float.class);
+
+            bdef.position.set(x, y);
+
+            System.out.println(bdef.position);
+
+            // 3. Create Body and Shape
+            Body body = world.createBody(bdef);
+            PolygonShape shape = new PolygonShape();
+            shape.setAsBox(width, width);
+
+            // 4. Create Fixture Properly
+            FixtureDef fdef = new FixtureDef();
+            fdef.shape = shape;
+            fdef.density = 1f;
+            fdef.friction = 1f;
+
+            Fixture fixture = body.createFixture(fdef);
+            fixture.setUserData("ground"); // Existing line - keep this
+
+            // 5. Cleanup shape immediately after use
+            shape.dispose();
+        }
+
+        System.out.println("Body Count");
+        System.out.println(world.getBodyCount());
+    }
+
+    public TiledMap getMap() {
+        return new HijackedTmxLoader(new MyServer.MyFileHandleResolver())
+            // Ubuntu: /home/ubuntu/iti0301-2021/Server/core/assets/DesertMap.tmx
+            // Peeter's computer: C:/Users/37256/IdeaProjects/iti0301-2021/Server/core/assets/DesertMap.tmx"
+            // Your computer: Server/core/src/com/mygdx/game/World/DesertMap.tmx
+            .load("/home/markus/IdeaProjects/iti0301-2025/server/src/main/java/ee/taltech/examplegame/server/game/object/assets/tester_map.tmx");
     }
 
     public void addBullet(Bullet bullet) {
@@ -116,7 +182,16 @@ public class GameInstance extends Thread {
 
             //Monster damage do
             collisionHandler.monsterDamage(players, monster);
-            players.forEach(Player::applyGravitation);
+            //players.forEach(Player::applyGravitation);
+
+
+            float timeStep = 1 / 60f; // 60 updates per second
+            int velocityIterations = 6; // Recommended for Box2D
+            int positionIterations = 2; // Recommended for Box2D
+            world.step(timeStep, velocityIterations, positionIterations);
+
+            System.out.println(players.getFirst().getBody().getPosition());
+            System.out.println(world.getContactCount());
 
             // construct gameStateMessage
             var gameStateMessage = gameStateHandler.getGameStateMessage(players, bullets, monster);
@@ -127,9 +202,6 @@ public class GameInstance extends Thread {
 
             // Monster follow player
             monster.follow(players.getFirst(), players.getLast());
-
-            // monster updating
-
             // If any player is dead, end the game
             if (players.stream().anyMatch(x -> x.getLives() == 0) || monster.getLives() == 0) {
                 // Use TCP to ensure that the last gameStateMessage reaches all clients

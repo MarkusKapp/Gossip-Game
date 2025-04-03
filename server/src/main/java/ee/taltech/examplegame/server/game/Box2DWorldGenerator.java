@@ -1,11 +1,9 @@
-package ee.taltech.examplegame.game;
+package ee.taltech.examplegame.server.game;
 
 import com.badlogic.gdx.maps.MapObject;
-import com.badlogic.gdx.maps.objects.RectangleMapObject;
 import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.maps.tiled.objects.TiledMapTileMapObject;
 import com.badlogic.gdx.physics.box2d.*;
-import ee.taltech.examplegame.util.CollisionCategories;
 
 public class Box2DWorldGenerator {
     public static final float PPM = 100f;
