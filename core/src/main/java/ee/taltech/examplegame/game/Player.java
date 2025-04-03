@@ -4,6 +4,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.Body;
 import com.badlogic.gdx.physics.box2d.BodyDef;
 import com.badlogic.gdx.physics.box2d.CircleShape;
@@ -149,14 +150,24 @@ public class Player extends Sprites {
         }
 
         // Draw the current frame
-        spriteBatch.draw(currentFrame, x, y, PLAYER_WIDTH_IN_PIXELS, PLAYER_HEIGHT_IN_PIXELS);
+        spriteBatch.draw(currentFrame,
+            body.getPosition().x - PLAYER_WIDTH_IN_PIXELS / 2,
+            body.getPosition().y - PLAYER_HEIGHT_IN_PIXELS,
+            PLAYER_WIDTH_IN_PIXELS,
+            PLAYER_HEIGHT_IN_PIXELS);
 
     }
 
     public void updateFromServer(PlayerState state) {
         this.x = state.getX();
         this.y = state.getY();
-        body.setTransform(state.getX(), state.getY(), 0); // Convert to meters
+        this.body.applyForceToCenter(
+            (this.x - prevX) * 100000000f,
+            (this.y - prevY) * 100000000f, true
+        );
+        this.body.setLinearVelocity(Vector2.Zero);
+        this.body.setAngularVelocity(0);
+//        body.setTransform(state.getX(), state.getY(), 0); // Convert to meters
     }
 
     public void setGrounded(boolean b) {

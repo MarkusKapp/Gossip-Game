@@ -51,19 +51,15 @@ public class Arena {
                     var newPlayer = new Player(world, playerState.getId());
                     // Set initial position
 
-                    newPlayer.getBody().setTransform(
-                        playerState.getX(),
-                        playerState.getY(),
-                        0
-                    );
-
                     players.add(newPlayer);
                     return newPlayer;
                 });
+            player.updateFromServer(playerState);
 
-            player.setX(playerState.getX());
-            player.setY(playerState.getY());
-            player.createBody(world);
+
+//            player.setX(playerState.getX());
+//            player.setY(playerState.getY());
+//            player.createBody(world);
 
         });
 
