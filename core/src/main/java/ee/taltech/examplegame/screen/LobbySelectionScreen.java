@@ -20,7 +20,9 @@ import message.GameJoinMessage;
 import message.LobbyDataMessage;
 import message.LobbyJoinMessage;
 
-import static ee.taltech.examplegame.component.ButtonComponents.getButton;
+import java.util.Objects;
+
+import static ee.taltech.examplegame.component.ButtonComponents.*;
 
 public class LobbySelectionScreen extends ScreenAdapter {
     private final Stage stage;
@@ -75,9 +77,24 @@ public class LobbySelectionScreen extends ScreenAdapter {
         joinLobbyButton1.setText("Lobby 1 " + lobbyDataMessage.playerCount.get(0) + "/" + lobbyDataMessage.maxPlayers.get(0));
         joinLobbyButton2.setText("Lobby 2 " + lobbyDataMessage.playerCount.get(1) + "/" + lobbyDataMessage.maxPlayers.get(1));
         joinLobbyButton3.setText("Lobby 3 " + lobbyDataMessage.playerCount.get(2) + "/" + lobbyDataMessage.maxPlayers.get(2));
-        System.out.println(lobbyDataMessage.maxPlayers.values());
-        System.out.println(lobbyDataMessage.lobbies.values());
-        System.out.println(lobbyDataMessage.playerCount.values());
+
+        if (Objects.equals(lobbyDataMessage.playerCount.get(0), lobbyDataMessage.maxPlayers.get(0))) {
+            disableButton(joinLobbyButton1);
+        } else {
+            enableButton(joinLobbyButton1);
+        }
+
+        if (Objects.equals(lobbyDataMessage.playerCount.get(1), lobbyDataMessage.maxPlayers.get(1))) {
+            disableButton(joinLobbyButton1);
+        } else {
+            enableButton(joinLobbyButton1);
+        }
+
+        if (Objects.equals(lobbyDataMessage.playerCount.get(2), lobbyDataMessage.maxPlayers.get(2))) {
+            disableButton(joinLobbyButton1);
+        } else {
+            enableButton(joinLobbyButton1);
+        }
     }
 
     /**

@@ -2,10 +2,12 @@ package ee.taltech.examplegame.component;
 
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
+import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton.TextButtonStyle;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
@@ -71,6 +73,18 @@ public class ButtonComponents {
         style.over = new TextureRegionDrawable(new TextureRegion(new Texture("button/down2.png")));
 
         return style;
+    }
+
+    public static void disableButton(TextButton button) {
+        button.setTouchable(Touchable.disabled);
+        button.getStyle().fontColor = Color.GRAY;
+        button.getStyle().overFontColor = Color.GRAY;
+    }
+
+    public static void enableButton(TextButton button) {
+        button.setTouchable(Touchable.enabled);
+        button.getStyle().fontColor = Color.WHITE;
+        button.getStyle().overFontColor = Color.WHITE;
     }
 
     private static TextButton createButtonWithPadding(String text, TextButtonStyle style) {
