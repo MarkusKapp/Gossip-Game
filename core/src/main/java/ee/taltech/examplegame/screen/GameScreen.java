@@ -11,6 +11,7 @@ import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.maps.tiled.TmxMapLoader;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import com.badlogic.gdx.utils.viewport.FitViewport;
+import com.badlogic.gdx.utils.viewport.StretchViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.esotericsoftware.kryonet.Client;
 import ee.taltech.examplegame.game.Arena;
@@ -40,7 +41,6 @@ public class GameScreen extends ScreenAdapter {
     private final OrthogonalTiledMapRenderer renderer;
     private final Client client;
     private Player localPlayer;
-    private final int localPlayerId;
 
     // Camera smoothing variables
     private static final float CAMERA_LERP_FACTOR = 0.1f; // Adjust this value (0.1 = 10% movement per frame)
@@ -50,7 +50,6 @@ public class GameScreen extends ScreenAdapter {
     public GameScreen(Game game, Client client) {
         this.game = game;
         this.client = client;
-        this.localPlayerId = client.getID();
         gameStateManager = new GameStateManager();
         playerInputManager = new PlayerInputManager();
 
@@ -59,7 +58,7 @@ public class GameScreen extends ScreenAdapter {
         hud = new Hud(spriteBatch);
 
         camera = new OrthographicCamera();
-        viewport = new FitViewport(800, 460, camera);
+        viewport = new StretchViewport(800, 460, camera);
 
         mapLoader = new TmxMapLoader();
         map = mapLoader.load("level 1 v1.tmx");
@@ -82,7 +81,7 @@ public class GameScreen extends ScreenAdapter {
         arena.update(currentGameState);
         hud.update(currentGameState);
 
-        // Find local player by matching connection ID
+        // Leiab lokaalse playeri keda jälitada
         if (localPlayer == null) {
             localPlayer = arena.getPlayers().stream()
                 .filter(p -> p.getId() == client.getID())
@@ -94,12 +93,12 @@ public class GameScreen extends ScreenAdapter {
             }
         }
 
-        // Update camera to follow local player
+        // Kaamera jälitab playerit
         if (localPlayer != null) {
             float targetX = localPlayer.getX() + PLAYER_CAMERA_OFFSET_X;
             float targetY = localPlayer.getY() + PLAYER_CAMERA_OFFSET_Y;
 
-            // Frame-rate independent smoothing
+            // Teeb natuke ühtlasemaks
             float adjustedLerp = CAMERA_LERP_FACTOR * Math.min(delta * 60f, 1f);
             camera.position.x += (targetX - camera.position.x) * adjustedLerp;
             camera.position.y += (targetY - camera.position.y) * adjustedLerp;
@@ -120,6 +119,10 @@ public class GameScreen extends ScreenAdapter {
         hud.render();
     }
 
+    /**
+     * Kaamera näitab nüüd ainult arenat (ei näita väljaspoolt)
+     * Võtab info Constantidest shared kaustas (praegu hard coded)
+     */
     private void keepCameraInBounds() {
         float halfViewportWidth = camera.viewportWidth / 2;
         float halfViewportHeight = camera.viewportHeight / 2;
