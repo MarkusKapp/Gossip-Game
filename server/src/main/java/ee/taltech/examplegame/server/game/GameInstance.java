@@ -39,15 +39,15 @@ public class GameInstance extends Thread {
      * Initializes the game instance.
      *
      * @param server Reference to ServerListener to call dispose() when the game is finished or all players leave.
-     * @param firstConnection Connection of the first player.
      */
-    public GameInstance(Lobby server, Connection firstConnection) {
+    public GameInstance(Lobby server, List<Connection> connectionList) {
         this.server = server;
         Log.info("GameInstance created");
-        Log.info(String.valueOf(server.getConnections()));
-        Player newPlayer = new Player(firstConnection, this);
-        players.add(newPlayer);
-        connections.add(firstConnection);
+        for (Connection conn : connectionList) {
+            Player newPlayer = new Player(conn, this);
+            players.add(newPlayer);
+            connections.add(conn);
+        }
     }
 
     public void addBullet(Bullet bullet) {

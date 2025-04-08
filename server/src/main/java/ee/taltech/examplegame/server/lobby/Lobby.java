@@ -36,13 +36,13 @@ public class Lobby {
             connection.sendTCP("Lobby is full");
             return;
         }
-        if (game == null) {
-            connections.add(connection);
-            game = new GameInstance(this, connection);
+        connections.add(connection);
+        if (connections.size() == lobbySize) {
+            List<Connection> connectionList = new ArrayList<>(connections);
+            game = new GameInstance(this, connectionList);
             game.start();
         } else {
-            connections.add(connection);
-            game.addConnection(connection);
+            connection.sendTCP("Waiting for more players...");
         }
     }
 
