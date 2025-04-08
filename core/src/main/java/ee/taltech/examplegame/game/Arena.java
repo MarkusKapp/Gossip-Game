@@ -36,6 +36,7 @@ public class Arena {
                 .findFirst()
                 .orElseGet(() -> {
                     var newPlayer = new Player(playerState.getId());
+                    newPlayer.setLocalPlayer(true);
                     players.add(newPlayer);
                     return newPlayer;
                 });
@@ -109,4 +110,11 @@ public class Arena {
         });
     }
 
+
+    public List<Player> getPlayers() {
+        if (!players.isEmpty()) {
+            return players;
+        }
+        return null;
+    }
 }
