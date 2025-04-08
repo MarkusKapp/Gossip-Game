@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.ToDoubleBiFunction;
 
 import static constant.Constants.GAME_TICK_RATE;
 import static constant.Constants.PLAYER_COUNT_IN_GAME;
@@ -48,6 +49,9 @@ public class GameInstance extends Thread {
             players.add(newPlayer);
             connections.add(conn);
         }
+        if (hasEnoughPlayers()) {
+            gameStateHandler.setAllPlayersHaveJoined(true);
+        }
     }
 
     public void addBullet(Bullet bullet) {
@@ -67,23 +71,24 @@ public class GameInstance extends Thread {
      *
      * @param connection Connection to the client side of the player.
      */
-    public void addConnection(Connection connection) {
-        if (hasEnoughPlayers()) {
-            Log.info("Cannot add connection: Required number of players already connected.");
-            return;
-        }
+    // TODO: ilmselt võib eemaldada selle meetodi
+    // public void addConnection(Connection connection) {
+        // if (hasEnoughPlayers()) {
+           // Log.info("Cannot add connection: Required number of players already connected.");
+          //  return;
+      //  }
 
         // Add new player and connection
-        Player newPlayer = new Player(connection, this);
-        Log.info("Player joined");
-        players.add(newPlayer);
-        connections.add(connection);
+       // Player newPlayer = new Player(connection, this);
+        //Log.info("Player joined");
+        //players.add(newPlayer);
+        //connections.add(connection);
 
         // Check if the game is ready to start
-        if (hasEnoughPlayers()) {
-            gameStateHandler.setAllPlayersHaveJoined(true);
-        }
-    }
+        //if (hasEnoughPlayers()) {
+         //   gameStateHandler.setAllPlayersHaveJoined(true);
+      //  }
+  //  }
 
     public void removeConnection(Connection connection) {
         this.connections.remove(connection);
