@@ -1,10 +1,10 @@
 package ee.taltech.examplegame.server.Ai;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Objects;
 import java.util.PriorityQueue;
 import java.util.Set;
 
@@ -13,7 +13,10 @@ public class AStar {
     private final int maxX;
     private final int maxY;
     private final int[][] grid;
-    private final int[][] neighbours = {{-1, 0}, {0, -1}, {1, 0}, {0, 1}};
+    private final int[][] neighbours = {
+        {-1, 0}, {0, -1}, {1, 0}, {0, 1},
+        {-1, -1}, {-1, 1}, {1, -1}, {1, 1}
+    };
 
     public AStar(int[][] grid) {
         this.grid = grid;
@@ -74,17 +77,18 @@ public class AStar {
                     path.add(current);
                     current = current.parent;
                 }
+                Collections.reverse(path);
                 return path;
             }
             closedSet.add(current);
             for (int[] neighbour : neighbours) {
                 int x = current.x + neighbour[0];
                 int y = current.y + neighbour[1];
-                if (x < 0 || x>= maxX || y < 0 || y >= maxX || grid[y][x] == 1) {
+                if (x < 0 || x>= maxX || y < 0 || y >= maxY || grid[y][x] == 1) {
                     continue;
                 }
                 AStar.Node neighbor = new AStar.Node(x, y);
-                int newGScore = current.gScore;
+                int newGScore = current.gScore + 1;
                 if (closedSet.contains(neighbor)) {
                     continue;
                 }

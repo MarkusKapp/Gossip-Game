@@ -70,7 +70,8 @@ public class aiBot {
         } while (navigationMap[targetY][targetX] != 0 ||
             (targetX == (int)x && targetY == (int)y));
 
-        this.path = new AStar(navigationMap).findPath((int)y, (int)x, targetY, targetX);
+        this.path = new AStar(navigationMap).findPath((int)y, (int)x, targetX, targetY);
+        System.out.println(path);
     }
 
     /**
