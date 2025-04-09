@@ -9,11 +9,7 @@ import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
-import ee.taltech.examplegame.network.ServerConnection;
-import message.GameJoinMessage;
 import com.esotericsoftware.kryonet.Client;
-import ee.taltech.examplegame.network.ServerConnection;
-import message.GameJoinMessage;
 
 import static ee.taltech.examplegame.component.ButtonComponents.getButton;
 

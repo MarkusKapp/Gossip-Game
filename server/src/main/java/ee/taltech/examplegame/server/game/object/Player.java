@@ -1,6 +1,5 @@
 package ee.taltech.examplegame.server.game.object;
 
-import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.Body;
 import com.badlogic.gdx.physics.box2d.BodyDef;
@@ -23,7 +22,6 @@ import static constant.Constants.ARENA_UPPER_BOUND_X;
 import static constant.Constants.ARENA_UPPER_BOUND_Y;
 import static constant.Constants.PLAYER_HEIGHT_IN_PIXELS;
 import static constant.Constants.PLAYER_LIVES_COUNT;
-import static constant.Constants.PLAYER_SPEED;
 import static constant.Constants.PLAYER_WIDTH_IN_PIXELS;
 
 /**

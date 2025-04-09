@@ -5,8 +5,6 @@ import ee.taltech.examplegame.network.listener.LobbyDataMessageListener;
 import ee.taltech.examplegame.screen.LobbySelectionScreen;
 import message.LobbyDataMessage;
 
-import java.util.ArrayList;
-import java.util.List;
 
 public class LobbyDataManager {
 

@@ -3,7 +3,6 @@ package ee.taltech.examplegame.server.game;
 import com.badlogic.gdx.maps.MapLayer;
 import com.badlogic.gdx.maps.MapObject;
 import com.badlogic.gdx.maps.tiled.TiledMap;
-import com.badlogic.gdx.maps.tiled.objects.TiledMapTileMapObject;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.Body;
 import com.badlogic.gdx.physics.box2d.BodyDef;
@@ -27,7 +26,6 @@ import java.util.List;
 import java.util.Set;
 
 import static constant.Constants.GAME_TICK_RATE;
-import static constant.Constants.PLAYER_COUNT_IN_GAME;
 
 /**
  * Represents the game logic and server-side management of the game instance.
