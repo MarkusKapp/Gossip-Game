@@ -98,7 +98,8 @@ public class GameInstance extends Thread {
             FixtureDef fdef = new FixtureDef();
             fdef.shape = shape;
             fdef.density = 1f;
-            fdef.friction = 1f;
+            fdef.friction = 0.8f;
+            fdef.restitution = 0f;
 
             Fixture fixture = body.createFixture(fdef);
             fixture.setUserData("ground"); // Existing line - keep this

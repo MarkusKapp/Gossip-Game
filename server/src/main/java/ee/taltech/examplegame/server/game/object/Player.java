@@ -33,6 +33,7 @@ import static constant.Constants.PLAYER_WIDTH_IN_PIXELS;
 @Getter
 @Setter
 public class Player {
+    private static final float PPM = 100;
     private final Connection connection;
     // Keep track of listener objects for each player connection, so they can be disposed when the game ends
     private final PlayerMovementListener movementListener = new PlayerMovementListener(this);
@@ -83,11 +84,12 @@ public class Player {
             fdef.shape = (Shape) shape;
             fdef.density = 1f;
             fdef.friction = 1f;
+            body.setLinearDamping(1f);
             body.createFixture(fdef);
 
             shape.dispose();
         } else {
-            this.body.setTransform(x + PLAYER_WIDTH_IN_PIXELS / 2, y + PLAYER_HEIGHT_IN_PIXELS / 2, 0);
+            this.body.setTransform((x + PLAYER_WIDTH_IN_PIXELS / 2) / PPM, (y + PLAYER_HEIGHT_IN_PIXELS / 2) / PPM, 0);
         }
     }
 
