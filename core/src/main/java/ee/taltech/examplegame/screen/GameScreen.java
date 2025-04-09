@@ -87,7 +87,7 @@ public class GameScreen extends ScreenAdapter {
 
         camera = new OrthographicCamera();
         camera.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
-        viewport = new StretchViewport(800, 460, camera);
+        viewport = new StretchViewport(350, 220, camera);
         this.mapLoader = new TmxMapLoader();
         this.map = mapLoader.load("tester_map.tmx");
         this.renderer = new OrthogonalTiledMapRenderer(map, 1);
