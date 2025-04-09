@@ -93,6 +93,11 @@ public class Player {
         }
     }
 
+    public void updatePlayer() {
+        x = body.getPosition().x - 8;
+        y = body.getPosition().y - 32;
+    }
+
 
 
     /**
@@ -113,43 +118,11 @@ public class Player {
         enforceArenaBounds();
     }
 
-
-    /**
-     * Move left.
-     */
-    public void moveLeft() {
-        float movementFactor = isGrounded ? 1f : 0.6f; // Reduce control in air
-        x -= PLAYER_SPEED * movementFactor;
-    }
-
-    /**
-     * Move right.
-     */
-    public void moveRight() {
-        float movementFactor = isGrounded ? 1f : 0.6f; // Reduce control in air
-        x += PLAYER_SPEED * movementFactor;
-    }
-
-
     /**
      * Jump.
      */
     public void jump() {
         body.applyLinearImpulse(new Vector2(0, 18000f), body.getPosition(), true);
-    }
-
-    /**
-     * Gravitation on player.
-     */
-    public void applyGravitation() {
-        velocityY -= gravity; // Apply gravity continuously
-        y += velocityY;
-
-        if (y <= 0) { // Ground collision detection
-            y = 0;
-            velocityY = 0;
-            isGrounded = true;
-        }
     }
 
     /**
