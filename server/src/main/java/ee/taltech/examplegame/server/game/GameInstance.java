@@ -221,6 +221,8 @@ public class GameInstance extends Thread {
             bullets.forEach(Bullet::update);
             bullets = collisionHandler.handleCollisions(bullets, players, monster);
 
+            players.forEach(Player::updatePlayer);
+
             //Monster damage do
             collisionHandler.monsterDamage(players, monster);
             //players.forEach(Player::applyGravitation);
