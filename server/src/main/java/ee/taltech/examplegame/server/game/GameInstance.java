@@ -68,7 +68,42 @@ public class GameInstance extends Thread {
         players.add(newPlayer);
         connections.add(firstConnection);
         initializeMap();
+        initializeWorldEdgeCollision();
     }
+    public void initializeWorldEdgeCollision() {
+        float worldWidth = tiledMap.getProperties().get("width", Integer.class) * (float)14.3;  // Assuming tile width is 32
+        float worldHeight = tiledMap.getProperties().get("height", Integer.class) * 20; // Assuming tile height is 20
+
+        // Create the bounding box around the whole world
+        float margin = 50f;  // Optional margin for boundary (to create a bit of space)
+        createEdge(0, 0, worldWidth + margin, 20);  // Bottom edge
+        createEdge(0, worldHeight + margin, worldWidth + margin, 0); // Top edge
+        createEdge(0, 0, 0, worldHeight + margin); // Left edge
+        createEdge(worldWidth + margin, 0, 0, worldHeight + margin); // Right edge
+    }
+
+
+    private void createEdge(float x, float y, float width, float height) {
+        BodyDef bdef = new BodyDef();
+        bdef.type = BodyDef.BodyType.StaticBody; // Static boundary
+
+        bdef.position.set(x + width / 2, y + height / 2);  // Centering the body on the edge
+        Body body = world.createBody(bdef);
+
+        PolygonShape shape = new PolygonShape();
+        shape.setAsBox(width / 2, height / 2); // Set width/height for boundary
+
+        FixtureDef fdef = new FixtureDef();
+        fdef.shape = shape;
+        fdef.density = 0f;  // Static, no mass
+        fdef.friction = 0f; // No friction for the boundary
+        fdef.restitution = 0f; // No bounce
+
+        body.createFixture(fdef);
+        shape.dispose();  // Clean up shape after use
+    }
+
+
 
     public void initializeMap() {
         this.tiledMap = getMap();
