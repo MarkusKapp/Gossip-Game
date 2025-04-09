@@ -1,5 +1,6 @@
 package ee.taltech.examplegame.server.TMXLoaders;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.assets.loaders.FileHandleResolver;
 import com.badlogic.gdx.files.FileHandle;
 
@@ -14,10 +15,14 @@ public class MyServer {
     /**
      * Modified filehandle that is built on libGDX's filehandler.
      */
-    public static class MyFileHandleResolver implements  FileHandleResolver{
+    public static class MyFileHandleResolver implements FileHandleResolver {
         @Override
         public FileHandle resolve(String fileName) {
-            return new FileHandle(new File(fileName));
+            System.out.println("Trying to resolve map: " + fileName);
+            // Resolve file using Java's File class
+            File file = new File("assets/" + fileName);
+            return new FileHandle(file); // Use FileHandle directly
         }
     }
+
 }

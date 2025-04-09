@@ -117,9 +117,10 @@ public class GameInstance extends Thread {
     public TiledMap getMap() {
         return new HijackedTmxLoader(new MyServer.MyFileHandleResolver())
             // Ubuntu: /home/ubuntu/iti0301-2021/Server/core/assets/DesertMap.tmx
-            // Peeter's computer: C:/Users/37256/IdeaProjects/iti0301-2021/Server/core/assets/DesertMap.tmx"
+            // Peeter's computer: C:/Users/37256/IdeaProjects/iti0301-2021/Server/core/assets/DesertMap.tmx
             // Your computer: Server/core/src/com/mygdx/game/World/DesertMap.tmx
-            .load("/home/markus/IdeaProjects/iti0301-2025/server/src/main/java/ee/taltech/examplegame/server/game/object/assets/tester_map.tmx");
+            .load("tester_mapCollisions.tmx");
+
     }
 
     public void addBullet(Bullet bullet) {
