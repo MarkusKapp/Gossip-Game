@@ -2,6 +2,7 @@ package ee.taltech.examplegame.server.lobby;
 
 import com.esotericsoftware.kryonet.Connection;
 import ee.taltech.examplegame.server.game.GameInstance;
+import ee.taltech.examplegame.server.listener.CharacterSelectionMessageListener;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -36,6 +37,7 @@ public class Lobby {
             connection.sendTCP("Lobby is full");
             return;
         }
+        connection.addListener(new CharacterSelectionMessageListener());
         connections.add(connection);
         if (connections.size() == lobbySize) {
             List<Connection> connectionList = new ArrayList<>(connections);
