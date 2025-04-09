@@ -4,8 +4,16 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.physics.box2d.Body;
+import com.badlogic.gdx.physics.box2d.BodyDef;
+import com.badlogic.gdx.physics.box2d.FixtureDef;
+import com.badlogic.gdx.physics.box2d.PolygonShape;
+import com.badlogic.gdx.physics.box2d.World;
+
 import ee.taltech.examplegame.util.Sprites;
 import message.dto.Direction;
+import message.dto.PlayerState;
 
 import static constant.Constants.PLAYER_HEIGHT_IN_PIXELS;
 import static constant.Constants.PLAYER_WIDTH_IN_PIXELS;
@@ -29,9 +37,19 @@ public class Player {
 
     private Animation<TextureRegion> walkRightAnimation;
     private Animation<TextureRegion> walkLeftAnimation;
+    private boolean grounded;
+    private Body body;
 
-    public Player(int id) {
+    public Player(World world, int id) {
+        //this.world = world;
         this.id = id;
+        this.x = 300;
+        this.y = 50f;
+        //createBody(world);
+    }
+
+    public Body getBody() {
+        return body;
     }
 
 
@@ -106,9 +124,21 @@ public class Player {
         }
 
         // Draw the current frame
-        spriteBatch.draw(currentFrame, x, y, PLAYER_WIDTH_IN_PIXELS, PLAYER_HEIGHT_IN_PIXELS);
+        spriteBatch.draw(currentFrame,
+            x - PLAYER_WIDTH_IN_PIXELS / 2,
+            y - PLAYER_HEIGHT_IN_PIXELS,
+            PLAYER_WIDTH_IN_PIXELS,
+            PLAYER_HEIGHT_IN_PIXELS);
 
-        }
     }
 
+    public void updateFromServer(PlayerState state) {
+        this.x = state.getX();
+        this.y = state.getY();
+    }
+
+    public void setGrounded(boolean b) {
+        this.grounded = b;
+    }
+}
 

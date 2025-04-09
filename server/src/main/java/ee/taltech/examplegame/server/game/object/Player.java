@@ -1,5 +1,13 @@
 package ee.taltech.examplegame.server.game.object;
 
+import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.physics.box2d.Body;
+import com.badlogic.gdx.physics.box2d.BodyDef;
+import com.badlogic.gdx.physics.box2d.FixtureDef;
+import com.badlogic.gdx.physics.box2d.PolygonShape;
+import com.badlogic.gdx.physics.box2d.Shape;
+import com.badlogic.gdx.physics.box2d.World;
 import com.esotericsoftware.kryonet.Connection;
 import ee.taltech.examplegame.server.game.GameInstance;
 import ee.taltech.examplegame.server.listener.PlayerMovementListener;
@@ -25,6 +33,7 @@ import static constant.Constants.PLAYER_WIDTH_IN_PIXELS;
 @Getter
 @Setter
 public class Player {
+    private static final float PPM = 100;
     private final Connection connection;
     // Keep track of listener objects for each player connection, so they can be disposed when the game ends
     private final PlayerMovementListener movementListener = new PlayerMovementListener(this);
@@ -33,11 +42,13 @@ public class Player {
     private final int id;
     private final GameInstance game;
     private float x = 300f;
-    private float y = 0f;
+    private float y = 200f;
     private int lives = PLAYER_LIVES_COUNT;
     private float velocityY = 0f;
     private static final float gravity = 0.5f;
     private static final float jumpStrength = 10f;
+    private Body body;
+
 
     private boolean isGrounded = true; // True if the player can jump
 
@@ -55,6 +66,38 @@ public class Player {
         this.connection.addListener(shootingListener);
     }
 
+    public void createBody(World world) {
+        // Define body definition
+        // Create the body in the world
+        if (body == null) {
+            BodyDef bdef = new BodyDef();
+            bdef.position.set(x, y);
+            bdef.type = BodyDef.BodyType.DynamicBody;
+            body = world.createBody(bdef);
+
+            // Define shape and fixture
+            PolygonShape shape = new PolygonShape();
+            shape.setAsBox(6, 10);
+
+            FixtureDef fdef = new FixtureDef();
+            // Add collision filtering
+            fdef.shape = (Shape) shape;
+            fdef.density = 1f;
+            fdef.friction = 1f;
+            body.setLinearDamping(1f);
+            body.createFixture(fdef);
+
+            shape.dispose();
+        } else {
+            this.body.setTransform((x + PLAYER_WIDTH_IN_PIXELS / 2) / PPM, (y + PLAYER_HEIGHT_IN_PIXELS / 2) / PPM, 0);
+        }
+    }
+
+    public void updatePlayer() {
+        x = body.getPosition().x - 8;
+        y = body.getPosition().y - 32;
+    }
+
 
 
     /**
@@ -67,67 +110,27 @@ public class Player {
 
         switch (direction) {
             case UP -> jump();
-            case LEFT -> moveLeft();
-            case RIGHT -> moveRight();
+            case LEFT -> body.applyForceToCenter(new Vector2(-50000f, 0), true);
+            case RIGHT -> body.applyForceToCenter(new Vector2(50000f, 0), true);
         }
 
-        // enforce arena bounds
-        x = Math.max(ARENA_LOWER_BOUND_X, Math.min(x, ARENA_UPPER_BOUND_X - PLAYER_WIDTH_IN_PIXELS));
-        y = Math.max(ARENA_LOWER_BOUND_Y, Math.min(y, ARENA_UPPER_BOUND_Y - PLAYER_HEIGHT_IN_PIXELS));
-
+        //applyGravitation();
+        enforceArenaBounds();
     }
-
-    /**
-     * Move left.
-     */
-    public void moveLeft() {
-        if (isGrounded) {
-            x -= 1 * PLAYER_SPEED;
-        } else {
-            x -= 2 * PLAYER_SPEED;
-        }
-    }
-
-    /**
-     * Move right.
-     */
-    public void moveRight() {
-        if (isGrounded) {
-            x += 1 * PLAYER_SPEED;
-        } else {
-            x += 2 * PLAYER_SPEED;
-        }
-    }
-
 
     /**
      * Jump.
      */
     public void jump() {
-        if (isGrounded) {
-            isGrounded = false;
-            velocityY = jumpStrength;
-        }
+        body.applyLinearImpulse(new Vector2(0, 18000f), body.getPosition(), true);
     }
 
     /**
-     * Gravitation on player.
+     * Ensures the player stays within the arena bounds.
      */
-    public void applyGravitation() {
-        // Apply gravity
-        if (!isGrounded) {
-            velocityY -= gravity;
-            y += velocityY;
-        }
-
-        if (y == 0f) {
-            velocityY = 0;    // Reset vertical velocity
-            isGrounded = true; // Allow jumping again
-        }
-
-        // Set bounds
-        x = Math.max(ARENA_LOWER_BOUND_X, Math.min(x, ARENA_UPPER_BOUND_X - PLAYER_WIDTH_IN_PIXELS));
-        y = Math.max(ARENA_LOWER_BOUND_Y, Math.min(y, ARENA_UPPER_BOUND_Y - PLAYER_HEIGHT_IN_PIXELS));
+    private void enforceArenaBounds() {
+        body.getPosition().x = Math.max(ARENA_LOWER_BOUND_X, Math.min(body.getPosition().x, ARENA_UPPER_BOUND_X - PLAYER_WIDTH_IN_PIXELS));
+        body.getPosition().y = Math.max(ARENA_LOWER_BOUND_Y, Math.min(body.getPosition().y, ARENA_UPPER_BOUND_Y - PLAYER_HEIGHT_IN_PIXELS));
     }
 
     /**
@@ -135,9 +138,9 @@ public class Player {
      */
     public PlayerState getState() {
         PlayerState playerState = new PlayerState();
-        playerState.setId(connection.getID());
-        playerState.setX(x);
-        playerState.setY(y);
+        playerState.setId(id);
+        playerState.setX(body.getPosition().x);
+        playerState.setY(body.getPosition().y);
         playerState.setLives(lives);
         return playerState;
     }
@@ -149,11 +152,13 @@ public class Player {
         );
     }
 
+
     public void decreaseLives() {
         if (lives > 0) {
             setLives(getLives() - 1);
         }
     }
+
 
     /**
      * Removes the movement and shooting listeners from the player's connection.

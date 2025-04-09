@@ -1,9 +1,14 @@
 package ee.taltech.examplegame.game;
 
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.physics.box2d.World;
+import ee.taltech.examplegame.game.Monster;
+import ee.taltech.examplegame.game.Player;
 import ee.taltech.examplegame.util.Sprites;
 import message.dto.BulletState;
 import message.GameStateMessage;
+import message.dto.PlayerState;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -20,8 +25,13 @@ import static constant.Constants.BULLET_WIDTH_IN_PIXELS;
 public class Arena {
 
     private final List<Player> players = new ArrayList<>();
+    private final World world;
     private List<BulletState> bullets = new ArrayList<>();
     private Monster monster = new Monster();
+
+    public Arena(World world) {
+        this.world = world;
+    }
 
     /**
      * Update players and bullets, so they are later rendered in the correct position.
@@ -35,11 +45,16 @@ public class Arena {
                 .filter(p -> p.getId() == playerState.getId())
                 .findFirst()
                 .orElseGet(() -> {
-                    var newPlayer = new Player(playerState.getId());
+                    var newPlayer = new Player(world, playerState.getId());
                     newPlayer.setLocalPlayer(true);
+
+                    // Set initial position
+
                     players.add(newPlayer);
                     return newPlayer;
                 });
+            player.updateFromServer(playerState);
+
 
             player.setX(playerState.getX());
             player.setY(playerState.getY());

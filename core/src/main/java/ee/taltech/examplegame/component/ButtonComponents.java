@@ -14,6 +14,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 
 import static com.badlogic.gdx.graphics.Color.*;
+import static ee.taltech.examplegame.util.Font.getPixelFont;
 
 
 /**

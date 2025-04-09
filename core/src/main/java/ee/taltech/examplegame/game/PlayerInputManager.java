@@ -19,10 +19,10 @@ public class PlayerInputManager {
         // detect key presses and send a movement message with the desired direction to the server
         if (Gdx.input.isKeyPressed(com.badlogic.gdx.Input.Keys.A)) {
             movementMessage.setDirection(Direction.LEFT);
-        } else if (Gdx.input.isKeyPressed(com.badlogic.gdx.Input.Keys.D)) {
+        } else if (Gdx.input.isKeyPressed(Input.Keys.D)) {
             movementMessage.setDirection(Direction.RIGHT);
         }
-        if (Gdx.input.isKeyPressed(Input.Keys.SPACE)) {
+        if (Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) {
             movementMessage.setDirection(Direction.UP);
         }
 
