@@ -72,7 +72,7 @@ public class GameInstance extends Thread {
     }
     public void initializeWorldEdgeCollision() {
         float worldWidth = tiledMap.getProperties().get("width", Integer.class) * (float)14.3;  // Assuming tile width is 32
-        float worldHeight = tiledMap.getProperties().get("height", Integer.class) * 20; // Assuming tile height is 20
+        float worldHeight = tiledMap.getProperties().get("height", Integer.class) * 14; // Assuming tile height is 20
 
         // Create the bounding box around the whole world
         float margin = 50f;  // Optional margin for boundary (to create a bit of space)
