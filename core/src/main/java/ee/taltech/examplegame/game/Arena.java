@@ -38,9 +38,7 @@ public class Arena {
      *
      * @param gameStateMessage latest game state received from the server
      */
-
     public void update(GameStateMessage gameStateMessage) {
-
         gameStateMessage.getPlayerStates().forEach(playerState -> {
             var player = players
                 .stream()
@@ -48,6 +46,8 @@ public class Arena {
                 .findFirst()
                 .orElseGet(() -> {
                     var newPlayer = new Player(world, playerState.getId());
+                    newPlayer.setLocalPlayer(true);
+
                     // Set initial position
 
                     players.add(newPlayer);
@@ -58,16 +58,33 @@ public class Arena {
 
             player.setX(playerState.getX());
             player.setY(playerState.getY());
-
-
         });
-
         // Client-side: receiving the monster state and updating the position
         var monsterState = gameStateMessage.getMonsterState();
         monster.setX(monsterState.getX());
         monster.setY(monsterState.getY());
 
+
+
         this.bullets = gameStateMessage.getBulletStates();
+    }
+
+    /**
+     * Calculates if the ghost is close enough. If he is then returns true, else false.
+     */
+    public boolean isMonsterCloseEnough() {
+        float monsterX = monster.getX();
+        float monsterY = monster.getY();
+        for (Player player : players) {
+            float distanceToPlayer = (float) Math.sqrt(
+                (player.getX() - monsterX) * (player.getX() - monsterX) +
+                    (player.getY() - monsterY) * (player.getY() - monsterY)
+            );
+            if (distanceToPlayer < 100) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -87,7 +104,9 @@ public class Arena {
     }
 
     private void renderMonster(SpriteBatch spriteBatch) {
-        monster.render(spriteBatch);
+        if (isMonsterCloseEnough()) {
+            monster.render(spriteBatch);
+        }
     }
 
     private void renderPlayers(SpriteBatch spriteBatch) {
@@ -106,4 +125,11 @@ public class Arena {
         });
     }
 
+
+    public List<Player> getPlayers() {
+        if (!players.isEmpty()) {
+            return players;
+        }
+        return null;
+    }
 }

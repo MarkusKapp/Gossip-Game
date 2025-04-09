@@ -14,7 +14,7 @@ import static network.KryoHelper.registerClasses;
  */
 public class ServerConnection {
     private static ServerConnection instance;
-    private final Client client;
+    private static Client client;
 
     private ServerConnection() {
         client = new Client();
@@ -40,7 +40,7 @@ public class ServerConnection {
         }
     }
 
-    public Client getClient() {
+    public static Client getClient() {
         return client;
     }
 }

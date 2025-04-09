@@ -61,6 +61,8 @@ public class GameInstance extends Thread {
     public GameInstance(Lobby server, Connection firstConnection) {
         this.server = server;
         this.world = new World(new Vector2(0, -100.8f), true);
+        Log.info("GameInstance created");
+        Log.info(String.valueOf(server.getConnections()));
         Player newPlayer = new Player(firstConnection, this);
         newPlayer.createBody(world);
         players.add(newPlayer);
@@ -128,7 +130,7 @@ public class GameInstance extends Thread {
      * Check if the game has the required number of players to start.
      */
     public boolean hasEnoughPlayers() {
-        return connections.size() == PLAYER_COUNT_IN_GAME;
+        return connections.size() == 2;
     }
 
     /**
@@ -145,6 +147,7 @@ public class GameInstance extends Thread {
 
         // Add new player and connection
         Player newPlayer = new Player(connection, this);
+        Log.info("Player joined");
         players.add(newPlayer);
         connections.add(connection);
 

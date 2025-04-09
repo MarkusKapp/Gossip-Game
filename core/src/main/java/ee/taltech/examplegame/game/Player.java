@@ -57,6 +57,14 @@ public class Player {
         return id;
     }
 
+    public float getY() {
+        return y;
+    }
+
+    public float getX() {
+        return x;
+    }
+
     public void setX(float x) {
         if (x > this.x) {
             direction = Direction.RIGHT;
@@ -67,16 +75,12 @@ public class Player {
         stateTime++;
     }
 
-    public float getX() {
-        return x;
-    }
-
     public void setY(float y) {
         this.y = y;
     }
 
-    public float getY() {
-        return y;
+    public void setLocalPlayer(boolean localPlayer) {
+        isLocalPlayer = localPlayer;
     }
 
     public void render(SpriteBatch spriteBatch) {
@@ -91,6 +95,10 @@ public class Player {
         if (isMoving) {
             stateTime += Gdx.graphics.getDeltaTime();
         }
+
+        // Update previous position
+        prevX = x;
+        prevY = y;
 
         // Extract right-walking frames (row 6)
         TextureRegion[] rightFrames = new TextureRegion[4];

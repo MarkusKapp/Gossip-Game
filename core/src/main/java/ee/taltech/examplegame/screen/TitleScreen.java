@@ -11,6 +11,9 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import ee.taltech.examplegame.network.ServerConnection;
 import message.GameJoinMessage;
+import com.esotericsoftware.kryonet.Client;
+import ee.taltech.examplegame.network.ServerConnection;
+import message.GameJoinMessage;
 
 import static ee.taltech.examplegame.component.ButtonComponents.getButton;
 
@@ -22,7 +25,7 @@ public class TitleScreen extends ScreenAdapter {
     private final Stage stage;
     private final Texture backgroundTexture;
 
-    public TitleScreen(Game game) {
+    public TitleScreen(Game game, Client client) {
         stage = new Stage();
 
         // NB! important line - will make the stage listen for user input
@@ -36,29 +39,18 @@ public class TitleScreen extends ScreenAdapter {
         stage.addActor(backgroundImage); // Add the background first.
 
         // menu buttons
+        // start viib praegu mängu, aga kui lobby tööle saada, siis viib lobbysse ja lobbyst juba saab mängu
         var startButton = getButton(16, "Start", () -> {
-            // send a message to the server that the player wants to join the game
-            ServerConnection.getInstance().getClient().sendTCP(new GameJoinMessage());
-            game.setScreen(new GameScreen(game));
+            game.setScreen(new LobbySelectionScreen(game, client));
         });
-        var exitButton = getButton(16, "Design", () -> Gdx.app.exit());
-
-        var designCharacterButton = getButton(16, "Exit", () -> {
-            game.setScreen(new DesignCharacterScreen(game));
-        });
-
-        var designCharacterButton = getButton(20, "Design character", () -> {
-            game.setScreen(new DesignCharacterScreen(game));
-        });
+        var exitButton = getButton(16, "Exit", () -> Gdx.app.exit());
 
         // positioning the buttons. you can think of the following as a table (or flexbox) in HTML
         var table = new Table();
         table.setFillParent(true);
         table.add(startButton).padBottom(20);
         table.row();
-        table.add(exitButton).padBottom(20);;
-        table.row();
-        table.add(designCharacterButton);
+        table.add(exitButton);
 
         stage.addActor(table);
     }

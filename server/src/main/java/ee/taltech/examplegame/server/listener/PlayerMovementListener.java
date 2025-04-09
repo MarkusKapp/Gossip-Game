@@ -19,6 +19,9 @@ public class PlayerMovementListener extends Listener {
             Log.info("Player " + connection.getID() + " moved: " + playerMovementMessage.getDirection());
             player.move(playerMovementMessage.getDirection());
         }
+        if (object instanceof String) {
+            Log.info("appppppppi");
+        }
 
         super.received(connection, object);
     }
