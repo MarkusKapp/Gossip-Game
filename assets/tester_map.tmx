@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="30" height="20" tilewidth="16" tileheight="16" infinite="0" nextlayerid="3" nextobjectid="122">
+<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="30" height="20" tilewidth="16" tileheight="16" infinite="0" nextlayerid="3" nextobjectid="186">
  <tileset firstgid="1" source="Background.tsx"/>
  <layer id="1" name="Tile Layer 1" width="30" height="20">
   <data encoding="csv">
@@ -63,10 +63,10 @@
   <object id="46" gid="9" x="368" y="160" width="16" height="16"/>
   <object id="47" gid="9" x="400" y="160" width="16" height="16"/>
   <object id="48" gid="9" x="432" y="160" width="16" height="16"/>
-  <object id="49" gid="9" x="304" y="208" width="16" height="16"/>
-  <object id="50" gid="9" x="320" y="208" width="16" height="16"/>
-  <object id="51" gid="9" x="336" y="208" width="16" height="16"/>
-  <object id="52" gid="9" x="352" y="208" width="16" height="16"/>
+  <object id="49" gid="9" x="304" y="239.778" width="16" height="16"/>
+  <object id="50" gid="9" x="320" y="239.778" width="16" height="16"/>
+  <object id="51" gid="9" x="336" y="239.778" width="16" height="16"/>
+  <object id="52" gid="9" x="352" y="239.778" width="16" height="16"/>
   <object id="53" gid="9" x="384" y="160" width="16" height="16"/>
   <object id="54" gid="9" x="400" y="160" width="16" height="16"/>
   <object id="55" gid="9" x="416" y="160" width="16" height="16"/>
@@ -75,31 +75,14 @@
   <object id="58" gid="9" x="464" y="144" width="16" height="16"/>
   <object id="59" gid="9" x="464" y="128" width="16" height="16"/>
   <object id="60" gid="9" x="464" y="112" width="16" height="16"/>
-  <object id="61" x="144.333" y="154.333"/>
-  <object id="62" x="169.333" y="155.333"/>
-  <object id="63" x="202" y="153.333"/>
   <object id="64" x="172.333" y="130.667" width="3" height="0.333333"/>
-  <object id="65" x="209.333" y="130"/>
-  <object id="66" x="196" y="120"/>
-  <object id="67" x="206.333" y="101.667"/>
-  <object id="68" x="272.333" y="171.667"/>
-  <object id="69" x="235.333" y="157"/>
   <object id="70" x="282" y="154.333" width="0.333333"/>
   <object id="71" x="290" y="152" width="0.333333" height="0.333333"/>
-  <object id="72" x="251.667" y="149.667"/>
-  <object id="73" x="381.667" y="149.667"/>
   <object id="74" x="416.667" y="151.667" width="0.333333" height="0.333333"/>
-  <object id="75" x="383.333" y="175.667"/>
-  <object id="76" x="355.333" y="198.667" width="0.666667" height="0.666667"/>
-  <object id="77" x="327" y="197.667"/>
-  <object id="78" x="311.333" y="198.333"/>
-  <object id="79" x="119.667" y="151.333"/>
+  <object id="76" x="355.333" y="230.445" width="0.666667" height="0.666667"/>
   <object id="80" x="101.667" y="151.333" width="2.33333"/>
   <object id="81" x="43.3333" y="150">
    <polygon points="0,0 17.6667,-5.33333 20.3333,7.66667 5.33333,9.33333 5.33333,-7"/>
-  </object>
-  <object id="82" x="59.3333" y="192">
-   <polygon points="0,0 101.333,4.66667 94,40.3333"/>
   </object>
   <object id="105" gid="9" x="64" y="320" width="16" height="16"/>
   <object id="106" gid="9" x="0" y="320" width="16" height="16"/>
@@ -116,6 +99,70 @@
   <object id="118" gid="9" x="240" y="272" width="16" height="16"/>
   <object id="119" gid="9" x="256" y="256" width="16" height="16"/>
   <object id="120" gid="9" x="272" y="240" width="16" height="16"/>
-  <object id="121" gid="9" x="288" y="224" width="16" height="16"/>
+  <object id="121" gid="9" x="288" y="240" width="16" height="16"/>
+  <object id="122" gid="9" x="179" y="334.5" width="16" height="16"/>
+  <object id="123" gid="9" x="173" y="334" width="16" height="16"/>
+  <object id="124" gid="9" x="191" y="333" width="16" height="16"/>
+  <object id="125" gid="2147483657" x="209.5" y="331.5" width="16" height="16"/>
+  <object id="126" gid="2147483657" x="205" y="334.5" width="16" height="16"/>
+  <object id="127" gid="2147483657" x="246" y="331.5" width="16" height="16"/>
+  <object id="128" gid="2147483657" x="229.5" y="334" width="16" height="16"/>
+  <object id="129" gid="2147483657" x="221.5" y="334" width="16" height="16"/>
+  <object id="130" gid="2147483657" x="234.5" y="333" width="16" height="16"/>
+  <object id="131" gid="2147483657" x="260" y="333" width="16" height="16"/>
+  <object id="132" gid="2147483657" x="271" y="334" width="16" height="16"/>
+  <object id="133" gid="2147483657" x="281.5" y="335" width="16" height="16"/>
+  <object id="134" gid="2147483657" x="289.5" y="334.5" width="16" height="16"/>
+  <object id="135" gid="2147483657" x="304" y="333.5" width="16" height="16"/>
+  <object id="136" gid="2147483657" x="311" y="333" width="16" height="16"/>
+  <object id="137" gid="2147483657" x="318.5" y="333" width="16" height="16"/>
+  <object id="138" gid="2147483657" x="336" y="333" width="16" height="16"/>
+  <object id="139" gid="2147483657" x="356" y="333.5" width="16" height="16"/>
+  <object id="140" gid="2147483657" x="362.5" y="333.5" width="16" height="16"/>
+  <object id="141" gid="2147483657" x="367.5" y="333" width="16" height="16"/>
+  <object id="142" gid="2147483657" x="344" y="333.5" width="16" height="16"/>
+  <object id="143" gid="2147483657" x="335.5" y="334.5" width="16" height="16"/>
+  <object id="144" gid="2147483657" x="329.5" y="334.5" width="16" height="16"/>
+  <object id="145" gid="2147483657" x="368.5" y="333.5" width="16" height="16"/>
+  <object id="146" gid="2147483657" x="386.5" y="333" width="16" height="16"/>
+  <object id="147" gid="2147483657" x="390.5" y="333" width="16" height="16"/>
+  <object id="148" gid="2147483657" x="384" y="333.5" width="16" height="16"/>
+  <object id="149" gid="2147483657" x="402.5" y="334" width="16" height="16"/>
+  <object id="150" gid="2147483657" x="412.5" y="332.5" width="16" height="16"/>
+  <object id="151" gid="2147483657" x="421" y="332.5" width="16" height="16"/>
+  <object id="152" gid="2147483657" x="435" y="334" width="16" height="16"/>
+  <object id="153" gid="2147483657" x="446" y="334" width="16" height="16"/>
+  <object id="154" gid="2147483657" x="457" y="333" width="16" height="16"/>
+  <object id="155" gid="2147483657" x="464.5" y="333" width="16" height="16"/>
+  <object id="156" gid="2147483657" x="473.5" y="333" width="16" height="16"/>
+  <object id="157" gid="2147483657" x="476.5" y="325.5" width="16" height="16"/>
+  <object id="158" gid="2147483657" x="478" y="319" width="16" height="16"/>
+  <object id="159" gid="2147483657" x="216" y="355.5" width="16" height="16"/>
+  <object id="160" gid="2147483657" x="257.5" y="358" width="16" height="16"/>
+  <object id="161" gid="2147483657" x="299.5" y="359.5" width="16" height="16"/>
+  <object id="162" gid="2147483657" x="321" y="360" width="16" height="16"/>
+  <object id="163" gid="2147483657" x="353.5" y="360.5" width="16" height="16"/>
+  <object id="164" gid="2147483657" x="377.5" y="360" width="16" height="16"/>
+  <object id="165" gid="2147483657" x="399" y="359.5" width="16" height="16"/>
+  <object id="166" gid="2147483657" x="430" y="360" width="16" height="16"/>
+  <object id="167" gid="2147483657" x="439" y="360" width="16" height="16"/>
+  <object id="168" gid="2147483657" x="422" y="360" width="16" height="16"/>
+  <object id="169" gid="2147483657" x="416.5" y="359.5" width="16" height="16"/>
+  <object id="170" gid="2147483657" x="404.5" y="360" width="16" height="16"/>
+  <object id="171" gid="2147483657" x="388" y="360" width="16" height="16"/>
+  <object id="172" gid="2147483657" x="377" y="359.5" width="16" height="16"/>
+  <object id="173" gid="2147483657" x="356.5" y="359" width="16" height="16"/>
+  <object id="174" gid="2147483657" x="361" y="357.5" width="16" height="16"/>
+  <object id="175" gid="2147483657" x="343" y="360" width="16" height="16"/>
+  <object id="176" gid="2147483657" x="336.5" y="361" width="16" height="16"/>
+  <object id="177" gid="2147483657" x="328" y="361" width="16" height="16"/>
+  <object id="178" gid="2147483657" x="301" y="359.5" width="16" height="16"/>
+  <object id="179" gid="2147483657" x="283.5" y="359.5" width="16" height="16"/>
+  <object id="180" gid="2147483657" x="310.5" y="359" width="16" height="16"/>
+  <object id="181" gid="2147483657" x="280" y="357.5" width="16" height="16"/>
+  <object id="182" gid="2147483657" x="259.5" y="357" width="16" height="16"/>
+  <object id="183" gid="2147483657" x="232" y="357.5" width="16" height="16"/>
+  <object id="184" gid="2147483657" x="265" y="356.5" width="16" height="16"/>
+  <object id="185" gid="2147483657" x="274" y="358.5" width="16" height="16"/>
  </objectgroup>
 </map>
