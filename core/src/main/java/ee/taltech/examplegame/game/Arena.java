@@ -1,4 +1,3 @@
-
 package ee.taltech.examplegame.game;
 
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
@@ -51,23 +50,18 @@ public class Arena {
                     var newPlayer = new Player(world, playerState.getId());
                     // Set initial position
 
-                    newPlayer.getBody().setTransform(
-                        playerState.getX(),
-                        playerState.getY(),
-                        0
-                    );
-
                     players.add(newPlayer);
                     return newPlayer;
                 });
+            player.updateFromServer(playerState);
 
-            // player.setX(playerState.getX());
-            // player.setY(playerState.getY());
+
+            player.setX(playerState.getX());
+            player.setY(playerState.getY());
+
 
         });
-        for (Player p : players) {
-            p.update();
-        }
+
         // Client-side: receiving the monster state and updating the position
         var monsterState = gameStateMessage.getMonsterState();
         monster.setX(monsterState.getX());
