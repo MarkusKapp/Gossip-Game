@@ -60,7 +60,7 @@ public class GameInstance extends Thread {
      */
     public GameInstance(Lobby server, Connection firstConnection) {
         this.server = server;
-        this.world = new World(new Vector2(0, -9.8f), true);
+        this.world = new World(new Vector2(0, -100.8f), true);
         Player newPlayer = new Player(firstConnection, this);
         newPlayer.createBody(world);
         players.add(newPlayer);
@@ -84,14 +84,14 @@ public class GameInstance extends Thread {
             float width = tileObject.getProperties().get("width", Float.class);
             float height = tileObject.getProperties().get("height", Float.class);
 
-            bdef.position.set(x, y);
+            bdef.position.set(x +20 , y + 40);
 
             System.out.println(bdef.position);
 
             // 3. Create Body and Shape
             Body body = world.createBody(bdef);
             PolygonShape shape = new PolygonShape();
-            shape.setAsBox(width, width);
+            shape.setAsBox(width, height);
 
             // 4. Create Fixture Properly
             FixtureDef fdef = new FixtureDef();

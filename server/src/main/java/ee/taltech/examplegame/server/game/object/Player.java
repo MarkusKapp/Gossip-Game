@@ -76,7 +76,7 @@ public class Player {
 
             // Define shape and fixture
             PolygonShape shape = new PolygonShape();
-            shape.setAsBox(8, 12);
+            shape.setAsBox(8, 10);
 
             FixtureDef fdef = new FixtureDef();
             // Add collision filtering
