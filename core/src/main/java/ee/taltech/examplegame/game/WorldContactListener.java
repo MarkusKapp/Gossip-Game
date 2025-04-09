@@ -1,7 +1,6 @@
 package ee.taltech.examplegame.game;
 
 import com.badlogic.gdx.physics.box2d.*;
-import ee.taltech.examplegame.game.Player;
 
 public class WorldContactListener implements ContactListener {
     @Override

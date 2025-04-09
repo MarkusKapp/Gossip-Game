@@ -5,7 +5,6 @@ import com.esotericsoftware.kryonet.Client;
 import ee.taltech.examplegame.network.ServerConnection;
 import ee.taltech.examplegame.screen.TitleScreen;
 
-import java.sql.Connection;
 
 /**
  * Extending the Game class in here is very important for multiple screen

@@ -16,7 +16,6 @@ import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.Box2DDebugRenderer;
 import com.badlogic.gdx.physics.box2d.World;
-import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.StretchViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.esotericsoftware.kryonet.Client;
@@ -27,7 +26,6 @@ import ee.taltech.examplegame.game.PlayerInputManager;
 import ee.taltech.examplegame.game.WorldContactListener;
 import ee.taltech.examplegame.network.ServerConnection;
 import ee.taltech.examplegame.screen.overlay.Hud;
-import message.GameJoinMessage;
 import message.GameStateMessage;
 import message.LobbyLeaveMessage;
 

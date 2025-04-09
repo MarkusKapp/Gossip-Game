@@ -1,14 +1,10 @@
 package ee.taltech.examplegame.game;
 
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.World;
-import ee.taltech.examplegame.game.Monster;
-import ee.taltech.examplegame.game.Player;
 import ee.taltech.examplegame.util.Sprites;
 import message.dto.BulletState;
 import message.GameStateMessage;
-import message.dto.PlayerState;
 
 import java.util.ArrayList;
 import java.util.List;
