@@ -84,14 +84,15 @@ public class GameInstance extends Thread {
             float width = tileObject.getProperties().get("width", Float.class);
             float height = tileObject.getProperties().get("height", Float.class);
 
-            bdef.position.set(x +20 , y + 40);
+            bdef.position.set(x + width / 2, y + 40);
+
 
             System.out.println(bdef.position);
 
             // 3. Create Body and Shape
             Body body = world.createBody(bdef);
             PolygonShape shape = new PolygonShape();
-            shape.setAsBox(width, height);
+            shape.setAsBox(width / 2 - 5, height);
 
             // 4. Create Fixture Properly
             FixtureDef fdef = new FixtureDef();
