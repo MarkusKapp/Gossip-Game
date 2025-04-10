@@ -11,11 +11,13 @@ import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import ee.taltech.examplegame.network.ServerConnection;
 import message.GameStateMessage;
+import message.dto.MonsterState;
 import message.dto.PlayerState;
 
 import java.util.List;
 
 import static constant.Constants.PLAYER_LIVES_COUNT;
+import static constant.Constants.MONSTER_LIVES_COUNT;
 import static ee.taltech.examplegame.component.LabelComponents.createLabel;
 import static ee.taltech.examplegame.component.LabelComponents.createLabelWithBackground;
 
@@ -34,9 +36,11 @@ public class Hud {
     private final Label localPlayerNameLabel = createLabelWithBackground("You", Color.GREEN, LABEL_SIZE);
     private final Label timeLabel = createLabelWithBackground("0:00", Color.WHITE, LABEL_SIZE);
     private final Label remotePlayerNameLabel = createLabelWithBackground("Enemy", Color.WHITE, LABEL_SIZE);
+    private final Label monsterNameLabel = createLabelWithBackground("Monster", Color.RED, LABEL_SIZE);
 
     private final Label localPlayerLivesLabel = createLabelWithBackground(INITIAL_LIVES_COUNT, Color.RED, LABEL_SIZE);
     private final Label remotePlayerLivesLabel = createLabelWithBackground(INITIAL_LIVES_COUNT, Color.RED, LABEL_SIZE);
+    private final Label monsterLivesLabel = createLabelWithBackground(String.valueOf(MONSTER_LIVES_COUNT), Color.BLUE, LABEL_SIZE);
 
     private final Label gameStatusLabel = createLabel("Waiting for other player...", Color.BLACK, LABEL_SIZE);
 
@@ -82,9 +86,14 @@ public class Hud {
 
         // Second row: player lives
         table.add(localPlayerLivesLabel);
-        table.add(emptyLabel);  // empty label as a placeholder for alignment
+        table.add(monsterNameLabel);  // empty label as a placeholder for alignment
         table.add(remotePlayerLivesLabel);
         table.row().expandX();
+
+        table.add(emptyLabel);
+        table.add(monsterLivesLabel);
+        table.add(emptyLabel);
+        table.row().expand();
 
         // Third row: game status message
         table.add(gameStatusLabel)
@@ -109,12 +118,12 @@ public class Hud {
      * @param gameStateMessage latest game state received from the server
      */
     public void update(GameStateMessage gameStateMessage) {
-        updateLives(gameStateMessage.getPlayerStates());
+        updateLives(gameStateMessage.getPlayerStates(), gameStateMessage.getMonsterState());
         updateTime(gameStateMessage.getGameTime());
         updateGameStatus(gameStateMessage);
     }
 
-    private void updateLives(List<PlayerState> players) {
+    private void updateLives(List<PlayerState> players, MonsterState monster) {
         for (PlayerState player : players) {
             if (player.getId() == localPLayerId) {
                 localPlayerLivesLabel.setText(player.getLives());
@@ -122,6 +131,7 @@ public class Hud {
                 remotePlayerLivesLabel.setText(player.getLives());
             }
         }
+        monsterLivesLabel.setText(monster.getLives());
     }
 
     private void updateTime(int gameTime) {

@@ -5,6 +5,8 @@ import ee.taltech.examplegame.server.game.GameInstance;
 import ee.taltech.examplegame.server.listener.CharacterSelectionMessageListener;
 
 import java.util.*;
+import java.util.HashSet;
+import java.util.Set;
 
 public class Lobby {
     private final Set<Connection> connections;

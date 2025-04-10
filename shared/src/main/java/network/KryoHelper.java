@@ -1,7 +1,6 @@
 package network;
 
 import com.esotericsoftware.kryo.Kryo;
-import message.LobbyDataMessage;
 import message.LobbyJoinMessage;
 import message.PlayerShootingMessage;
 import message.dto.BulletState;
