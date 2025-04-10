@@ -10,6 +10,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.esotericsoftware.kryonet.Client;
 import com.esotericsoftware.kryonet.Connection;
 import ee.taltech.examplegame.network.ServerConnection;
+import message.CharacterSelectionMessage;
 import message.GameJoinMessage;
 import message.LobbyLeaveMessage;
 
@@ -24,9 +25,13 @@ public class LobbyScreen extends ScreenAdapter {
         stage = new Stage();
         Gdx.input.setInputProcessor(stage);
 
-        var chooseCharacter1Button = getButton(16, "Char1", () -> {});
-        var chooseCharacter2Button = getButton(16, "Char2", () -> {});
-        
+        var chooseCharacter1Button = getButton(16, "Char1", () -> {
+            ServerConnection.getInstance().getClient().sendTCP(new CharacterSelectionMessage(1));
+        });
+        var chooseCharacter2Button = getButton(16, "Char2", () -> {
+            ServerConnection.getInstance().getClient().sendTCP(new CharacterSelectionMessage(2));
+        });
+
         var startGameButton = getButton(16, "Start game", () -> {
             ServerConnection.getInstance().getClient().sendTCP(new GameJoinMessage());
             game.setScreen(new GameScreen(game, client));
@@ -39,6 +44,10 @@ public class LobbyScreen extends ScreenAdapter {
 
         var table = new Table();
         table.setFillParent(true);
+        table.add(chooseCharacter1Button).padBottom(20);
+        table.row();
+        table.add(chooseCharacter2Button).padBottom(20);
+        table.row();
         table.add(startGameButton).padBottom(20);
         table.row();
         table.add(goBackButton);

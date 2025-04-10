@@ -21,6 +21,7 @@ public class Player {
     Animation<TextureRegion> animation;
     float prevX;
     float prevY;
+    private int playerNumber;
 
     private static final int FRAME_COLS = 8;
     private static final int FRAME_ROWS = 8;
@@ -29,10 +30,18 @@ public class Player {
     private Animation<TextureRegion> walkRightAnimation;
     private Animation<TextureRegion> walkLeftAnimation;
 
-    public Player(int id) {
+    public Player(int id, int playerNumber) {
         this.id = id;
+        this.playerNumber = playerNumber;
     }
 
+    public int getPlayerNumber() {
+        return playerNumber;
+    }
+
+    public void setPlayerNumber(int num) {
+        this.playerNumber = num;
+    }
 
     public int getId() {
         return id;

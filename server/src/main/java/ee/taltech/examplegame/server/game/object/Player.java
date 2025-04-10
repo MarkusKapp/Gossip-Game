@@ -38,6 +38,7 @@ public class Player {
     private float velocityY = 0f;
     private static final float gravity = 0.5f;
     private static final float jumpStrength = 10f;
+    private int playerNumber;
 
     private boolean isGrounded = true; // True if the player can jump
 
@@ -47,8 +48,9 @@ public class Player {
      * @param connection Connection to client-side.
      * @param game Game instance that this player is a part of.
      */
-    public Player(Connection connection, GameInstance game) {
+    public Player(Connection connection, GameInstance game, Integer playerNumber) {
         this.connection = connection;
+        this.playerNumber = playerNumber;
         this.id = connection.getID();
         this.game = game;
         this.connection.addListener(movementListener);
@@ -136,6 +138,7 @@ public class Player {
     public PlayerState getState() {
         PlayerState playerState = new PlayerState();
         playerState.setId(connection.getID());
+        playerState.setPlayerNumber(playerNumber);
         playerState.setX(x);
         playerState.setY(y);
         playerState.setLives(lives);

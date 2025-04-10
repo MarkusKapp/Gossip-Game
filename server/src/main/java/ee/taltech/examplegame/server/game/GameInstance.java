@@ -8,10 +8,7 @@ import ee.taltech.examplegame.server.game.object.Monster;
 import ee.taltech.examplegame.server.lobby.Lobby;
 
 import java.time.Duration;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.function.ToDoubleBiFunction;
 
 import static constant.Constants.GAME_TICK_RATE;
@@ -30,6 +27,7 @@ public class GameInstance extends Thread {
     private final Lobby server;
     private final BulletCollisionHandler collisionHandler = new BulletCollisionHandler();
     private final GameStateHandler gameStateHandler = new GameStateHandler();
+    private final Map<Connection, Integer> selectedCharacters = new HashMap<>();
 
     private final Set<Connection> connections = new HashSet<>();  // Avoid a connection (player) joining the game twice
     private final List<Player> players = new ArrayList<>();
@@ -41,11 +39,11 @@ public class GameInstance extends Thread {
      *
      * @param server Reference to ServerListener to call dispose() when the game is finished or all players leave.
      */
-    public GameInstance(Lobby server, List<Connection> connectionList) {
+    public GameInstance(Lobby server, Map<Connection, Integer> selectedCharacters) {
         this.server = server;
         Log.info("GameInstance created");
-        for (Connection conn : connectionList) {
-            Player newPlayer = new Player(conn, this);
+        for (Connection conn : selectedCharacters.keySet()) {
+            Player newPlayer = new Player(conn, this, selectedCharacters.get(conn));
             players.add(newPlayer);
             connections.add(conn);
         }

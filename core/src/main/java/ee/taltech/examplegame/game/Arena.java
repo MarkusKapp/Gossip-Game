@@ -35,7 +35,7 @@ public class Arena {
                 .filter(p -> p.getId() == playerState.getId())
                 .findFirst()
                 .orElseGet(() -> {
-                    var newPlayer = new Player(playerState.getId());
+                    var newPlayer = new Player(playerState.getId(), playerState.getPlayerNumber());
                     players.add(newPlayer);
                     return newPlayer;
                 });
