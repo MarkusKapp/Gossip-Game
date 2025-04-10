@@ -20,12 +20,10 @@ import ee.taltech.examplegame.server.game.object.Monster;
 import ee.taltech.examplegame.server.lobby.Lobby;
 
 import java.time.Duration;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 import static constant.Constants.GAME_TICK_RATE;
+import static constant.Constants.PLAYER_COUNT_IN_GAME;
 
 /**
  * Represents the game logic and server-side management of the game instance.
@@ -40,6 +38,7 @@ public class GameInstance extends Thread {
     private final Lobby server;
     private final BulletCollisionHandler collisionHandler = new BulletCollisionHandler();
     private final GameStateHandler gameStateHandler = new GameStateHandler();
+    private final Map<Connection, Integer> selectedCharacters = new HashMap<>();
 
     private final Set<Connection> connections = new HashSet<>();  // Avoid a connection (player) joining the game twice
     private final List<Player> players = new ArrayList<>();
@@ -56,10 +55,21 @@ public class GameInstance extends Thread {
      * @param server Reference to ServerListener to call dispose() when the game is finished or all players leave.
      * @param firstConnection Connection of the first player.
      */
-    public GameInstance(Lobby server, Connection firstConnection) {
+    public GameInstance(Lobby server, Map<Connection, Integer> selectedCharacters) {
         this.server = server;
         this.world = new World(new Vector2(0, -100.8f), true);
         Log.info("GameInstance created");
+        for (Connection conn : selectedCharacters.keySet()) {
+            Player newPlayer = new Player(conn, this, selectedCharacters.get(conn));
+            players.add(newPlayer);
+            connections.add(conn);
+        }
+        if (hasEnoughPlayers()) {
+            gameStateHandler.setAllPlayersHaveJoined(true);
+        }
+
+        //for loop palun siia teha
+        //TODO
         Log.info(String.valueOf(server.getConnections()));
         Player newPlayer = new Player(firstConnection, this);
         newPlayer.createBody(world);
@@ -173,23 +183,24 @@ public class GameInstance extends Thread {
      *
      * @param connection Connection to the client side of the player.
      */
-    public void addConnection(Connection connection) {
-        if (hasEnoughPlayers()) {
-            Log.info("Cannot add connection: Required number of players already connected.");
-            return;
-        }
+    // TODO: ilmselt võib eemaldada selle meetodi
+    // public void addConnection(Connection connection) {
+        // if (hasEnoughPlayers()) {
+           // Log.info("Cannot add connection: Required number of players already connected.");
+          //  return;
+      //  }
 
         // Add new player and connection
-        Player newPlayer = new Player(connection, this);
-        Log.info("Player joined");
-        players.add(newPlayer);
-        connections.add(connection);
+       // Player newPlayer = new Player(connection, this);
+        //Log.info("Player joined");
+        //players.add(newPlayer);
+        //connections.add(connection);
 
         // Check if the game is ready to start
-        if (hasEnoughPlayers()) {
-            gameStateHandler.setAllPlayersHaveJoined(true);
-        }
-    }
+        //if (hasEnoughPlayers()) {
+         //   gameStateHandler.setAllPlayersHaveJoined(true);
+      //  }
+  //  }
 
     public void removeConnection(Connection connection) {
         this.connections.remove(connection);

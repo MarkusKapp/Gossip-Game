@@ -26,6 +26,7 @@ public class Player {
     float prevX;
     float prevY;
     private Boolean isLocalPlayer;
+    private int playerNumber;
 
     private static final int FRAME_COLS = 8;
     private static final int FRAME_ROWS = 8;
@@ -36,18 +37,25 @@ public class Player {
     private boolean grounded;
     private Body body;
 
-    public Player(World world, int id) {
+    public Player(int id, int playerNumber, World world) {
         //this.world = world;
         this.id = id;
         this.x = 300;
         this.y = 50f;
-        //createBody(world);
+        this.playerNumber = playerNumber;
+    }
+
+    public int getPlayerNumber() {
+        return playerNumber;
     }
 
     public Body getBody() {
         return body;
     }
 
+    public void setPlayerNumber(int num) {
+        this.playerNumber = num;
+    }
 
     public int getId() {
         return id;

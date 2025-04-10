@@ -47,6 +47,7 @@ public class Player {
     private static final float jumpStrength = 10f;
     private Body body;
 
+    private int playerNumber;
 
     private boolean isGrounded = true; // True if the player can jump
 
@@ -56,8 +57,9 @@ public class Player {
      * @param connection Connection to client-side.
      * @param game Game instance that this player is a part of.
      */
-    public Player(Connection connection, GameInstance game) {
+    public Player(Connection connection, GameInstance game, Integer playerNumber) {
         this.connection = connection;
+        this.playerNumber = playerNumber;
         this.id = connection.getID();
         this.game = game;
         this.connection.addListener(movementListener);
@@ -137,10 +139,16 @@ public class Player {
     public PlayerState getState() {
         PlayerState playerState = new PlayerState();
         playerState.setId(id);
+        playerState.setPlayerNumber(playerNumber);
         playerState.setX(body.getPosition().x);
         playerState.setY(body.getPosition().y);
         playerState.setLives(lives);
         return playerState;
+
+        //playerState.setId(connection.getID());
+        //        playerState.setPlayerNumber(playerNumber);
+        //        playerState.setX(x);
+        //        playerState.setY(y);
     }
 
     public void shoot(Direction direction) {
@@ -150,13 +158,11 @@ public class Player {
         );
     }
 
-
     public void decreaseLives() {
         if (lives > 0) {
             setLives(getLives() - 1);
         }
     }
-
 
     /**
      * Removes the movement and shooting listeners from the player's connection.

@@ -41,11 +41,14 @@ public class Arena {
                 .filter(p -> p.getId() == playerState.getId())
                 .findFirst()
                 .orElseGet(() -> {
-                    var newPlayer = new Player(world, playerState.getId());
-                    newPlayer.setLocalPlayer(true);
+
+
 
                     // Set initial position
 
+
+                    var newPlayer = new Player(world, playerState.getId(), playerState.getPlayerNumber());
+                    newPlayer.setLocalPlayer(true);
                     players.add(newPlayer);
                     return newPlayer;
                 });

@@ -2,12 +2,35 @@ package ee.taltech.examplegame.server.lobby;
 
 import com.esotericsoftware.kryonet.Connection;
 import ee.taltech.examplegame.server.game.GameInstance;
+import ee.taltech.examplegame.server.listener.CharacterSelectionMessageListener;
 
+import java.util.*;
 import java.util.HashSet;
 import java.util.Set;
 
 public class Lobby {
     private final Set<Connection> connections;
+    private Map<Connection, Integer> selectedCharacters = new HashMap<>();
+
+    public void addCharacterSelection(Connection connection, int characterId) {
+        if (selectedCharacters.containsValue(characterId)) {
+            System.out.print("tegelane juba valitud");
+            connection.sendTCP("Valitud tegelane (" + characterId + ") on juba hõivatud. Palun vali teine tegelane.");
+            return;
+        }
+        selectedCharacters.put(connection, characterId);
+        connection.sendTCP("Teie tegelane (" + characterId + ") on edukalt valitud.");
+
+        if (selectedCharacters.size() == 2) {
+            game = new GameInstance(this, selectedCharacters);
+            game.start();
+        }
+    }
+
+    public Map<Connection, Integer> getSelectedCharacters() {
+        return selectedCharacters;
+    }
+
 
     public int getLobbySize() {
         return lobbySize;
@@ -34,13 +57,13 @@ public class Lobby {
             connection.sendTCP("Lobby is full");
             return;
         }
-        if (game == null) {
-            connections.add(connection);
-            game = new GameInstance(this, connection);
+        connection.addListener(new CharacterSelectionMessageListener(this));
+        connections.add(connection);
+        if (selectedCharacters.size() == lobbySize) {
+            game = new GameInstance(this, selectedCharacters);
             game.start();
         } else {
-            connections.add(connection);
-            game.addConnection(connection);
+            connection.sendTCP("Waiting for more players...");
         }
     }
 

@@ -82,15 +82,15 @@ public class LobbySelectionScreen extends ScreenAdapter {
         }
 
         if (Objects.equals(lobbyDataMessage.playerCount.get(1), lobbyDataMessage.maxPlayers.get(1))) {
-            disableButton(joinLobbyButton1);
+            disableButton(joinLobbyButton2);
         } else {
-            enableButton(joinLobbyButton1);
+            enableButton(joinLobbyButton2);
         }
 
         if (Objects.equals(lobbyDataMessage.playerCount.get(2), lobbyDataMessage.maxPlayers.get(2))) {
-            disableButton(joinLobbyButton1);
+            disableButton(joinLobbyButton3);
         } else {
-            enableButton(joinLobbyButton1);
+            enableButton(joinLobbyButton3);
         }
     }
 

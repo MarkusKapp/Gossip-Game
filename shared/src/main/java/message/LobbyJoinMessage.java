@@ -4,7 +4,6 @@ public class LobbyJoinMessage {
     private int id;
 
     public LobbyJoinMessage() {
-
     }
 
     public LobbyJoinMessage(int id) {
