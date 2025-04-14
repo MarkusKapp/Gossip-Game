@@ -2,30 +2,68 @@ package ee.taltech.examplegame.server.lobby;
 
 import com.esotericsoftware.kryonet.Connection;
 import ee.taltech.examplegame.server.game.GameInstance;
+import ee.taltech.examplegame.server.listener.CharacterSelectionMessageListener;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
+import java.util.HashSet;
+import java.util.Set;
 
 public class Lobby {
-    private final List<Connection> connections;
+    private final Set<Connection> connections;
+    private Map<Connection, Integer> selectedCharacters = new HashMap<>();
+
+    public void addCharacterSelection(Connection connection, int characterId) {
+        if (selectedCharacters.containsValue(characterId)) {
+            System.out.print("tegelane juba valitud");
+            connection.sendTCP("Valitud tegelane (" + characterId + ") on juba hõivatud. Palun vali teine tegelane.");
+            return;
+        }
+        selectedCharacters.put(connection, characterId);
+        connection.sendTCP("Teie tegelane (" + characterId + ") on edukalt valitud.");
+
+        if (selectedCharacters.size() == 2) {
+            game = new GameInstance(this, selectedCharacters);
+            game.start();
+        }
+    }
+
+    public Map<Connection, Integer> getSelectedCharacters() {
+        return selectedCharacters;
+    }
+
+
+    public int getLobbySize() {
+        return lobbySize;
+    }
+
     private final int lobbySize;
-    private static int id = 1;
+    private static int id = 0;
     private final int lobbyId;
     private GameInstance game;
 
 
+    public Set<Connection> getConnections() {
+        return connections;
+    }
+
     public Lobby(int lobbySize) {
-        this.connections = new ArrayList<>();
+        this.connections = new HashSet<>();
         this.lobbyId = id++;
         this.lobbySize = lobbySize;
     }
 
     public void addConnection(Connection connection) {
-        if (game == null) {
-            game = new GameInstance(this, connection);  // Create a new game instance for the first player (connection)
-            game.start();  // Start the Thread, which contains the main game loop
+        if (connections.size() >= lobbySize) {
+            connection.sendTCP("Lobby is full");
+            return;
+        }
+        connection.addListener(new CharacterSelectionMessageListener(this));
+        connections.add(connection);
+        if (selectedCharacters.size() == lobbySize) {
+            game = new GameInstance(this, selectedCharacters);
+            game.start();
         } else {
-            game.addConnection(connection);  // Add a second player (connection) if there is enough room in the game
+            connection.sendTCP("Waiting for more players...");
         }
     }
 
@@ -37,18 +75,15 @@ public class Lobby {
     }
 
     public void disposeGame() {
-        this.game = null;
+        game = null;
     }
 
     public int getLobbyId() {
-        return this.lobbyId;
+        return lobbyId;
     }
 
-    public int getLobbySize() {
-        return this.lobbySize;
-    }
 
     public int getCurrentPlayerCount() {
-        return this.connections.size();
+        return connections.size();
     }
 }

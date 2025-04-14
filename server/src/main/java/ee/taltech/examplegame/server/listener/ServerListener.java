@@ -6,6 +6,9 @@ import com.esotericsoftware.kryonet.Server;
 import com.esotericsoftware.minlog.Log;
 import ee.taltech.examplegame.server.lobby.Lobby;
 import message.GameJoinMessage;
+import message.LobbyDataMessage;
+import message.LobbyJoinMessage;
+import message.LobbyLeaveMessage;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -19,12 +22,16 @@ import java.util.List;
  */
 public class ServerListener extends Listener {
     private Server server;
-
     private List<Lobby> lobbies = new ArrayList<>();
+    private LobbyDataMessageSender lobbyDataMessageSender;
 
     public ServerListener(Server server) {
         this.server = server;
         lobbies.add(new Lobby(2));  // 2 mängijaga lobby
+        lobbies.add(new Lobby(2));
+        lobbies.add(new Lobby(2));
+        LobbyDataMessageSender lobbyDataMessageSender = new LobbyDataMessageSender(this);
+        lobbyDataMessageSender.start();
     }
 
     /**
@@ -37,7 +44,7 @@ public class ServerListener extends Listener {
     @Override
     public void connected(Connection connection) {
         Log.info("Client connected: " + connection.getRemoteAddressTCP().getAddress().getHostAddress());
-
+        Log.info(String.valueOf(connection.getID()));
         super.connected(connection);
     }
 
@@ -51,6 +58,7 @@ public class ServerListener extends Listener {
     @Override
     public void disconnected(Connection connection) {
         Log.info("Client disconnected");
+
         if (lobbies.get(0) != null) {
             lobbies.get(0).removeConnection(connection);
         }
@@ -70,10 +78,33 @@ public class ServerListener extends Listener {
 
         // when a GameJoinMessage is received, the server will add the connection to the game instance
         // if there is no active instance, a new one is created
+        if (object instanceof LobbyJoinMessage) {
+            lobbies.get(((LobbyJoinMessage) object).getId()).addConnection(connection);
+            Log.info(String.valueOf(lobbies.getFirst().getCurrentPlayerCount()));
+            Log.info("Keegi liitus");
+            sendLobbyDataToClients();
+        }
+
         if (object instanceof GameJoinMessage) {
-            lobbies.get(0).addConnection(connection);
+            sendLobbyDataToClients();
+        }
+
+        if (object instanceof LobbyLeaveMessage) {
+            lobbies.forEach(x -> x.removeConnection(connection));
         }
 
         super.received(connection, object);
+    }
+
+    public void sendLobbyDataToClients() {
+        LobbyDataMessage lobbyDataMessage = new LobbyDataMessage();
+
+        for (Lobby l : lobbies) {
+            lobbyDataMessage.lobbies.put(l.getLobbyId(), "Lobby " + l.getLobbyId());
+            lobbyDataMessage.maxPlayers.put(l.getLobbyId(), l.getLobbySize());
+            lobbyDataMessage.playerCount.put(l.getLobbyId(), l.getCurrentPlayerCount());
+
+        }
+        server.sendToAllUDP(lobbyDataMessage);
     }
 }

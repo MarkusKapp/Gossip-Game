@@ -7,15 +7,30 @@ import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.maps.MapObject;
 import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.maps.tiled.TmxMapLoader;
+import com.badlogic.gdx.maps.tiled.objects.TiledMapTileMapObject;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
-import com.badlogic.gdx.utils.viewport.FitViewport;
+import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.physics.box2d.Box2DDebugRenderer;
+import com.badlogic.gdx.physics.box2d.World;
+import com.badlogic.gdx.utils.viewport.StretchViewport;
+import com.badlogic.gdx.utils.viewport.Viewport;
+import com.esotericsoftware.kryonet.Client;
 import ee.taltech.examplegame.game.Arena;
 import ee.taltech.examplegame.game.GameStateManager;
+import ee.taltech.examplegame.game.Player;
 import ee.taltech.examplegame.game.PlayerInputManager;
+import ee.taltech.examplegame.game.WorldContactListener;
+import ee.taltech.examplegame.network.ServerConnection;
 import ee.taltech.examplegame.screen.overlay.Hud;
 import message.GameStateMessage;
+import message.LobbyLeaveMessage;
+
+import static constant.Constants.ARENA_UPPER_BOUND_X;
+import static constant.Constants.ARENA_UPPER_BOUND_Y;
 
 public class GameScreen extends ScreenAdapter {
 
@@ -27,33 +42,59 @@ public class GameScreen extends ScreenAdapter {
     private final Arena arena;
     private final Hud hud;
 
-    //private final TiledDemo tiledDemo;
     public static OrthographicCamera camera;
-    private final FitViewport viewport;
+    private final Viewport viewport;
     private final TmxMapLoader mapLoader;
     private final TiledMap map;
     private final OrthogonalTiledMapRenderer renderer;
+
+    //Physics and gravity
+    private final World world;
+    private final Box2DDebugRenderer b2dr;
+
+
     /**
      * Initialize new GameScreen, where the main gameplay happens.
      *
      * @param game Current game instance, used for navigating between screens, for example GameScreen -> TitleScreen
      */
-    public GameScreen(Game game) {
+    private final Client client;
+    private Player localPlayer;
+
+    // Camera smoothing variables
+    private static final float CAMERA_LERP_FACTOR = 0.1f; // Adjust this value (0.1 = 10% movement per frame)
+    private static final float PLAYER_CAMERA_OFFSET_X = 16f;
+    private static final float PLAYER_CAMERA_OFFSET_Y = 16f;
+
+    public GameScreen(Game game, Client client) {
         this.game = game;
-        gameStateManager = new GameStateManager();  // receives game state from the server
-        playerInputManager = new PlayerInputManager();  // listens for user input and sends it to the server
+        this.client = client;
+        gameStateManager = new GameStateManager();
+        playerInputManager = new PlayerInputManager();
 
         spriteBatch = new SpriteBatch();  // where all the content is rendered
-        arena = new Arena();  // manages players and bullets
+        Vector2 gravity = new Vector2(0, -9.8f); // Gravity pulling downwards
+        world = new World(new Vector2(0, -10), true); //GRAVITY
+        arena = new Arena(world);  // manages players and bullets
         hud = new Hud(spriteBatch);  // info overlay
 
 
+        // COLLISIONS HOLD UP GUYS ITS HAPPENING AND GONNA WORK FO SHO
+
+        world.setContactListener(new WorldContactListener());
+
         camera = new OrthographicCamera();
         camera.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
-        this.viewport = new FitViewport(800,400, camera);
+        viewport = new StretchViewport(350, 220, camera);
         this.mapLoader = new TmxMapLoader();
-        this.map = mapLoader.load("level 1 v1.tmx");
+        this.map = mapLoader.load("tester_map.tmx");
         this.renderer = new OrthogonalTiledMapRenderer(map, 1);
+
+
+
+        //Physics
+
+        this.b2dr = new Box2DDebugRenderer();
 
     }
 
@@ -69,36 +110,118 @@ public class GameScreen extends ScreenAdapter {
         Gdx.gl.glClearColor(192 / 255f, 192 / 255f, 192 / 255f, 1); // to get that win 95 look
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 //
-        this.renderer.render();
+
         playerInputManager.handleMovementInput(); // send player movement info to server
         playerInputManager.handleShootingInput(); // send player shooting info to server
         handleScreenNavigation(game); // ESC - navigate back to Title screen
 //
+
+        // Handle input and update game state first
+        playerInputManager.handleMovementInput();
+        playerInputManager.handleShootingInput();
+        handleScreenNavigation(game);
+
+        // Get current game state and update arena
         GameStateMessage currentGameState = gameStateManager.getLatestGameStateMessage();
-        arena.update(currentGameState);  // update players' and bullets' positions
-        hud.update(currentGameState);  // update info overlay time, lives etc
+        arena.update(currentGameState);
+        hud.update(currentGameState);
 
+        // Leiab lokaalse playeri keda jälitada
+        if (localPlayer == null && arena.getPlayers() != null) {
+            localPlayer = arena.getPlayers().stream()
+                .filter(p -> p.getId() == client.getID())
+                .findFirst()
+                .orElse(null);
+
+            if (localPlayer != null) {
+                localPlayer.setLocalPlayer(true);
+            }
+        }
+
+        // Kaamera jälitab playerit
+        if (localPlayer != null) {
+            float targetX = localPlayer.getX() + PLAYER_CAMERA_OFFSET_X;
+            float targetY = localPlayer.getY() + PLAYER_CAMERA_OFFSET_Y;
+
+            // Teeb natuke ühtlasemaks
+            float adjustedLerp = CAMERA_LERP_FACTOR * Math.min(delta * 60f, 1f);
+            camera.position.x += (targetX - camera.position.x) * adjustedLerp;
+            camera.position.y += (targetY - camera.position.y) * adjustedLerp;
+
+            keepCameraInBounds();
+        }
         camera.update();
+        float timeStep = 1 / 60f; // 60 updates per second
+        int velocityIterations = 6; // Recommended for Box2D
+        int positionIterations = 2; // Recommended for Box2D
+        world.step(timeStep, velocityIterations, positionIterations);
 
+        // Render everything with updated positions
         renderer.setView(camera);
         renderer.render();
 
         spriteBatch.setProjectionMatrix(camera.combined);
-
-        // render players and bullets onto the screen
         spriteBatch.begin();
         arena.render(spriteBatch);  // all spriteBatch rendering should occur between .begin() and .end()
+        for (MapObject object : map.getLayers().get("Collisions").getObjects().getByType(TiledMapTileMapObject.class)) {
+            TiledMapTileMapObject tileObject = (TiledMapTileMapObject) object;
+
+            if (tileObject.getTile() != null) {
+                TextureRegion region = tileObject.getTile().getTextureRegion();
+
+                if (region == null) {
+                    System.out.println("No texture region at (" + tileObject.getX() + ", " + tileObject.getY() + ")");
+                    continue; // Skip empty tiles
+                }
+
+                float x = tileObject.getX(); // Scale correctly
+                float y = tileObject.getY();
+                float width = region.getRegionWidth();
+                float height = region.getRegionHeight();
+
+                // Flip Y-axis for LibGDX coordinates
+                spriteBatch.draw(region, x, y, width, height);
+            }
+        }
+
+        arena.render(spriteBatch);
         spriteBatch.end();
+        b2dr.render(world, camera.combined);
+        this.b2dr.setDrawBodies(true);
 
-        hud.render(); // render the HUD last to ensure it appears on top of all other content
 
+        hud.render();
+    }
 
+    /**
+     * Kaamera näitab nüüd ainult arenat (ei näita väljaspoolt)
+     * Võtab info Constantidest shared kaustas (praegu hard coded)
+     */
+    private void keepCameraInBounds() {
+        float halfViewportWidth = camera.viewportWidth / 2;
+        float halfViewportHeight = camera.viewportHeight / 2;
+
+        // X-axis bounds (working correctly)
+        camera.position.x = Math.max(halfViewportWidth,
+            Math.min(ARENA_UPPER_BOUND_X - halfViewportWidth,
+                camera.position.x));
+
+        // Y-axis bounds (fixed implementation)
+        camera.position.y = Math.max(halfViewportHeight,
+            Math.min(ARENA_UPPER_BOUND_Y - halfViewportHeight,
+                camera.position.y));
+    }
+
+    @Override
+    public void resize(int width, int height) {
+        viewport.update(width, height, true);
     }
 
     private void handleScreenNavigation(Game game) {
         // navigate to TitleScreen
         if (Gdx.input.isKeyPressed(Input.Keys.ESCAPE)) {
-            game.setScreen(new TitleScreen(game));
+            game.setScreen(new TitleScreen(game, client));
+            ServerConnection.getInstance().getClient().sendTCP(new LobbyLeaveMessage());
         }
     }
 }
