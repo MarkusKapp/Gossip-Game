@@ -5,7 +5,7 @@ import ee.taltech.examplegame.server.game.GameInstance;
 import lombok.Getter;
 import message.dto.aiBotState;
 import java.util.List;
-import java.util.Random;
+
 import java.util.concurrent.locks.ReentrantLock;
 
 @Getter
@@ -14,6 +14,7 @@ public class aiBot {
     private final int netId;
     private final GameInstance game;
     private final ReentrantLock positionLock = new ReentrantLock();
+    private final List<Player> players;
 
     private float x;
     private float y;
@@ -22,13 +23,14 @@ public class aiBot {
     private long lastUpdateTime;
     private final int movementIntervalMs = 10; // Update every 300ms
 
-    public aiBot(float x, float y, GameInstance game, int[][] map) {
+    public aiBot(float x, float y, GameInstance game, int[][] map, List<Player> players) {
         this.x = x;
         this.y = y;
         this.game = game;
         this.netId = currentId++;
         this.navigationMap = map;
         this.lastUpdateTime = System.currentTimeMillis();
+        this.players = players;
     }
 
     /**
@@ -61,14 +63,25 @@ public class aiBot {
     }
 
     private void generateNewPath() {
-        Random rand = new Random();
         int targetX, targetY;
 
+        int attempts = 0;
+        final int MAX_ATTEMPTS = 10;
+
         do {
-            targetX = rand.nextInt(navigationMap[0].length);
-            targetY = rand.nextInt(navigationMap.length);
-        } while (navigationMap[targetY][targetX] != 0 ||
-            (targetX == (int)x && targetY == (int)y));
+            int tileSize = 16;
+            targetX = (int)(players.getFirst().getX() / tileSize);
+            targetY = (int)(players.getFirst().getY() / tileSize);
+
+            if (targetX < 0 || targetY < 0 ||
+                targetX >= navigationMap[0].length ||
+                targetY >= navigationMap.length) {
+                return; // Invalid path target — skip this frame
+            }
+
+        } while ((navigationMap[targetY][targetX] != 0 ||
+            (targetX == (int)x && targetY == (int)y)) &&
+            attempts > MAX_ATTEMPTS);
 
         this.path = new AStar(navigationMap).findPath((int)y, (int)x, targetX, targetY);
         System.out.println(path);

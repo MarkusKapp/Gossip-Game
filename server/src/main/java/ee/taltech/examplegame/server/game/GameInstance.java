@@ -48,7 +48,7 @@ public class GameInstance extends Thread {
     private List<Bullet> bullets = new ArrayList<>();
     private List<aiBot> aiBots = new ArrayList<>();
     private Monster monster = new Monster();
-    private static final int[][] FAKE_MAP = new int[400][400];
+    private int[][] collisionMap;
 
     private TiledMap tiledMap;
     private MapLayer mapLayer;
@@ -116,6 +116,13 @@ public class GameInstance extends Thread {
         this.tiledMap = getMap();
         this.mapLayer = tiledMap.getLayers().get("Collisions");
 
+        int mapWidth = tiledMap.getProperties().get("width", Integer.class);
+        int mapHeight = tiledMap.getProperties().get("height", Integer.class);
+        int tileWidth = tiledMap.getProperties().get("tilewidth", Integer.class);
+        int tileHeight = tiledMap.getProperties().get("tileheight", Integer.class);
+
+        collisionMap = new int[mapWidth][mapHeight];
+
         for (MapObject tileObject : mapLayer.getObjects().getByType(MapObject.class)) {
 
             // 1. Create Body Definition
@@ -150,6 +157,19 @@ public class GameInstance extends Thread {
 
             // 5. Cleanup shape immediately after use
             shape.dispose();
+
+            int startX = (int)(x / tileWidth);
+            int startY = (int)(y / tileHeight);
+            int endX = (int)((x + width) / tileWidth);
+            int endY = (int)((y + height) / tileHeight);
+
+            for (int i = startX; i < endX; i++) {
+                for (int j = startY; j < endY; j++) {
+                    if (i >= 0 && j >= 0 && i < mapWidth && j < mapHeight) {
+                        collisionMap[i][j] = 1; // mark as blocked
+                    }
+                }
+            }
         }
 
         System.out.println("Body Count");
@@ -190,8 +210,8 @@ public class GameInstance extends Thread {
     }
 
     private void generateAiBots() {
-        this.aiBots.add(new aiBot(1, 1, this, FAKE_MAP));
-        this.aiBots.add(new aiBot(5, 5, this, FAKE_MAP));
+        this.aiBots.add(new aiBot(50, 50, this, collisionMap, players));
+        this.aiBots.add(new aiBot(50, 50, this, collisionMap, players));
     }
 
     /**
