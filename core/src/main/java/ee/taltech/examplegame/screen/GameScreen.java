@@ -127,7 +127,7 @@ public class GameScreen extends ScreenAdapter {
         hud.update(currentGameState);
 
         // Leiab lokaalse playeri keda jälitada
-        if (localPlayer == null) {
+        if (localPlayer == null && arena.getPlayers() != null) {
             localPlayer = arena.getPlayers().stream()
                 .filter(p -> p.getId() == client.getID())
                 .findFirst()
