@@ -37,7 +37,7 @@ public class Player {
     private boolean grounded;
     private Body body;
 
-    public Player(int id, int playerNumber, World world) {
+    public Player(World world, int id, int playerNumber) {
         //this.world = world;
         this.id = id;
         this.x = 300;

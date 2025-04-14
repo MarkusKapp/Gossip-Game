@@ -57,13 +57,14 @@ public class Player {
      * @param connection Connection to client-side.
      * @param game Game instance that this player is a part of.
      */
-    public Player(Connection connection, GameInstance game, Integer playerNumber) {
+    public Player(Connection connection, GameInstance game, Integer playerNumber, World world) {
         this.connection = connection;
         this.playerNumber = playerNumber;
         this.id = connection.getID();
         this.game = game;
         this.connection.addListener(movementListener);
         this.connection.addListener(shootingListener);
+        createBody(world);
     }
 
     public void createBody(World world) {
@@ -94,8 +95,10 @@ public class Player {
     }
 
     public void updatePlayer() {
+        if (body != null) {
         x = body.getPosition().x - 8;
         y = body.getPosition().y - 32;
+        }
     }
 
 

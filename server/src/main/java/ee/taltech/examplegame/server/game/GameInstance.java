@@ -53,14 +53,14 @@ public class GameInstance extends Thread {
      * Initializes the game instance.
      *
      * @param server Reference to ServerListener to call dispose() when the game is finished or all players leave.
-     * @param firstConnection Connection of the first player.
+     * @param selectedCharacters Connection of the first player and his id.
      */
     public GameInstance(Lobby server, Map<Connection, Integer> selectedCharacters) {
         this.server = server;
         this.world = new World(new Vector2(0, -100.8f), true);
         Log.info("GameInstance created");
         for (Connection conn : selectedCharacters.keySet()) {
-            Player newPlayer = new Player(conn, this, selectedCharacters.get(conn));
+            Player newPlayer = new Player(conn, this, selectedCharacters.get(conn), world);
             players.add(newPlayer);
             connections.add(conn);
         }
@@ -68,13 +68,7 @@ public class GameInstance extends Thread {
             gameStateHandler.setAllPlayersHaveJoined(true);
         }
 
-        //for loop palun siia teha
-        //TODO
         Log.info(String.valueOf(server.getConnections()));
-        Player newPlayer = new Player(firstConnection, this);
-        newPlayer.createBody(world);
-        players.add(newPlayer);
-        connections.add(firstConnection);
         initializeMap();
         initializeWorldEdgeCollision();
     }
@@ -177,31 +171,6 @@ public class GameInstance extends Thread {
         return connections.size() == 2;
     }
 
-    /**
-     * Adds a new connection and player to the game.
-     * If the required number of players is reached, the game is ready to start.
-     *
-     * @param connection Connection to the client side of the player.
-     */
-    // TODO: ilmselt võib eemaldada selle meetodi
-    // public void addConnection(Connection connection) {
-        // if (hasEnoughPlayers()) {
-           // Log.info("Cannot add connection: Required number of players already connected.");
-          //  return;
-      //  }
-
-        // Add new player and connection
-       // Player newPlayer = new Player(connection, this);
-        //Log.info("Player joined");
-        //players.add(newPlayer);
-        //connections.add(connection);
-
-        // Check if the game is ready to start
-        //if (hasEnoughPlayers()) {
-         //   gameStateHandler.setAllPlayersHaveJoined(true);
-      //  }
-  //  }
-
     public void removeConnection(Connection connection) {
         this.connections.remove(connection);
     }
@@ -241,9 +210,6 @@ public class GameInstance extends Thread {
             int velocityIterations = 6; // Recommended for Box2D
             int positionIterations = 2; // Recommended for Box2D
             world.step(timeStep, velocityIterations, positionIterations);
-
-            System.out.println(players.getFirst().getBody().getPosition());
-            System.out.println(world.getContactCount());
 
             // construct gameStateMessage
             var gameStateMessage = gameStateHandler.getGameStateMessage(players, bullets, monster);
