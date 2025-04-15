@@ -39,12 +39,10 @@ public class Player {
 
     private final int id;
     private final GameInstance game;
-    private float x = 300f;
-    private float y = 200f;
+    private float x = 100f;
+    private float y = 100f;
     private int lives = PLAYER_LIVES_COUNT;
     private float velocityY = 0f;
-    private static final float gravity = 0.5f;
-    private static final float jumpStrength = 10f;
     private Body body;
 
     private int playerNumber;

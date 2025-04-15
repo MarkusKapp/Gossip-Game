@@ -8,6 +8,9 @@ import java.util.List;
 
 import java.util.concurrent.locks.ReentrantLock;
 
+/**
+ * The type Ai bot.
+ */
 @Getter
 public class aiBot {
     private static int currentId = 0;
@@ -21,20 +24,30 @@ public class aiBot {
     private List<AStar.Node> path;
     private int[][] navigationMap;
     private long lastUpdateTime;
-    private final int movementIntervalMs = 10; // Update every 300ms
+    private final int movementIntervalMs = 300; // Update every 100ms
 
+    /**
+     * Instantiates a new Ai bot.
+     *
+     * @param x       the x
+     * @param y       the y
+     * @param game    the game
+     * @param map     the map
+     * @param players the players
+     */
     public aiBot(float x, float y, GameInstance game, int[][] map, List<Player> players) {
         this.x = x;
         this.y = y;
         this.game = game;
         this.netId = currentId++;
-        this.navigationMap = map;
+        this.navigationMap = transpose(map);
         this.lastUpdateTime = System.currentTimeMillis();
         this.players = players;
     }
 
     /**
      * Updates the bot's position (call this from game loop)
+     *
      * @return true if position changed
      */
     public boolean update() {
@@ -53,8 +66,8 @@ public class aiBot {
             }
 
             AStar.Node nextNode = path.remove(0);
-            this.x = nextNode.x;
-            this.y = nextNode.y;
+            this.x = nextNode.x * 16;
+            this.y = nextNode.y * 16;
             return true;
 
         } finally {
@@ -62,33 +75,45 @@ public class aiBot {
         }
     }
 
+    /**
+     * Generates a path for the AI.
+     */
     private void generateNewPath() {
         int targetX, targetY;
-
         int attempts = 0;
-        final int MAX_ATTEMPTS = 10;
+        final int maxAttempts = 10;
+        int tileSize = 16;
 
         do {
-            int tileSize = 16;
-            targetX = (int)(players.getFirst().getX() / tileSize);
-            targetY = (int)(players.getFirst().getY() / tileSize);
+            float playerX = players.getFirst().getX() - 16;
+            float playerY = players.getFirst().getY();
 
-            if (targetX < 0 || targetY < 0 ||
-                targetX >= navigationMap[0].length ||
-                targetY >= navigationMap.length) {
-                return; // Invalid path target — skip this frame
+            // Convert to tile coords and clamp safely
+            targetX = Math.min(Math.max((int)((playerX + tileSize) / tileSize), 0), navigationMap[0].length - 1);
+            targetY = Math.min(Math.max((int)((playerY + tileSize) / tileSize), 0), navigationMap.length - 1);
+
+            attempts++;
+            if (attempts > maxAttempts) {
+                System.out.println("Failed to find a valid target after " + maxAttempts + " tries.");
+                return;
             }
 
-        } while ((navigationMap[targetY][targetX] != 0 ||
-            (targetX == (int)x && targetY == (int)y)) &&
-            attempts > MAX_ATTEMPTS);
+        } while ((navigationMap[targetY][targetX] != 0 || (targetX == (int)x && targetY == (int)y)));
 
-        this.path = new AStar(navigationMap).findPath((int)y, (int)x, targetX, targetY);
-        System.out.println(path);
+        this.path = new AStar(navigationMap).findPath((int)x, (int)y, targetX, targetY);
+        System.out.println("x " + x + "y " + y);
+//        Used for testing later
+//        if (this.path == null) {
+//            System.out.println("A* returned null path from " + (int)x + "," + (int)y + " to " + targetX + "," + targetY);
+//        } else {
+//            System.out.println("Path found: " + this.path);
+//        }
     }
 
     /**
      * Thread-safe state snapshot
+     *
+     * @return the state
      */
     public aiBotState getState() {
         aiBotState state = new aiBotState();
@@ -96,5 +121,20 @@ public class aiBot {
         state.setX(x);
         state.setY(y);
         return state;
+    }
+
+    /**
+     * Flips the map the right way.
+     * @param map map of collisions
+     * @return correct map
+     */
+    private int[][] transpose(int[][] map) {
+        int[][] transposed = new int[map[0].length][map.length];
+        for (int y = 0; y < map.length; y++) {
+            for (int x = 0; x < map[0].length; x++) {
+                transposed[x][y] = map[y][x];
+            }
+        }
+        return transposed;
     }
 }

@@ -8,6 +8,9 @@ import java.util.List;
 import java.util.PriorityQueue;
 import java.util.Set;
 
+/**
+ * The type A star.
+ */
 public class AStar {
 
     private final int maxX;
@@ -18,23 +21,52 @@ public class AStar {
         {-1, -1}, {-1, 1}, {1, -1}, {1, 1}
     };
 
+    /**
+     * Instantiates a new A star.
+     *
+     * @param grid the grid
+     */
     public AStar(int[][] grid) {
         this.grid = grid;
         this.maxX = grid[0].length;
         this.maxY = grid.length;
     }
 
+    /**
+     * The type Node.
+     */
     public class Node {
+        /**
+         * The X.
+         */
         public int x;
 
+        /**
+         * The Y.
+         */
         public int y;
 
+        /**
+         * The G score.
+         */
         int gScore;
 
+        /**
+         * The H score.
+         */
         int hScore;
 
+        /**
+         * The Parent.
+         */
         Node parent;
 
+        /**
+         * Instantiates a new Node.
+         *
+         * @param x the x
+         * @param y the y
+         */
         Node(int x, int y) {
             this.x = x;
             this.y = y;
@@ -43,10 +75,21 @@ public class AStar {
             this.parent = null;
         }
 
+        /**
+         * Update h score.
+         *
+         * @param dstX the dst x
+         * @param dstY the dst y
+         */
         void updateHScore(int dstX, int dstY) {
             this.hScore = Math.abs(x - dstX) + Math.abs(y - dstY);
         }
 
+        /**
+         * Gets f score.
+         *
+         * @return the f score
+         */
         int getFScore() {
             return this.gScore + this.hScore;
         }
@@ -65,13 +108,42 @@ public class AStar {
 
 
     }
+
+    /**
+     * Find path list.
+     *
+     * @param srcX the src x
+     * @param srcY the src y
+     * @param dstX the dst x
+     * @param dstY the dst y
+     * @return the list
+     */
     public List<Node> findPath(int srcX, int srcY, int dstX, int dstY) {
+
+        srcX = srcX / 16;
+        srcY = srcY / 16;
+
+        // Sanity check to avoid crashes
+        if (srcX < 0 || srcX >= maxX || srcY < 0 || srcY >= maxY ||
+            dstX < 0 || dstX >= maxX || dstY < 0 || dstY >= maxY) {
+            System.out.println("Invalid source or destination: src(" + srcX + "," + srcY + ") -> dst(" + dstX + "," + dstY + ")");
+            return null;
+        }
+
         List<Node> path = new ArrayList<>();
-        PriorityQueue<Node> openSet = new PriorityQueue<>(Comparator.comparing(AStar.Node::getFScore));
-        openSet.add(new Node(srcX, srcY));
+        PriorityQueue<Node> openSet = new PriorityQueue<>(Comparator.comparing(Node::getFScore));
         Set<Node> closedSet = new HashSet<>();
+        Node start = new Node(srcX, srcY);
+        start.updateHScore(dstX, dstY);
+        openSet.add(start);
+
+        // Map to keep track of all nodes we've seen
+        Node[][] allNodes = new Node[maxY][maxX];
+        allNodes[srcY][srcX] = start;
+
         while (!openSet.isEmpty()) {
-            AStar.Node current = openSet.poll();
+            Node current = openSet.poll();
+
             if (current.x == dstX && current.y == dstY) {
                 while (current != null) {
                     path.add(current);
@@ -80,22 +152,38 @@ public class AStar {
                 Collections.reverse(path);
                 return path;
             }
+
             closedSet.add(current);
-            for (int[] neighbour : neighbours) {
-                int x = current.x + neighbour[0];
-                int y = current.y + neighbour[1];
-                if (x < 0 || x>= maxX || y < 0 || y >= maxY || grid[y][x] == 1) {
+
+            for (int[] dir : neighbours) {
+                int x = current.x + dir[0];
+                int y = current.y + dir[1];
+
+                // Skip out-of-bounds or blocked tiles
+                if (x < 0 || x >= maxX || y < 0 || y >= maxY || grid[y][x] == 1) {
                     continue;
                 }
-                AStar.Node neighbor = new AStar.Node(x, y);
+
+                // Diagonal movement check (ensure both adjacent tiles are walkable)
+                if (dir[0] != 0 && dir[1] != 0) { // This is a diagonal move
+                    if (grid[current.y][x] == 1 || grid[y][current.x] == 1) {
+                        continue; // Blocked tile along the diagonal
+                    }
+                }
+
+                Node neighbor = allNodes[y][x];
+                if (neighbor == null) {
+                    neighbor = new Node(x, y);
+                    allNodes[y][x] = neighbor;
+                }
+
+                if (closedSet.contains(neighbor)) continue;
+
                 int newGScore = current.gScore + 1;
-                if (closedSet.contains(neighbor)) {
-                    continue;
-                }
                 if (!openSet.contains(neighbor) || newGScore < neighbor.gScore) {
-                    neighbor.parent = current;
                     neighbor.gScore = newGScore;
                     neighbor.updateHScore(dstX, dstY);
+                    neighbor.parent = current;
                     openSet.add(neighbor);
                 }
             }
