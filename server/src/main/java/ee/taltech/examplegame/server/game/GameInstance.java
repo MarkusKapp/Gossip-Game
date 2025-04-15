@@ -77,6 +77,7 @@ public class GameInstance extends Thread {
         initializeMap();
         initializeWorldEdgeCollision();
     }
+
     public void initializeWorldEdgeCollision() {
         float worldWidth = tiledMap.getProperties().get("width", Integer.class) * (float)14.3;  // Assuming tile width is 32
         float worldHeight = tiledMap.getProperties().get("height", Integer.class) * 14; // Assuming tile height is 20
@@ -110,8 +111,6 @@ public class GameInstance extends Thread {
         shape.dispose();  // Clean up shape after use
     }
 
-
-
     public void initializeMap() {
         this.tiledMap = getMap();
         this.mapLayer = tiledMap.getLayers().get("Collisions");
@@ -135,7 +134,8 @@ public class GameInstance extends Thread {
             float width = tileObject.getProperties().get("width", Float.class);
             float height = tileObject.getProperties().get("height", Float.class);
 
-            bdef.position.set(x + width / 2, y + 40);
+//            bdef.position.set(x + width / 2, y + 40); tester_map positions
+            bdef.position.set(x + width / 2, y + height / 2 + 12);
 
 
             System.out.println(bdef.position);
@@ -143,7 +143,7 @@ public class GameInstance extends Thread {
             // 3. Create Body and Shape
             Body body = world.createBody(bdef);
             PolygonShape shape = new PolygonShape();
-            shape.setAsBox(width / 2 - 5, height);
+            shape.setAsBox(width / 2 - 5, height / 2 + 12);
 
             // 4. Create Fixture Properly
             FixtureDef fdef = new FixtureDef();
@@ -171,7 +171,6 @@ public class GameInstance extends Thread {
                 }
             }
         }
-
         System.out.println("Body Count");
         System.out.println(world.getBodyCount());
     }
@@ -181,7 +180,7 @@ public class GameInstance extends Thread {
             // Ubuntu: /home/ubuntu/iti0301-2021/Server/core/assets/DesertMap.tmx
             // Peeter's computer: C:/Users/37256/IdeaProjects/iti0301-2021/Server/core/assets/DesertMap.tmx
             // Your computer: Server/core/src/com/mygdx/game/World/DesertMap.tmx
-            .load("tester_mapCollisions.tmx");
+            .load("level 1 v1Collisions.tmx");
 
     }
 

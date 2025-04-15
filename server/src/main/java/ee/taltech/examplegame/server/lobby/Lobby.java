@@ -21,7 +21,7 @@ public class Lobby {
         selectedCharacters.put(connection, characterId);
         connection.sendTCP("Teie tegelane (" + characterId + ") on edukalt valitud.");
 
-        if (selectedCharacters.size() == 2) {
+        if (selectedCharacters.size() == 1) {
             game = new GameInstance(this, selectedCharacters);
             game.start();
         }
