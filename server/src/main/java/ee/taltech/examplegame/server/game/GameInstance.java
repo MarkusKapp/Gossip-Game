@@ -17,7 +17,9 @@ import ee.taltech.examplegame.server.TMXLoaders.MyServer;
 import ee.taltech.examplegame.server.game.object.Bullet;
 import ee.taltech.examplegame.server.game.object.Player;
 import ee.taltech.examplegame.server.game.object.Monster;
+import ee.taltech.examplegame.server.game.object.aiBot;
 import ee.taltech.examplegame.server.lobby.Lobby;
+
 
 import java.time.Duration;
 import java.util.*;
@@ -44,7 +46,10 @@ public class GameInstance extends Thread {
     private final List<Player> players = new ArrayList<>();
     private final World world;
     private List<Bullet> bullets = new ArrayList<>();
+    private List<aiBot> aiBots = new ArrayList<>();
     private Monster monster = new Monster();
+    private int[][] collisionMap;
+
     private TiledMap tiledMap;
     private MapLayer mapLayer;
 
@@ -111,6 +116,13 @@ public class GameInstance extends Thread {
         this.tiledMap = getMap();
         this.mapLayer = tiledMap.getLayers().get("Collisions");
 
+        int mapWidth = tiledMap.getProperties().get("width", Integer.class);
+        int mapHeight = tiledMap.getProperties().get("height", Integer.class);
+        int tileWidth = tiledMap.getProperties().get("tilewidth", Integer.class);
+        int tileHeight = tiledMap.getProperties().get("tileheight", Integer.class);
+
+        collisionMap = new int[mapWidth][mapHeight];
+
         for (MapObject tileObject : mapLayer.getObjects().getByType(MapObject.class)) {
 
             // 1. Create Body Definition
@@ -145,6 +157,19 @@ public class GameInstance extends Thread {
 
             // 5. Cleanup shape immediately after use
             shape.dispose();
+
+            int startX = (int)(x / tileWidth);
+            int startY = (int)(y / tileHeight);
+            int endX = (int)((x + width) / tileWidth);
+            int endY = (int)((y + height) / tileHeight);
+
+            for (int i = startX; i < endX; i++) {
+                for (int j = startY; j < endY; j++) {
+                    if (i >= 0 && j >= 0 && i < mapWidth && j < mapHeight) {
+                        collisionMap[i][j] = 1; // mark as blocked
+                    }
+                }
+            }
         }
 
         System.out.println("Body Count");
@@ -184,6 +209,10 @@ public class GameInstance extends Thread {
         server.disposeGame();  // Sets the active game instance in main server to null
     }
 
+    private void generateAiBots() {
+        this.aiBots.add(new aiBot(80, 80, this, collisionMap, players));
+    }
+
     /**
      * Game loop. Updates the game state, checks for collisions, and sends updates to clients.
      * The game loop runs until the game is stopped or no players remain.
@@ -191,13 +220,17 @@ public class GameInstance extends Thread {
     @Override
     public void run() {
         boolean isGameRunning = true;
+        generateAiBots();
 
         while (isGameRunning) {
             gameStateHandler.incrementGameTimeIfPlayersPresent();
 
+            // Safely get all bot states
+            aiBots.forEach(aiBot::update);
+
             // update bullets, check for collisions and remove out of bounds bullets
             bullets.forEach(Bullet::update);
-            bullets = collisionHandler.handleCollisions(bullets, players, monster);
+            bullets = collisionHandler.handleCollisions(bullets, players, monster, aiBots);
 
             players.forEach(Player::updatePlayer);
 
@@ -212,14 +245,16 @@ public class GameInstance extends Thread {
             world.step(timeStep, velocityIterations, positionIterations);
 
             // construct gameStateMessage
-            var gameStateMessage = gameStateHandler.getGameStateMessage(players, bullets, monster);
+            var gameStateMessage = gameStateHandler.getGameStateMessage(players, bullets, monster, aiBots);
             // send the state of current game to all connected clients
             connections.forEach(connection -> connection.sendUDP(gameStateMessage));
 
 
 
+
             // Monster follow player
             monster.follow(players.getFirst(), players.getLast());
+
             // If any player is dead, end the game
             if (players.stream().anyMatch(x -> x.getLives() == 0) || monster.getLives() == 0) {
                 // Use TCP to ensure that the last gameStateMessage reaches all clients

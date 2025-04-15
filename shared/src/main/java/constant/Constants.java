@@ -19,6 +19,10 @@ public class Constants {
     public static final float MONSTER_HEIGHT_IN_PIXELS = 32;
     public static final float MONSTER_WIDTH_IN_PIXELS = 32;
 
+    // AIbot stuff
+    public static final float AIBOT_HEIGHT_IN_PIXELS = 32;
+    public static final float AIBOT_WIDTH_IN_PIXELS = 32;
+
     // --- bullet constants ---
     public static final float BULLET_SPEED = 5.0f;
     public static final long BULLET_TIMEOUT_IN_MILLIS = 200;

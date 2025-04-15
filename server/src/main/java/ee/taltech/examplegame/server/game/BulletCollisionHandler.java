@@ -4,11 +4,14 @@ import com.esotericsoftware.minlog.Log;
 import ee.taltech.examplegame.server.game.object.Bullet;
 import ee.taltech.examplegame.server.game.object.Player;
 import ee.taltech.examplegame.server.game.object.Monster;
+import ee.taltech.examplegame.server.game.object.aiBot;
 
 import java.awt.Rectangle;
 import java.util.ArrayList;
 import java.util.List;
 
+import static constant.Constants.AIBOT_HEIGHT_IN_PIXELS;
+import static constant.Constants.AIBOT_WIDTH_IN_PIXELS;
 import static constant.Constants.ARENA_LOWER_BOUND_X;
 import static constant.Constants.ARENA_LOWER_BOUND_Y;
 import static constant.Constants.ARENA_UPPER_BOUND_X;
@@ -33,7 +36,7 @@ public class BulletCollisionHandler {
      * @param players The list of players to check for collisions.
      * @return A list of remaining bullets after handling collisions.
      */
-    public List<Bullet> handleCollisions(List<Bullet> bullets, List<Player> players, Monster monster) {
+    public List<Bullet> handleCollisions(List<Bullet> bullets, List<Player> players, Monster monster, List<aiBot> aibots) {
         List<Bullet> bulletsToBeRemoved = new ArrayList<>();
         Rectangle monsterhitbox = (monster != null) ? constructMonsterHitBox(monster) : null;
 
@@ -56,6 +59,14 @@ public class BulletCollisionHandler {
                     hitSomething = true;
                     Log.info("Hit by monster");
                     break;
+                }
+                for (aiBot aibot : aibots) {
+                    Rectangle aibotHitBox = constructAiBotHitBox(aibot);
+                    if (aibotHitBox.contains(bullet.getX(), bullet.getY())) {
+                        bulletsToBeRemoved.add(bullet);
+                        hitSomething = true;
+                        break;
+                    }
                 }
                 }
             }
@@ -121,6 +132,19 @@ public class BulletCollisionHandler {
                 (int) (player.getY()),  // bottom left corner coordinates
                 (int) PLAYER_WIDTH_IN_PIXELS,  // rectangle width
                 (int) PLAYER_HEIGHT_IN_PIXELS  // rectangle height
+            );
+    }
+
+    /**
+     * Constructs a rectangular hitbox for aibot based on their position.
+     */
+    private Rectangle constructAiBotHitBox(aiBot aiBot) {
+        return
+            new Rectangle(
+                (int) (aiBot.getX()),
+                (int) (aiBot.getY()),
+                (int) (AIBOT_WIDTH_IN_PIXELS),
+                (int) (AIBOT_HEIGHT_IN_PIXELS)
             );
     }
 

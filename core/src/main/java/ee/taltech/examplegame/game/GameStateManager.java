@@ -4,6 +4,7 @@ import ee.taltech.examplegame.network.ServerConnection;
 import ee.taltech.examplegame.network.listener.GameStateMessageListener;
 import message.GameStateMessage;
 import message.dto.MonsterState;
+import message.dto.aiBotState;
 
 import java.util.ArrayList;
 
@@ -30,6 +31,7 @@ public class GameStateManager {
         latestGameStateMessage.setPlayerStates(new ArrayList<>());
         latestGameStateMessage.setBulletStates(new ArrayList<>());
         latestGameStateMessage.setMonsterState(new MonsterState());
+        latestGameStateMessage.setAiBotStates(new ArrayList<>());
         latestGameStateMessage.setGameTime(0);
         latestGameStateMessage.setAllPlayersHaveJoined(false);
     }
