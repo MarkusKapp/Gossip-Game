@@ -54,6 +54,7 @@ public class GameInstance extends Thread {
 
     private TiledMap tiledMap;
     private MapLayer mapLayer;
+    public static final float PPM = 32.0f;
 
 
     /**
