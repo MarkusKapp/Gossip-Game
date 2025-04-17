@@ -6,6 +6,10 @@ import ee.taltech.examplegame.server.lobby.Lobby;
 import message.CharacterSelectionMessage;
 import message.LobbyDataMessage;
 import message.LobbyJoinMessage;
+import message.SelectedCharacterMessage;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class CharacterSelectionMessageListener extends Listener {
 
@@ -23,6 +27,14 @@ public class CharacterSelectionMessageListener extends Listener {
             int selectedCharacterId = characterMsg.getPlayerNumber();
             System.out.println("Vastuvõetud character selection: " + selectedCharacterId + " ühenduse ID-ga: " + connection.getID() + "Lobby" + lobby.getLobbyId());
             lobby.addCharacterSelection(connection, selectedCharacterId);
+        }
+    }
+
+    public void sendLobbyDataToClients() {
+        List<Integer> chosen = new ArrayList<>(lobby.getSelectedCharacters().values());
+        SelectedCharacterMessage msg = new SelectedCharacterMessage(chosen);
+        for (Connection c : lobby.getConnections()) {
+            c.sendTCP(msg);
         }
     }
 }

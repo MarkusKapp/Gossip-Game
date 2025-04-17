@@ -33,5 +33,6 @@ public class KryoHelper {
         kryo.register(HashMap.class);
         kryo.register(message.LobbyLeaveMessage.class);
         kryo.register(message.CharacterSelectionMessage.class);
+        kryo.register(message.SelectedCharacterMessage.class);
     }
 }

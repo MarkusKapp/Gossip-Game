@@ -8,12 +8,15 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
+import com.badlogic.gdx.scenes.scene2d.ui.ImageButton;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton.TextButtonStyle;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
+import com.badlogic.gdx.utils.Scaling;
 
 import static com.badlogic.gdx.graphics.Color.*;
+import static com.badlogic.gdx.scenes.scene2d.actions.Actions.color;
 
 
 /**
@@ -53,6 +56,36 @@ public class ButtonComponents {
         };
         button.addListener(clickListener);
         return button;
+    }
+
+    public static ImageButton getImageButton(OnClickHandler onClickHandler, String texturePath, int width, int height) {
+        // styling the button
+        Texture texture = new Texture(Gdx.files.internal(texturePath));
+        TextureRegionDrawable drawable = new TextureRegionDrawable(new TextureRegion(texture));
+        ImageButton imageButton = new ImageButton(drawable);
+        imageButton.setSize(width, height);
+        imageButton.getImageCell().size(width, height);
+
+        imageButton.getImage().setScaling(Scaling.fit);
+        final boolean[] isGray = {false};
+
+        imageButton.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                isGray[0] = !isGray[0];
+
+                Color targetColor = isGray[0] ? Color.GRAY : Color.WHITE;
+
+                imageButton.addAction(color(targetColor, 0.1f));
+
+                onClickHandler.handleClick();
+
+                super.clicked(event, x, y);
+            }
+        });
+        imageButton.setTouchable(Touchable.enabled);
+
+        return imageButton;
     }
 
     private static TextButtonStyle createButtonStyle(int fontSize) {

@@ -23,15 +23,12 @@ import java.util.List;
 public class ServerListener extends Listener {
     private Server server;
     private List<Lobby> lobbies = new ArrayList<>();
-    private LobbyDataMessageSender lobbyDataMessageSender;
 
     public ServerListener(Server server) {
         this.server = server;
         lobbies.add(new Lobby(2));  // 2 mängijaga lobby
         lobbies.add(new Lobby(2));
         lobbies.add(new Lobby(2));
-        LobbyDataMessageSender lobbyDataMessageSender = new LobbyDataMessageSender(this);
-        lobbyDataMessageSender.start();
     }
 
     /**
