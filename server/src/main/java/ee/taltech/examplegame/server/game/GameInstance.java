@@ -105,9 +105,8 @@ public class GameInstance extends Thread {
 
         FixtureDef fdef = new FixtureDef();
         fdef.shape = shape;
-        fdef.density = 0f;  // Static, no mass
-        fdef.friction = 0f; // No friction for the boundary
-        fdef.restitution = 0f; // No bounce
+        fdef.friction = 0.8f; // Adjust ground friction
+        fdef.restitution = 0.1f; // Slight bounce?
 
         body.createFixture(fdef);
         shape.dispose();  // Clean up shape after use
