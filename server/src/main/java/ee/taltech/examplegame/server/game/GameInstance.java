@@ -2,7 +2,9 @@ package ee.taltech.examplegame.server.game;
 
 import com.badlogic.gdx.maps.MapLayer;
 import com.badlogic.gdx.maps.MapObject;
+import com.badlogic.gdx.maps.objects.RectangleMapObject;
 import com.badlogic.gdx.maps.tiled.TiledMap;
+import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.Body;
 import com.badlogic.gdx.physics.box2d.BodyDef;
@@ -79,8 +81,8 @@ public class GameInstance extends Thread {
     }
 
     public void initializeWorldEdgeCollision() {
-        float worldWidth = tiledMap.getProperties().get("width", Integer.class) * (float)14.3;  // Assuming tile width is 32
-        float worldHeight = tiledMap.getProperties().get("height", Integer.class) * 14; // Assuming tile height is 20
+        float worldWidth = tiledMap.getProperties().get("width", Integer.class) * 32;  // Assuming tile width is 32
+        float worldHeight = tiledMap.getProperties().get("height", Integer.class) * 30; // Assuming tile height is 20
 
         // Create the bounding box around the whole world
         float margin = 50f;  // Optional margin for boundary (to create a bit of space)
@@ -171,6 +173,56 @@ public class GameInstance extends Thread {
                 }
             }
         }
+        for (RectangleMapObject rectangleMapObject : mapLayer.getObjects().getByType(RectangleMapObject.class)) {
+            Rectangle rectangle = rectangleMapObject.getRectangle();
+            // 1. Create Body Definition
+            BodyDef bdef = new BodyDef();
+            bdef.type = BodyDef.BodyType.StaticBody;
+
+            // 2. Calculate Position and Dimensions
+            float x = (float) rectangleMapObject.getProperties().get("x");
+            float y = (float) rectangleMapObject.getProperties().get("y");
+            float width = rectangleMapObject.getProperties().get("width", Float.class);
+            float height = rectangleMapObject.getProperties().get("height", Float.class);
+
+//            bdef.position.set(x + width / 2, y + 40); tester_map positions
+            bdef.position.set(x + width / 2, y + height / 2);
+
+
+            System.out.println(bdef.position);
+
+            // 3. Create Body and Shape
+            Body body = world.createBody(bdef);
+            PolygonShape shape = new PolygonShape();
+            shape.setAsBox(width / 2, height / 2);
+
+            // 4. Create Fixture Properly
+            FixtureDef fdef = new FixtureDef();
+            fdef.shape = shape;
+            fdef.density = 1f;
+            fdef.friction = 0.8f;
+            fdef.restitution = 0.1f;
+
+            Fixture fixture = body.createFixture(fdef);
+            fixture.setUserData("ground"); // Existing line - keep this
+
+            // 5. Cleanup shape immediately after use
+            shape.dispose();
+
+            int startX = (int)(x / tileWidth);
+            int startY = (int)(y / tileHeight);
+            int endX = (int)((x + width) / tileWidth);
+            int endY = (int)((y + height) / tileHeight);
+
+            for (int i = startX; i < endX; i++) {
+                for (int j = startY; j < endY; j++) {
+                    if (i >= 0 && j >= 0 && i < mapWidth && j < mapHeight) {
+                        collisionMap[i][j] = 1; // mark as blocked
+                    }
+                }
+            }
+        }
+
         System.out.println("Body Count");
         System.out.println(world.getBodyCount());
     }
