@@ -66,8 +66,8 @@ public class aiBot {
             }
 
             AStar.Node nextNode = path.remove(0);
-            this.x = nextNode.x * 16;
-            this.y = nextNode.y * 16;
+            this.x = nextNode.x * 32;
+            this.y = nextNode.y * 32;
             return true;
 
         } finally {
@@ -82,7 +82,7 @@ public class aiBot {
         int targetX, targetY;
         int attempts = 0;
         final int maxAttempts = 10;
-        int tileSize = 16;
+        int tileSize = 32;
 
         do {
             float playerX = players.getFirst().getX() - 16;
