@@ -1,0 +1,144 @@
+{
+    "activeFile": "/home/markus/IdeaProjects/iti0301-2025/assets/tester_map.tmx",
+    "expandedProjectPaths": [
+    ],
+    "file.lastUsedOpenFilter": "All Files (*)",
+    "fileStates": {
+        "/home/markus/00.tsx": {
+            "scaleInDock": 1
+        },
+        "/home/markus/Background.tsx": {
+            "scaleInDock": 1
+        },
+        "/home/markus/IdeaProjects/iti0301-2025/assets/00.tsx": {
+            "scaleInDock": 1,
+            "scaleInEditor": 1
+        },
+        "/home/markus/IdeaProjects/iti0301-2025/assets/Background.tsx": {
+            "scaleInDock": 1
+        },
+        "/home/markus/IdeaProjects/iti0301-2025/assets/buttonRed_pressed.tsx": {
+            "scaleInDock": 1,
+            "scaleInEditor": 1
+        },
+        "/home/markus/IdeaProjects/iti0301-2025/assets/hyptosis_til-art-batch-2.tsx": {
+            "scaleInDock": 1,
+            "scaleInEditor": 1
+        },
+        "/home/markus/IdeaProjects/iti0301-2025/assets/ladder.tsx": {
+            "scaleInDock": 1
+        },
+        "/home/markus/IdeaProjects/iti0301-2025/assets/level 1 v1.tmx": {
+            "expandedObjectLayers": [
+                10
+            ],
+            "scale": 1.5,
+            "selectedLayer": 3,
+            "viewCenter": {
+                "x": 363.33333333333326,
+                "y": 702
+            }
+        },
+        "/home/markus/IdeaProjects/iti0301-2025/assets/level 1 v1Collisions.tmx": {
+            "expandedObjectLayers": [
+                10
+            ],
+            "scale": 4,
+            "selectedLayer": 0,
+            "viewCenter": {
+                "x": 292.75,
+                "y": 909.75
+            }
+        },
+        "/home/markus/IdeaProjects/iti0301-2025/assets/preview.tsx": {
+            "scaleInDock": 1
+        },
+        "/home/markus/IdeaProjects/iti0301-2025/assets/shelf.tsx": {
+            "scaleInDock": 1,
+            "scaleInEditor": 1
+        },
+        "/home/markus/IdeaProjects/iti0301-2025/assets/spike.tsx": {
+            "scaleInDock": 1,
+            "scaleInEditor": 1
+        },
+        "/home/markus/IdeaProjects/iti0301-2025/assets/tester_map.tmx": {
+            "expandedObjectLayers": [
+                2
+            ],
+            "scale": 2,
+            "selectedLayer": 0,
+            "viewCenter": {
+                "x": 201.5,
+                "y": 172
+            }
+        },
+        "/home/markus/IdeaProjects/iti0301-2025/assets/tester_mapCollisions.tmx": {
+            "expandedObjectLayers": [
+                2
+            ],
+            "scale": 2,
+            "selectedLayer": 0,
+            "viewCenter": {
+                "x": 242,
+                "y": 138
+            }
+        },
+        "/home/markus/IdeaProjects/iti0301-2025/server/src/main/java/ee/taltech/examplegame/server/game/object/assets/tester_map.tmx": {
+            "expandedObjectLayers": [
+                2
+            ],
+            "scale": 2,
+            "selectedLayer": 0,
+            "viewCenter": {
+                "x": 242,
+                "y": 78
+            }
+        },
+        "/home/markus/IdeaProjects/iti0301-2025/shelf.tsx": {
+            "scaleInDock": 1
+        },
+        "/home/markus/buttonRed_pressed.tsx": {
+            "scaleInDock": 1
+        },
+        "/home/markus/hyptosis_til-art-batch-2.tsx": {
+            "scaleInDock": 1
+        },
+        "/home/markus/ladder.tsx": {
+            "scaleInDock": 1
+        },
+        "/home/markus/preview.tsx": {
+            "scaleInDock": 1
+        },
+        "/home/markus/spike.tsx": {
+            "scaleInDock": 1
+        }
+    },
+    "last.externalTilesetPath": "/home/markus/IdeaProjects/iti0301-2025/assets",
+    "last.imagePath": "/home/markus/IdeaProjects/iti0301-2025/assets",
+    "map.lastUsedFormat": "tmx",
+    "openFiles": [
+        "/home/markus/IdeaProjects/iti0301-2025/assets/tester_mapCollisions.tmx",
+        "/home/markus/IdeaProjects/iti0301-2025/assets/tester_map.tmx"
+    ],
+    "project": "",
+    "recentFiles": [
+        "/home/markus/IdeaProjects/iti0301-2025/assets/tester_mapCollisions.tmx",
+        "/home/markus/IdeaProjects/iti0301-2025/assets/tester_map.tmx",
+        "/home/markus/IdeaProjects/iti0301-2025/assets/level 1 v1Collisions.tmx",
+        "/home/markus/IdeaProjects/iti0301-2025/assets/spike.tsx",
+        "/home/markus/IdeaProjects/iti0301-2025/assets/00.tsx",
+        "/home/markus/IdeaProjects/iti0301-2025/assets/level 1 v1.tmx",
+        "/home/markus/IdeaProjects/iti0301-2025/assets/hyptosis_til-art-batch-2.tsx",
+        "/home/markus/IdeaProjects/iti0301-2025/assets/buttonRed_pressed.tsx",
+        "/home/markus/IdeaProjects/iti0301-2025/assets/shelf.tsx",
+        "/home/markus/IdeaProjects/iti0301-2025/server/src/main/java/ee/taltech/examplegame/server/game/object/assets/tester_map.tmx",
+        "test22.tmx",
+        "sheet.tsx"
+    ],
+    "tileset.lastUsedFilter": "Tiled tileset files (*.tsx *.xml)",
+    "tileset.lastUsedFormat": "tsx",
+    "tileset.tileSize": {
+        "height": 16,
+        "width": 16
+    }
+}
