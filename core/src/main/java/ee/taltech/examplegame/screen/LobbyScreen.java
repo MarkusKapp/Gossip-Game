@@ -4,32 +4,53 @@ package ee.taltech.examplegame.screen;
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.ScreenAdapter;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.ui.ImageButton;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
+import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.esotericsoftware.kryonet.Client;
+import com.esotericsoftware.kryonet.Listener;
 import ee.taltech.examplegame.network.ServerConnection;
+import ee.taltech.examplegame.network.listener.LobbyDataMessageListener;
+import ee.taltech.examplegame.network.listener.SelectedCharactersListener;
 import message.CharacterSelectionMessage;
 import message.GameJoinMessage;
 import message.LobbyLeaveMessage;
 
+import java.util.List;
+
 import static ee.taltech.examplegame.component.ButtonComponents.getButton;
+import static ee.taltech.examplegame.component.ButtonComponents.getImageButton;
 
 public class LobbyScreen extends ScreenAdapter {
     private final Stage stage;
     private final Client client;
+
+    private ImageButton chooseCharacterButtonBoy;
+    private ImageButton chooseCharacterButtonGirl;
+
 
     public LobbyScreen(Game game, Client client) {
         this.client = client;
         stage = new Stage();
         Gdx.input.setInputProcessor(stage);
 
-        var chooseCharacter1Button = getButton(16, "Char1", () -> {
+        SelectedCharactersListener selectedCharactersListener =
+            new SelectedCharactersListener(this);
+        client.addListener(selectedCharactersListener);
+
+        this.chooseCharacterButtonBoy = getImageButton(() -> {
             ServerConnection.getInstance().getClient().sendTCP(new CharacterSelectionMessage(1));
-        });
-        var chooseCharacter2Button = getButton(16, "Char2", () -> {
+        }, "charBoy2.png", 96, 128);
+        this.chooseCharacterButtonGirl = getImageButton(() -> {
             ServerConnection.getInstance().getClient().sendTCP(new CharacterSelectionMessage(2));
-        });
+        }, "charGirl.png", 128, 128);
 
         var startGameButton = getButton(16, "Start game", () -> {
             ServerConnection.getInstance().getClient().sendTCP(new GameJoinMessage());
@@ -43,15 +64,64 @@ public class LobbyScreen extends ScreenAdapter {
 
         var table = new Table();
         table.setFillParent(true);
-        table.add(chooseCharacter1Button).padBottom(20);
+        table.center();
+        table.defaults().center();
+
+// First row: Character buttons with uniform cells and no extra horizontal spacing
+        table.add(chooseCharacterButtonBoy)
+            .uniform()
+            .padBottom(10);
+
+        table.add(chooseCharacterButtonGirl)
+            .uniform()
+            .padBottom(20);
+
         table.row();
-        table.add(chooseCharacter2Button).padBottom(20);
+
+// Second row: "Start game" button spanning both columns and centered
+        table.add(startGameButton)
+            .colspan(2)
+            .padBottom(20)
+            .center();
+
         table.row();
-        table.add(startGameButton).padBottom(20);
-        table.row();
-        table.add(goBackButton);
+
+// Third row: "Back" button spanning both columns and centered
+        table.add(goBackButton)
+            .colspan(2)
+            .center();
 
         stage.addActor(table);
+
+    }
+
+    public void updateSelectedCharacters(List<Integer> selectedIds) {
+        Gdx.app.postRunnable(() -> {
+            boolean boyTaken = selectedIds.contains(1);
+            chooseCharacterButtonBoy.getStyle().imageUp = boyTaken
+                ? new TextureRegionDrawable(
+                new TextureRegion(new Texture("charboy2gray.png"))
+            )
+                : new TextureRegionDrawable(
+                new TextureRegion(new Texture("charBoy2.png"))
+            );
+            chooseCharacterButtonBoy.setDisabled(boyTaken);
+
+            boolean girlTaken = selectedIds.contains(2);
+            chooseCharacterButtonGirl.getStyle().imageUp = girlTaken
+                ? new TextureRegionDrawable(
+                new TextureRegion(new Texture("charGirlGray.png"))
+            )
+                : new TextureRegionDrawable(
+                new TextureRegion(new Texture("charGirl.png"))
+            );
+            chooseCharacterButtonGirl.setDisabled(girlTaken);
+        });
+    }
+
+    private void chooseCharacter(int playerNumber) {
+        ServerConnection.getInstance().getClient().sendTCP(new CharacterSelectionMessage(playerNumber));
+
     }
 
     /**
@@ -74,7 +144,7 @@ public class LobbyScreen extends ScreenAdapter {
     @Override
     public void resize(int width, int height) {
         super.resize(width, height);
-
         // stage.getViewport().update(width, height, true);
     }
+
 }
