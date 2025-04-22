@@ -1,11 +1,16 @@
 package ee.taltech.examplegame.server.listener;
 
+import ee.taltech.examplegame.server.lobby.Lobby;
+import message.SelectedCharacterMessage;
+
 public class CharacterSelectionMessageSender extends Thread {
+    private Lobby lobby;
+    private SelectedCharacterMessage msg;
 
-    private CharacterSelectionMessageListener characterSelectionMessageListener;
 
-    public CharacterSelectionMessageSender(CharacterSelectionMessageListener characterSelectionMessageListener) {
-        this.characterSelectionMessageListener = characterSelectionMessageListener;
+    public CharacterSelectionMessageSender(Lobby lobby, SelectedCharacterMessage msg) {
+        this.lobby = lobby;
+        this.msg = msg;
     }
 
     @Override
@@ -13,7 +18,7 @@ public class CharacterSelectionMessageSender extends Thread {
         super.run();
         try {
             while (true) {
-                characterSelectionMessageListener.sendLobbyDataToClients();
+                lobby.sendDataToConnections(msg);
                 Thread.sleep(1 * 1000);
             }
         } catch (InterruptedException e) {

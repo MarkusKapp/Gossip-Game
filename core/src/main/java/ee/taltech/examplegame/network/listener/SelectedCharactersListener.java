@@ -20,6 +20,7 @@ public class SelectedCharactersListener extends Listener {
         if (object instanceof SelectedCharacterMessage msg) {
             List<Integer> selectedIds = msg.getSelectedCharacterIds();
             lobbyScreen.updateSelectedCharacters(selectedIds);
+            System.out.printf("test");
         }
     }
 }

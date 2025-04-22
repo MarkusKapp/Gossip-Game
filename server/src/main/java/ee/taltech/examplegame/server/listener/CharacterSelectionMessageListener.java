@@ -29,12 +29,4 @@ public class CharacterSelectionMessageListener extends Listener {
             lobby.addCharacterSelection(connection, selectedCharacterId);
         }
     }
-
-    public void sendLobbyDataToClients() {
-        List<Integer> chosen = new ArrayList<>(lobby.getSelectedCharacters().values());
-        SelectedCharacterMessage msg = new SelectedCharacterMessage(chosen);
-        for (Connection c : lobby.getConnections()) {
-            c.sendTCP(msg);
-        }
-    }
 }

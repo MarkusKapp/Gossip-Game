@@ -3,6 +3,7 @@ package ee.taltech.examplegame.server.lobby;
 import com.esotericsoftware.kryonet.Connection;
 import ee.taltech.examplegame.server.game.GameInstance;
 import ee.taltech.examplegame.server.listener.CharacterSelectionMessageListener;
+import ee.taltech.examplegame.server.listener.CharacterSelectionMessageSender;
 import message.SelectedCharacterMessage;
 
 import java.util.*;
@@ -19,14 +20,13 @@ public class Lobby {
             connection.sendTCP("Valitud tegelane (" + characterId + ") on juba hõivatud. Palun vali teine tegelane.");
             return;
         }
+
         selectedCharacters.put(connection, characterId);
         connection.sendTCP("Teie tegelane (" + characterId + ") on edukalt valitud.");
 
         List<Integer> chosenIds = new ArrayList<>(selectedCharacters.values());
         SelectedCharacterMessage msg = new SelectedCharacterMessage(chosenIds);
-        for (Connection c : connections) {
-            c.sendTCP(msg);
-        }
+        sendDataToConnections(msg);
 
         if (selectedCharacters.size() == 2) {
             game = new GameInstance(this, selectedCharacters);
@@ -68,9 +68,9 @@ public class Lobby {
         connections.add(connection);
 
         if (!selectedCharacters.isEmpty()) {
-            List<Integer> alreadyChosen = new ArrayList<>(selectedCharacters.values());
-            SelectedCharacterMessage snapshotMsg = new SelectedCharacterMessage(alreadyChosen);
-            connection.sendTCP(snapshotMsg);   // <- send to *this* connection only
+            List<Integer> chosenIds = new ArrayList<>(selectedCharacters.values());
+            SelectedCharacterMessage msg = new SelectedCharacterMessage(chosenIds);
+            sendDataToConnections(msg);
         }
 
         if (selectedCharacters.size() == lobbySize) {
@@ -83,8 +83,18 @@ public class Lobby {
 
     public void removeConnection(Connection connection) {
         connections.remove(connection);
+        selectedCharacters.remove(connection);
+        List<Integer> chosenIds = new ArrayList<>(selectedCharacters.values());
+        SelectedCharacterMessage msg = new SelectedCharacterMessage(chosenIds);
+        sendDataToConnections(msg);
         if (game != null) {
             game.removeConnection(connection);
+        }
+    }
+
+    public void sendDataToConnections(SelectedCharacterMessage msg) {
+        for (Connection c : connections) {
+            c.sendTCP(msg);
         }
     }
 
