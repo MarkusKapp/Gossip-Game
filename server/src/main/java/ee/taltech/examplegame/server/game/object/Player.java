@@ -81,9 +81,10 @@ public class Player {
             FixtureDef fdef = new FixtureDef();
             // Add collision filtering
             fdef.shape = (Shape) shape;
-            fdef.density = 1f;
-            fdef.friction = 1f;
-            body.setLinearDamping(1f);
+            fdef.density = 1.0f;  // Adjust for desired mass
+            fdef.friction = 0.1f; // Friction against other dynamic/static bodies (adjust!)
+
+//            body.setLinearDamping(1f);
             body.createFixture(fdef);
 
             shape.dispose();
@@ -123,7 +124,7 @@ public class Player {
      * Jump.
      */
     public void jump() {
-        body.applyLinearImpulse(new Vector2(0, 18000f), body.getPosition(), true);
+        body.applyLinearImpulse(new Vector2(0, 100000f), body.getPosition(), true);
     }
 
     /**
