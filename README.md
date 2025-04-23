@@ -21,7 +21,11 @@ Currently, the server is configured to run only one game instance at a time, wit
 3. Launch two clients by running `Lwjgl3Launcher.java` from the `lwjgl3` package.
    - It’s recommended to start the clients by pressing the green triangle at the top of the screen in IntelliJ.
    - To avoid issues when running multiple clients, select "Current file" in the Run Configuration settings.
-4. Start playing!
+4. On both clients press the "Start" button to move to the lobby selection screen
+5. Join the same lobby on both clients by clicking on the same lobby name
+6. Choose a character on both clients by pressing on them
+7. Press "Start Game" on both clients
+8. Start playing!
 
 ## Lombok library
 

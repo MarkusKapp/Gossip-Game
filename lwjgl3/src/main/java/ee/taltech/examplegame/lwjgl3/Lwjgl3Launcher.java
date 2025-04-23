@@ -5,7 +5,7 @@ import com.badlogic.gdx.backends.lwjgl3.Lwjgl3ApplicationConfiguration;
 import ee.taltech.examplegame.Main;
 
 /**a
- * Launches the desktop applicatizon.
+ * Launches the desktop application.
  * Previously named DesktopLauncher, but renamed to Lwjgl3Launcher due to some unknown reason.
  * (Light-Weight-Java-Game-Library-3)
  */
