@@ -129,8 +129,8 @@ public class Player {
 
         // Draw the current frame
         spriteBatch.draw(currentFrame,
-            x - PLAYER_WIDTH_IN_PIXELS / 2,
-            y - PLAYER_HEIGHT_IN_PIXELS,
+            x,
+            y,
             PLAYER_WIDTH_IN_PIXELS,
             PLAYER_HEIGHT_IN_PIXELS);
 

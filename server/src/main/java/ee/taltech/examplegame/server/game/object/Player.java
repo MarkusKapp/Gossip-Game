@@ -1,5 +1,7 @@
 package ee.taltech.examplegame.server.game.object;
 
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.Body;
 import com.badlogic.gdx.physics.box2d.BodyDef;
@@ -31,7 +33,7 @@ import static constant.Constants.PLAYER_WIDTH_IN_PIXELS;
 @Getter
 @Setter
 public class Player {
-    private static final float PPM = 100;
+    private static final float PPM = 100f;
     private final Connection connection;
     // Keep track of listener objects for each player connection, so they can be disposed when the game ends
     private final PlayerMovementListener movementListener = new PlayerMovementListener(this);
@@ -87,23 +89,20 @@ public class Player {
             // Add collision filtering
             fdef.shape = shape;
             fdef.density = 1.0f;  // Adjust for desired mass
-            fdef.friction = 0.5f; // Friction against other dynamic/static bodies (adjust!)
+            fdef.friction = 0.0f; // Friction against other dynamic/static bodies (adjust!)
             fdef.restitution = 0f;
             body.setLinearDamping(0f);
 
             body.createFixture(fdef);
 
             shape.dispose();
-        } else {
-            body.setLinearDamping(0f);
-            this.body.setTransform((x + PLAYER_WIDTH_IN_PIXELS / 2) / PPM, (y + PLAYER_HEIGHT_IN_PIXELS / 2) / PPM, 0);
         }
     }
 
     public void updatePlayer() {
         if (body != null) {
-            this.x = body.getPosition().x;
-            this.y = body.getPosition().y;
+            x = body.getPosition().x - 16;
+            y = body.getPosition().y - 32;
             float verticalVelocity = body.getLinearVelocity().y;
             isGrounded = (verticalVelocity > -0.2f && verticalVelocity < 0.2f);
 
@@ -125,16 +124,29 @@ public class Player {
     public void move(Direction direction) {
         if (direction == null) return;
 
-        switch (direction) {
-            case UP:
-                jump();
-                break;
-            case LEFT:
-                body.applyLinearImpulse(new Vector2(-10f, 0), body.getWorldCenter(), true);
-                break;
-            case RIGHT:
-                body.applyLinearImpulse(new Vector2(10f, 0), body.getWorldCenter(), true);
-                break;
+//        switch (direction) {
+//            case UP:
+//                jump();
+//                break;
+//            case LEFT:
+//                body.applyLinearImpulse(new Vector2(-10f, 0), body.getWorldCenter(), true);
+//                break;
+//            case RIGHT:
+//                body.applyLinearImpulse(new Vector2(10f, 0), body.getWorldCenter(), true);
+//                break;
+//        }
+        if (direction == Direction.UP) {
+            body.applyLinearImpulse(new Vector2(0, 5f), body.getWorldCenter(), true);
+        }
+
+        else if (direction == Direction.RIGHT && body.getLinearVelocity().x <= 50) {
+            body.setLinearVelocity(new Vector2(50f, 0));
+        }
+        else if (direction == Direction.LEFT && body.getLinearVelocity().x >= -50) {
+            body.setLinearVelocity(new Vector2(-50f, 0));
+        }
+        else {
+            body.applyLinearImpulse(new Vector2(0, 0), body.getWorldCenter(), true);
         }
     }
 
@@ -142,7 +154,7 @@ public class Player {
      * Jump.
      */
     public void jump() {
-        body.applyLinearImpulse(new Vector2(0, 12f), body.getPosition(), true);
+        body.applyLinearImpulse(new Vector2(0, 5f), body.getPosition(), true);
 //        if (isGrounded) {
 //            // Apply jump impulse
 //
@@ -166,8 +178,8 @@ public class Player {
         PlayerState playerState = new PlayerState();
         playerState.setId(id);
         playerState.setPlayerNumber(playerNumber);
-        playerState.setX(body.getPosition().x);
-        playerState.setY(body.getPosition().y);
+        playerState.setX(x);
+        playerState.setY(y);
         playerState.setLives(lives);
         return playerState;
     }
