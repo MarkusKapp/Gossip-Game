@@ -34,10 +34,10 @@
                 10
             ],
             "scale": 1,
-            "selectedLayer": 4,
+            "selectedLayer": 2,
             "viewCenter": {
                 "x": 499.5,
-                "y": 581
+                "y": 319.5
             }
         },
         "/home/markus/IdeaProjects/iti0301-2025/assets/level 1 v1.tmx": {
@@ -52,11 +52,11 @@
             }
         },
         "/home/markus/IdeaProjects/iti0301-2025/assets/level 1 v1Collisions.tmx": {
-            "scale": 0.5,
+            "scale": 0.75,
             "selectedLayer": 0,
             "viewCenter": {
-                "x": 459,
-                "y": 506
+                "x": 448.66666666666674,
+                "y": 509.33333333333326
             }
         },
         "/home/markus/IdeaProjects/iti0301-2025/assets/preview.tsx": {
@@ -135,7 +135,7 @@
         }
     },
     "last.externalTilesetPath": "/home/markus/IdeaProjects/iti0301-2025/assets",
-    "last.imagePath": "/home/markus/Downloads",
+    "last.imagePath": "/home/markus/IdeaProjects/iti0301-2025/assets",
     "map.lastUsedFormat": "tmx",
     "openFiles": [
         "/home/markus/IdeaProjects/iti0301-2025/assets/level 1 v1 improvement.tmx",

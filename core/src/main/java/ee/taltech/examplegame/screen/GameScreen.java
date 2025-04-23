@@ -162,26 +162,7 @@ public class GameScreen extends ScreenAdapter {
         spriteBatch.setProjectionMatrix(camera.combined);
         spriteBatch.begin();
         arena.render(spriteBatch);  // all spriteBatch rendering should occur between .begin() and .end()
-        for (MapObject object : map.getLayers().get("Collisions").getObjects().getByType(TiledMapTileMapObject.class)) {
-            TiledMapTileMapObject tileObject = (TiledMapTileMapObject) object;
 
-            if (tileObject.getTile() != null) {
-                TextureRegion region = tileObject.getTile().getTextureRegion();
-
-                if (region == null) {
-                    System.out.println("No texture region at (" + tileObject.getX() + ", " + tileObject.getY() + ")");
-                    continue; // Skip empty tiles
-                }
-
-                float x = tileObject.getX(); // Scale correctly
-                float y = tileObject.getY();
-                float width = region.getRegionWidth();
-                float height = region.getRegionHeight();
-
-                // Flip Y-axis for LibGDX coordinates
-                spriteBatch.draw(region, x, y, width, height);
-            }
-        }
 
         arena.render(spriteBatch);
         spriteBatch.end();
