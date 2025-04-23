@@ -101,8 +101,8 @@ public class Player {
 
     public void updatePlayer() {
         if (body != null) {
-            x = body.getPosition().x - 16;
-            y = body.getPosition().y - 32;
+            x = body.getPosition().x - PLAYER_WIDTH_IN_PIXELS;
+            y = body.getPosition().y - PLAYER_HEIGHT_IN_PIXELS;
             float verticalVelocity = body.getLinearVelocity().y;
             isGrounded = (verticalVelocity > -0.2f && verticalVelocity < 0.2f);
 
@@ -136,7 +136,7 @@ public class Player {
 //                break;
 //        }
         if (direction == Direction.UP) {
-            body.applyLinearImpulse(new Vector2(0, 5f), body.getWorldCenter(), true);
+            body.applyLinearImpulse(new Vector2(0, 50f), body.getWorldCenter(), true);
         }
 
         else if (direction == Direction.RIGHT && body.getLinearVelocity().x <= 50) {
