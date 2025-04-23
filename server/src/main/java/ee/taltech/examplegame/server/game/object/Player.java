@@ -44,6 +44,7 @@ public class Player {
     private int lives = PLAYER_LIVES_COUNT;
     private float velocityY = 0f;
     private Body body;
+    private World world;
 
     private int playerNumber;
 
@@ -62,6 +63,7 @@ public class Player {
         this.game = game;
         this.connection.addListener(movementListener);
         this.connection.addListener(shootingListener);
+        this.world = world;
         createBody(world);
     }
 
@@ -87,24 +89,31 @@ public class Player {
             fdef.density = 1.0f;  // Adjust for desired mass
             fdef.friction = 0.5f; // Friction against other dynamic/static bodies (adjust!)
             fdef.restitution = 0f;
+            body.setLinearDamping(0f);
 
-//            body.setLinearDamping(1f);
             body.createFixture(fdef);
 
             shape.dispose();
         } else {
+            body.setLinearDamping(0f);
             this.body.setTransform((x + PLAYER_WIDTH_IN_PIXELS / 2) / PPM, (y + PLAYER_HEIGHT_IN_PIXELS / 2) / PPM, 0);
         }
     }
 
     public void updatePlayer() {
         if (body != null) {
-        x = body.getPosition().x;
-        y = body.getPosition().y - (PLAYER_HEIGHT_IN_PIXELS);
-        float verticalVelocity = body.getLinearVelocity().y;
-        isGrounded = (verticalVelocity > -0.2f && verticalVelocity < 0.2f);
+            this.x = body.getPosition().x;
+            this.y = body.getPosition().y;
+            float verticalVelocity = body.getLinearVelocity().y;
+            isGrounded = (verticalVelocity > -0.2f && verticalVelocity < 0.2f);
+
+            // Debugging: Print velocity and isGrounded
+            System.out.println("Velocity Y: " + verticalVelocity + ", Grounded: " + isGrounded);
+
+            enforceArenaBounds();
         }
     }
+
 
 
 
@@ -117,26 +126,29 @@ public class Player {
         if (direction == null) return;
 
         switch (direction) {
-            case UP -> jump();
-            case LEFT -> body.applyForceToCenter(new Vector2(-1000000f, 0), true);
-            case RIGHT -> body.applyForceToCenter(new Vector2(1000000f, 0), true);
+            case UP:
+                jump();
+                break;
+            case LEFT:
+                body.applyLinearImpulse(new Vector2(-10f, 0), body.getWorldCenter(), true);
+                break;
+            case RIGHT:
+                body.applyLinearImpulse(new Vector2(10f, 0), body.getWorldCenter(), true);
+                break;
         }
-
-        //applyGravitation();
-        enforceArenaBounds();
     }
 
     /**
      * Jump.
      */
     public void jump() {
-        if (isGrounded) {
-            // Apply jump impulse
-            body.applyLinearImpulse(new Vector2(0, 12000000f), body.getPosition(), true);
-
-            // Set isGrounded to false as the player is now in the air
-            isGrounded = false;
-        }
+        body.applyLinearImpulse(new Vector2(0, 12f), body.getPosition(), true);
+//        if (isGrounded) {
+//            // Apply jump impulse
+//
+//            // Set isGrounded to false as the player is now in the air
+//            isGrounded = false;
+//        }
     }
 
     /**
