@@ -10,40 +10,48 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.ui.Button;
 import com.badlogic.gdx.scenes.scene2d.ui.ImageButton;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.esotericsoftware.kryonet.Client;
+import com.esotericsoftware.kryonet.Connection;
 import com.esotericsoftware.kryonet.Listener;
 import ee.taltech.examplegame.network.ServerConnection;
 import ee.taltech.examplegame.network.listener.LobbyDataMessageListener;
 import ee.taltech.examplegame.network.listener.SelectedCharactersListener;
-import message.CharacterSelectionMessage;
-import message.GameJoinMessage;
-import message.LobbyLeaveMessage;
+import ee.taltech.examplegame.network.listener.SwitchToGameScreenListener;
+import message.*;
 
 import java.util.List;
 
-import static ee.taltech.examplegame.component.ButtonComponents.getButton;
-import static ee.taltech.examplegame.component.ButtonComponents.getImageButton;
+import static ee.taltech.examplegame.component.ButtonComponents.*;
 
 public class LobbyScreen extends ScreenAdapter {
     private final Stage stage;
     private final Client client;
+    private Game game;
 
     private ImageButton chooseCharacterButtonBoy;
     private ImageButton chooseCharacterButtonGirl;
+    private Button startGameButton;
 
 
     public LobbyScreen(Game game, Client client) {
+        this.game = game;
         this.client = client;
         stage = new Stage();
         Gdx.input.setInputProcessor(stage);
 
         SelectedCharactersListener selectedCharactersListener =
             new SelectedCharactersListener(this);
+
+        SwitchToGameScreenListener switchToGameScreenListener = new SwitchToGameScreenListener(this);
+
         client.addListener(selectedCharactersListener);
+        client.addListener(switchToGameScreenListener);
 
         this.chooseCharacterButtonBoy = getImageButton(() -> {
             ServerConnection.getInstance().getClient().sendTCP(new CharacterSelectionMessage(1));
@@ -52,9 +60,9 @@ public class LobbyScreen extends ScreenAdapter {
             ServerConnection.getInstance().getClient().sendTCP(new CharacterSelectionMessage(2));
         }, "charGirl.png", 128, 128);
 
-        var startGameButton = getButton(16, "Start game", () -> {
-            ServerConnection.getInstance().getClient().sendTCP(new GameJoinMessage());
-            game.setScreen(new GameScreen(game, client));
+        this.startGameButton = getButton(16, "Start game", () -> {
+            ServerConnection.getInstance().getClient().sendTCP(new PlayerReadyMessage());
+            disableButton((TextButton) startGameButton);
         });
 
         var goBackButton = getButton(16, "Back", () -> {
@@ -122,6 +130,10 @@ public class LobbyScreen extends ScreenAdapter {
     private void chooseCharacter(int playerNumber) {
         ServerConnection.getInstance().getClient().sendTCP(new CharacterSelectionMessage(playerNumber));
 
+    }
+
+    public void setToGameScreen() {
+        game.setScreen(new GameScreen(game, client));
     }
 
     /**
