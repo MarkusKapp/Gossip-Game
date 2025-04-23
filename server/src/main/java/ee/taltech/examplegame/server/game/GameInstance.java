@@ -64,7 +64,7 @@ public class GameInstance extends Thread {
      */
     public GameInstance(Lobby server, Map<Connection, Integer> selectedCharacters) {
         this.server = server;
-        this.world = new World(new Vector2(0, -150.8f), true);
+        this.world = new World(new Vector2(0, -80f), true);
         Log.info("GameInstance created");
         for (Connection conn : selectedCharacters.keySet()) {
             Player newPlayer = new Player(conn, this, selectedCharacters.get(conn), world);
@@ -136,7 +136,7 @@ public class GameInstance extends Thread {
             float height = tileObject.getProperties().get("height", Float.class);
 
 //            bdef.position.set(x + width / 2, y + 40); tester_map positions
-            bdef.position.set(x + width / 2, y + height / 2 + 12);
+            bdef.position.set(x + width / 2 + 8, y + height / 2 + 16);
 
 
             System.out.println(bdef.position);
@@ -144,7 +144,7 @@ public class GameInstance extends Thread {
             // 3. Create Body and Shape
             Body body = world.createBody(bdef);
             PolygonShape shape = new PolygonShape();
-            shape.setAsBox(width / 2 - 5, height / 2 + 10);
+            shape.setAsBox(width / 2 + 2, height / 2 + 14);
 
             // 4. Create Fixture Properly
             FixtureDef fdef = new FixtureDef();
@@ -152,55 +152,6 @@ public class GameInstance extends Thread {
             fdef.density = 1f;
             fdef.friction = 0.8f;
             fdef.restitution = 0f;
-
-            Fixture fixture = body.createFixture(fdef);
-            fixture.setUserData("ground"); // Existing line - keep this
-
-            // 5. Cleanup shape immediately after use
-            shape.dispose();
-
-            int startX = (int)(x / tileWidth);
-            int startY = (int)(y / tileHeight);
-            int endX = (int)((x + width) / tileWidth);
-            int endY = (int)((y + height) / tileHeight);
-
-            for (int i = startX; i < endX; i++) {
-                for (int j = startY; j < endY; j++) {
-                    if (i >= 0 && j >= 0 && i < mapWidth && j < mapHeight) {
-                        collisionMap[i][j] = 1; // mark as blocked
-                    }
-                }
-            }
-        }
-        for (RectangleMapObject rectangleMapObject : mapLayer.getObjects().getByType(RectangleMapObject.class)) {
-            Rectangle rectangle = rectangleMapObject.getRectangle();
-            // 1. Create Body Definition
-            BodyDef bdef = new BodyDef();
-            bdef.type = BodyDef.BodyType.StaticBody;
-
-            // 2. Calculate Position and Dimensions
-            float x = (float) rectangleMapObject.getProperties().get("x");
-            float y = (float) rectangleMapObject.getProperties().get("y");
-            float width = rectangleMapObject.getProperties().get("width", Float.class);
-            float height = rectangleMapObject.getProperties().get("height", Float.class);
-
-//            bdef.position.set(x + width / 2, y + 40); tester_map positions
-            bdef.position.set(x + width / 2, y + height / 2);
-
-
-            System.out.println(bdef.position);
-
-            // 3. Create Body and Shape
-            Body body = world.createBody(bdef);
-            PolygonShape shape = new PolygonShape();
-            shape.setAsBox(width / 2, height / 2);
-
-            // 4. Create Fixture Properly
-            FixtureDef fdef = new FixtureDef();
-            fdef.shape = shape;
-            fdef.density = 1f;
-            fdef.friction = 0.8f;
-            fdef.restitution = 0.1f;
 
             Fixture fixture = body.createFixture(fdef);
             fixture.setUserData("ground"); // Existing line - keep this

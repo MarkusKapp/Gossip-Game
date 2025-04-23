@@ -1,5 +1,7 @@
 package ee.taltech.examplegame.server.game.object;
 
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.Body;
 import com.badlogic.gdx.physics.box2d.BodyDef;
@@ -31,7 +33,7 @@ import static constant.Constants.PLAYER_WIDTH_IN_PIXELS;
 @Getter
 @Setter
 public class Player {
-    private static final float PPM = 100;
+    private static final float PPM = 100f;
     private final Connection connection;
     // Keep track of listener objects for each player connection, so they can be disposed when the game ends
     private final PlayerMovementListener movementListener = new PlayerMovementListener(this);
@@ -44,6 +46,7 @@ public class Player {
     private int lives = PLAYER_LIVES_COUNT;
     private float velocityY = 0f;
     private Body body;
+    private World world;
 
     private int playerNumber;
 
@@ -62,6 +65,7 @@ public class Player {
         this.game = game;
         this.connection.addListener(movementListener);
         this.connection.addListener(shootingListener);
+        this.world = world;
         createBody(world);
     }
 
@@ -77,34 +81,38 @@ public class Player {
             // Define shape and fixture
             PolygonShape shape = new PolygonShape();
             shape.setAsBox(
-                (PLAYER_WIDTH_IN_PIXELS / 2f) / PPM,
-                (PLAYER_HEIGHT_IN_PIXELS / 2f) / PPM
+                (PLAYER_WIDTH_IN_PIXELS) / PPM,
+                (PLAYER_HEIGHT_IN_PIXELS) / PPM
             );
 
             FixtureDef fdef = new FixtureDef();
             // Add collision filtering
             fdef.shape = shape;
             fdef.density = 1.0f;  // Adjust for desired mass
-            fdef.friction = 0.5f; // Friction against other dynamic/static bodies (adjust!)
+            fdef.friction = 0.0f; // Friction against other dynamic/static bodies (adjust!)
             fdef.restitution = 0f;
+            body.setLinearDamping(0f);
 
-//            body.setLinearDamping(1f);
             body.createFixture(fdef);
 
             shape.dispose();
-        } else {
-            this.body.setTransform((x + PLAYER_WIDTH_IN_PIXELS / 2) / PPM, (y + PLAYER_HEIGHT_IN_PIXELS / 2) / PPM, 0);
         }
     }
 
     public void updatePlayer() {
         if (body != null) {
-        x = body.getPosition().x;
-        y = body.getPosition().y - (PLAYER_HEIGHT_IN_PIXELS);
-        float verticalVelocity = body.getLinearVelocity().y;
-        isGrounded = (verticalVelocity > -0.2f && verticalVelocity < 0.2f);
+            x = body.getPosition().x - PLAYER_WIDTH_IN_PIXELS / 2f - 8;
+            y = body.getPosition().y - PLAYER_HEIGHT_IN_PIXELS / 2f;
+            float verticalVelocity = body.getLinearVelocity().y;
+            isGrounded = (verticalVelocity > -0.2f && verticalVelocity < 0.2f);
+
+            // Debugging: Print velocity and isGrounded
+            System.out.println("Velocity Y: " + verticalVelocity + ", Grounded: " + isGrounded);
+
+            enforceArenaBounds();
         }
     }
+
 
 
 
@@ -116,27 +124,43 @@ public class Player {
     public void move(Direction direction) {
         if (direction == null) return;
 
-        switch (direction) {
-            case UP -> jump();
-            case LEFT -> body.applyForceToCenter(new Vector2(-1000000f, 0), true);
-            case RIGHT -> body.applyForceToCenter(new Vector2(1000000f, 0), true);
+//        switch (direction) {
+//            case UP:
+//                jump();
+//                break;
+//            case LEFT:
+//                body.applyLinearImpulse(new Vector2(-10f, 0), body.getWorldCenter(), true);
+//                break;
+//            case RIGHT:
+//                body.applyLinearImpulse(new Vector2(10f, 0), body.getWorldCenter(), true);
+//                break;
+//        }
+        if (direction == Direction.UP) {
+            body.applyLinearImpulse(new Vector2(0, 50f), body.getWorldCenter(), true);
         }
 
-        //applyGravitation();
-        enforceArenaBounds();
+        else if (direction == Direction.RIGHT && body.getLinearVelocity().x <= 50) {
+            body.setLinearVelocity(new Vector2(50f, 0));
+        }
+        else if (direction == Direction.LEFT && body.getLinearVelocity().x >= -50) {
+            body.setLinearVelocity(new Vector2(-50f, 0));
+        }
+        else {
+            body.applyLinearImpulse(new Vector2(0, 0), body.getWorldCenter(), true);
+        }
     }
 
     /**
      * Jump.
      */
     public void jump() {
-        if (isGrounded) {
-            // Apply jump impulse
-            body.applyLinearImpulse(new Vector2(0, 12000000f), body.getPosition(), true);
-
-            // Set isGrounded to false as the player is now in the air
-            isGrounded = false;
-        }
+        body.applyLinearImpulse(new Vector2(0, 5f), body.getPosition(), true);
+//        if (isGrounded) {
+//            // Apply jump impulse
+//
+//            // Set isGrounded to false as the player is now in the air
+//            isGrounded = false;
+//        }
     }
 
     /**
@@ -154,8 +178,8 @@ public class Player {
         PlayerState playerState = new PlayerState();
         playerState.setId(id);
         playerState.setPlayerNumber(playerNumber);
-        playerState.setX(body.getPosition().x);
-        playerState.setY(body.getPosition().y);
+        playerState.setX(x);
+        playerState.setY(y);
         playerState.setLives(lives);
         return playerState;
     }
