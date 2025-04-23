@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="32" height="30" tilewidth="32" tileheight="32" infinite="0" nextlayerid="11" nextobjectid="219">
+<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="32" height="30" tilewidth="32" tileheight="32" infinite="0" nextlayerid="11" nextobjectid="222">
  <tileset firstgid="1" source="preview.tsx"/>
  <tileset firstgid="442" source="hyptosis_til-art-batch-2.tsx"/>
  <tileset firstgid="1342" source="shelf.tsx"/>
@@ -8,156 +8,28 @@
  <tileset firstgid="1390" source="00.tsx"/>
  <tileset firstgid="1391" source="buttonRed_pressed.tsx"/>
  <objectgroup id="10" name="Collisions">
-  <object id="50" x="144.412" y="117.941">
-   <polygon points="0,0 4.70588,-5.29412 8.82353,-7.64706 14.7059,-9.11765 23.2353,-9.41176 29.1176,-7.64706 33.8235,-4.41176 37.9412,-0.294118"/>
-  </object>
-  <object id="52" x="912.225" y="277.959">
-   <polygon points="0,0 7.71438,-7.4733 15.4288,-9.64297 24.3485,-9.88404 30.6164,-6.75008 34.7147,-3.37504 37.8487,0"/>
-  </object>
-  <object id="53" x="976.387" y="725.731">
-   <polygon points="0,0 6.93857,-6.93857 14.5276,-9.75737 24.9355,-9.54054 31.2236,-6.50491 36.6443,-1.51781 37.9453,0.433661"/>
-  </object>
-  <object id="60" x="416.997" y="800.023">
-   <polygon points="0,0 0,-3.39712 15.2871,-21.5151 30.8572,-4.81259 30.8572,-0.849281"/>
-  </object>
-  <object id="64" x="64" y="896" width="128" height="32"/>
+  <object id="64" x="64" y="896" width="128" height="64"/>
   <object id="70" x="960.399" y="727.397" width="63.1455" height="37.6915"/>
-  <object id="72" x="288.805" y="609.428" width="127.27" height="30.8385"/>
-  <object id="73" x="385.237" y="576.631" width="256.009" height="30.8385"/>
-  <object id="74" x="417.544" y="480.689" width="95.4525" height="94.963"/>
-  <object id="75" x="737.495" y="482.84" width="253.742" height="29.2077"/>
-  <object id="76" x="866.192" y="386.09" width="94.9252" height="94.9252"/>
-  <object id="77" x="737.495" y="288.426" width="254.655" height="30.1205"/>
-  <object id="78" x="896.313" y="279.299" width="63.8919" height="10.9529"/>
-  <object id="79" x="513.874" y="130.522" width="125.958" height="60.241"/>
-  <object id="80" x="639.832" y="161.555" width="383.352" height="29.2077"/>
-  <object id="81" x="897.225" y="130.522" width="123.22" height="27.3823"/>
-  <object id="82" x="0.912742" y="31.0332" width="94.9252" height="96.7506"/>
-  <object id="83" x="0.912742" y="128.697" width="221.796" height="30.1205"/>
-  <object id="84" x="126.871" y="120.482" width="65.7174" height="7.30194"/>
-  <object id="86" x="545.82" y="354.144" width="125.958" height="27.3823"/>
-  <object id="87" x="322.198" y="385.177" width="188.025" height="29.2077"/>
-  <object id="88" x="224.535" y="225.447" width="128.697" height="29.2077"/>
-  <object id="89" x="33.4253" y="419.487">
-   <polygon points="0,0 0,28.4115 22.562,27.5758 22.562,19.2195 17.5483,18.3839 17.5483,-0.835631"/>
-  </object>
-  <object id="90" x="139.55" y="448.734">
-   <polygon points="0,0 0,-9.19194 4.17816,-15.877 2.50689,-29.2471 82.7275,-30.0827 84.3988,-0.835631"/>
-  </object>
-  <object id="91" x="352.636" y="226.456">
-   <polygon points="0,0 18.3839,0 18.3839,15.877 22.562,19.2195 22.562,29.2471 4.17816,29.2471"/>
-  </object>
-  <object id="92" x="462.94" y="226.456">
-   <polygon points="0,0 0,12.5345 -5.01379,16.7126 -4.17816,28.4115 19.2195,28.4115 16.7126,-0.835631"/>
-  </object>
-  <object id="93" x="0" y="958.911">
-   <polygon points="0,0 0.97948,-253.196 8.81532,-253.196 6.85636,-10.2845"/>
-  </object>
-  <object id="94" x="0.48974" y="670.944">
-   <polygon points="0,0 6.85636,0 7.3461,-511.289 0,-511.289"/>
-  </object>
-  <object id="95" x="6.85636" y="29.8741">
-   <polygon points="0,0 -5.87688,0.48974 -5.87688,-29.8741 2.4487,-29.8741"/>
-  </object>
-  <object id="96" x="10.7743" y="0.97948">
-   <polygon points="0,0 1002.01,-0.48974 1002.01,5.38714 0,6.85636"/>
-  </object>
-  <object id="97" x="1015.23" y="1.46922">
-   <polygon points="0,0 1.46922,125.863 8.32558,126.843 7.83584,-0.97948"/>
-  </object>
-  <object id="98" x="1016.7" y="191.488">
-   <polygon points="0,0 6.36662,0 6.85636,534.306 1.46922,534.306"/>
-  </object>
-  <object id="99" x="1016.21" y="767.912">
-   <polygon points="0,0 0,63.6662 7.3461,64.1559 7.3461,-2.93844"/>
-  </object>
-  <object id="100" x="1017.19" y="865.86">
-   <polygon points="0,0 0.48974,84.725 6.85636,85.7045 5.38714,-1.46922"/>
-  </object>
-  <object id="101" x="960.38" y="956.462">
-   <polygon points="0,0 64.6457,-3.42818 62.197,3.42818"/>
-  </object>
-  <object id="102" x="128.986" y="956.4">
-   <polygon points="0,0 94.8079,-0.594407 94.8079,2.37763 -0.594407,2.97203"/>
-  </object>
-  <object id="103" x="447.885" y="956.103">
-   <polygon points="0,0 0,4.16085 256.784,3.56644 256.486,-0.297203"/>
-  </object>
-  <object id="110" x="223.5" y="951.5" width="32" height="32"/>
-  <object id="111" x="96" y="960" width="32" height="32"/>
-  <object id="112" x="64" y="960" width="32" height="32"/>
-  <object id="113" x="32" y="960" width="32" height="32"/>
-  <object id="114" x="0" y="960" width="32" height="32"/>
-  <object id="175" x="239.818" y="937.636">
-   <polygon points="0,0 15.4545,22.1818 -15.8182,22.1818"/>
-  </object>
-  <object id="177" x="320" y="832" width="128" height="32"/>
-  <object id="178" x="416" y="800" width="128" height="32"/>
-  <object id="179" x="608" y="896" width="128" height="32"/>
+  <object id="72" x="288" y="608" width="128" height="32"/>
+  <object id="73" x="385.237" y="576.631" width="254.763" height="31.369"/>
+  <object id="75" x="736" y="480" width="255.237" height="32.0477"/>
+  <object id="77" x="736" y="288" width="256" height="32"/>
+  <object id="79" x="512" y="128" width="128" height="64"/>
+  <object id="80" x="640" y="160" width="383.184" height="32"/>
+  <object id="81" x="896" y="128" width="128" height="32"/>
+  <object id="83" x="0" y="128" width="224" height="32"/>
+  <object id="86" x="544" y="352" width="160" height="32"/>
+  <object id="87" x="322.198" y="385.177" width="189.802" height="30.823"/>
+  <object id="88" x="224.535" y="225.447" width="255.465" height="30.553"/>
+  <object id="177" x="320" y="832" width="128" height="128"/>
+  <object id="178" x="416" y="800" width="128" height="160"/>
+  <object id="179" x="608" y="896" width="128" height="64"/>
   <object id="180" x="832" y="928" width="128" height="32"/>
   <object id="181" x="896" y="832" width="128" height="32"/>
   <object id="182" x="768" y="672" width="128" height="32"/>
   <object id="183" x="0" y="672" width="192" height="32"/>
-  <object id="184" x="255.5" y="951.5" width="32" height="32"/>
-  <object id="185" x="271.818" y="937.636">
-   <polygon points="0,0 15.4545,22.1818 -15.8182,22.1818"/>
-  </object>
-  <object id="186" x="287.5" y="951.5" width="32" height="32"/>
-  <object id="187" x="303.818" y="937.636">
-   <polygon points="0,0 15.4545,22.1818 -15.8182,22.1818"/>
-  </object>
-  <object id="190" x="319.5" y="951.5" width="32" height="32"/>
-  <object id="191" x="335.818" y="937.636">
-   <polygon points="0,0 15.4545,22.1818 -15.8182,22.1818"/>
-  </object>
-  <object id="192" x="351.5" y="951.5" width="32" height="32"/>
-  <object id="193" x="367.818" y="937.636">
-   <polygon points="0,0 15.4545,22.1818 -15.8182,22.1818"/>
-  </object>
-  <object id="194" x="383.5" y="951.5" width="32" height="32"/>
-  <object id="195" x="399.818" y="937.636">
-   <polygon points="0,0 15.4545,22.1818 -15.8182,22.1818"/>
-  </object>
-  <object id="196" x="415.5" y="951.5" width="32" height="32"/>
-  <object id="197" x="431.818" y="937.636">
-   <polygon points="0,0 15.4545,22.1818 -15.8182,22.1818"/>
-  </object>
-  <object id="199" x="111.818" y="617.636">
-   <polygon points="0,0 15.4545,22.1818 -15.8182,22.1818"/>
-  </object>
-  <object id="200" x="79.818" y="521.636">
-   <polygon points="0,0 15.4545,22.1818 -15.8182,22.1818"/>
-  </object>
-  <object id="202" x="431.818" y="329.636">
-   <polygon points="0,0 15.4545,22.1818 -15.8182,22.1818"/>
-  </object>
-  <object id="203" x="751.818" y="137.636">
-   <polygon points="0,0 15.4545,22.1818 -15.8182,22.1818"/>
-  </object>
-  <object id="204" x="879.818" y="649.636">
-   <polygon points="0,0 15.4545,22.1818 -15.8182,22.1818"/>
-  </object>
-  <object id="205" x="527.818" y="553.636">
-   <polygon points="0,0 15.4545,22.1818 -15.8182,22.1818"/>
-  </object>
-  <object id="210" x="608.986" y="956.4">
-   <polygon points="0,0 94.8079,-0.594407 94.8079,2.37763 -0.594407,2.97203"/>
-  </object>
-  <object id="211" x="703.5" y="951.5" width="32" height="32"/>
-  <object id="212" x="719.818" y="937.636">
-   <polygon points="0,0 15.4545,22.1818 -15.8182,22.1818"/>
-  </object>
-  <object id="213" x="735.5" y="951.5" width="32" height="32"/>
-  <object id="214" x="751.818" y="937.636">
-   <polygon points="0,0 15.4545,22.1818 -15.8182,22.1818"/>
-  </object>
-  <object id="215" x="767.5" y="951.5" width="32" height="32"/>
-  <object id="216" x="783.818" y="937.636">
-   <polygon points="0,0 15.4545,22.1818 -15.8182,22.1818"/>
-  </object>
-  <object id="217" x="799.5" y="951.5" width="32" height="32"/>
-  <object id="218" x="815.818" y="937.636">
-   <polygon points="0,0 15.4545,22.1818 -15.8182,22.1818"/>
-  </object>
+  <object id="219" x="864" y="864" width="31.601" height="29.0885"/>
+  <object id="220" x="32" y="320" width="640" height="32" rotation="90"/>
+  <object id="221" x="1024" y="320" width="640" height="32" rotation="90"/>
  </objectgroup>
 </map>
