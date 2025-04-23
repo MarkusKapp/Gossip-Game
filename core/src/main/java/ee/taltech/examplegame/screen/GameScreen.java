@@ -73,7 +73,6 @@ public class GameScreen extends ScreenAdapter {
         playerInputManager = new PlayerInputManager();
 
         spriteBatch = new SpriteBatch();  // where all the content is rendered
-        Vector2 gravity = new Vector2(0, -9.8f); // Gravity pulling downwards
         world = new World(new Vector2(0, -10), true); //GRAVITY
         arena = new Arena(world);  // manages players and bullets
         hud = new Hud(spriteBatch);  // info overlay
@@ -85,9 +84,9 @@ public class GameScreen extends ScreenAdapter {
 
         camera = new OrthographicCamera();
         camera.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
-        viewport = new StretchViewport(350, 220, camera);
+        viewport = new StretchViewport(1000, 740, camera);
         this.mapLoader = new TmxMapLoader();
-        this.map = mapLoader.load("level 1 v1.tmx");
+        this.map = mapLoader.load("level 1 v1 improvement.tmx");
         this.renderer = new OrthogonalTiledMapRenderer(map, 1);
 
 

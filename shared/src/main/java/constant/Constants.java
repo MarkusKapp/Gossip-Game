@@ -11,8 +11,8 @@ public class Constants {
     // --- player constants ---
     public static final float PLAYER_SPEED = 2.0f;
     public static final int PLAYER_LIVES_COUNT = 50;
-    public static final float PLAYER_HEIGHT_IN_PIXELS = 64;
-    public static final float PLAYER_WIDTH_IN_PIXELS = 64;
+    public static final float PLAYER_HEIGHT_IN_PIXELS = 32;
+    public static final float PLAYER_WIDTH_IN_PIXELS = 16;
 
     // monster constants
     public static final int MONSTER_LIVES_COUNT = 10;
