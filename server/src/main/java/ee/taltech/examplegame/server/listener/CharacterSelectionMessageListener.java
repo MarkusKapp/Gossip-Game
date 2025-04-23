@@ -6,6 +6,10 @@ import ee.taltech.examplegame.server.lobby.Lobby;
 import message.CharacterSelectionMessage;
 import message.LobbyDataMessage;
 import message.LobbyJoinMessage;
+import message.SelectedCharacterMessage;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class CharacterSelectionMessageListener extends Listener {
 

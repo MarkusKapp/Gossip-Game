@@ -33,5 +33,9 @@ public class KryoHelper {
         kryo.register(HashMap.class);
         kryo.register(message.LobbyLeaveMessage.class);
         kryo.register(message.CharacterSelectionMessage.class);
+        kryo.register(message.SelectedCharacterMessage.class);
+        kryo.register(message.PlayerReadyMessage.class);
+        kryo.register(message.SwitchToGameScreenMessage.class);
+        kryo.register(message.SwitchToLobbyScreenMessage.class);
     }
 }

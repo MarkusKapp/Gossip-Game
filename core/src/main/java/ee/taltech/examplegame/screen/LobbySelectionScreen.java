@@ -5,14 +5,19 @@ package ee.taltech.examplegame.screen;
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.ScreenAdapter;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
+import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.esotericsoftware.kryonet.Client;
 import ee.taltech.examplegame.game.LobbyDataManager;
 import ee.taltech.examplegame.network.ServerConnection;
 import ee.taltech.examplegame.network.listener.LobbyDataMessageListener;
+import ee.taltech.examplegame.network.listener.SwitchToLobbyScreenListener;
 import message.GameJoinMessage;
 import message.LobbyDataMessage;
 import message.LobbyJoinMessage;
@@ -28,29 +33,49 @@ public class LobbySelectionScreen extends ScreenAdapter {
     private TextButton joinLobbyButton1;
     private TextButton joinLobbyButton2;
     private TextButton joinLobbyButton3;
+    private final Texture backgroundTexture;
+
 
     private final LobbyDataManager lobbyDataManager = new LobbyDataManager(this);
 
     public LobbySelectionScreen(Game game, Client client) {
         this.client = client;
         stage = new Stage();
+
+        backgroundTexture = new Texture(Gdx.files.internal("menu_bg.png"));
+        Image backgroundImage = new Image(new TextureRegionDrawable(backgroundTexture));
+        backgroundImage.setFillParent(true);
+        stage.addActor(backgroundImage);
+
         Gdx.input.setInputProcessor(stage);
         this.game = game;
         ServerConnection.getInstance().getClient().sendTCP(new GameJoinMessage());
 
+        SwitchToLobbyScreenListener switchToLobbyScreenListener = new SwitchToLobbyScreenListener(this);
+        client.addListener(switchToLobbyScreenListener);
+
         joinLobbyButton1 = getButton(16, "Lobby 1", () -> {
             client.sendTCP(new LobbyJoinMessage(0));
-            game.setScreen(new LobbyScreen(game, client));
+            disableButton(joinLobbyButton1);
+            joinLobbyButton1.setColor(Color.GRAY);
+            joinLobbyButton2.setColor(Color.WHITE);
+            joinLobbyButton3.setColor(Color.WHITE);
         });
 
         joinLobbyButton2 = getButton(16, "Lobby 2", () -> {
             client.sendTCP(new LobbyJoinMessage(1));
-            game.setScreen(new LobbyScreen(game, client));
+            disableButton(joinLobbyButton2);
+            joinLobbyButton2.setColor(Color.GRAY);
+            joinLobbyButton1.setColor(Color.WHITE);
+            joinLobbyButton3.setColor(Color.WHITE);
         });
 
         joinLobbyButton3 = getButton(16, "Lobby 3", () -> {
             client.sendTCP(new LobbyJoinMessage(2));
-            game.setScreen(new LobbyScreen(game, client));
+            disableButton(joinLobbyButton3);
+            joinLobbyButton3.setColor(Color.GRAY);
+            joinLobbyButton1.setColor(Color.WHITE);
+            joinLobbyButton2.setColor(Color.WHITE);
         });
 
         var goBackButton = getButton(16, "Back", () -> {
@@ -68,6 +93,10 @@ public class LobbySelectionScreen extends ScreenAdapter {
         table.add(goBackButton);
 
         stage.addActor(table);
+    }
+
+    public void setToLobbyScreen() {
+        game.setScreen(new LobbyScreen(game, client));
     }
 
     public void updateButtons(LobbyDataMessage lobbyDataMessage) {
@@ -92,6 +121,7 @@ public class LobbySelectionScreen extends ScreenAdapter {
         } else {
             enableButton(joinLobbyButton3);
         }
+
     }
 
     /**

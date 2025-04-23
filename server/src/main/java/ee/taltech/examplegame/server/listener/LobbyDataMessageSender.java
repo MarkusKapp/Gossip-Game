@@ -19,7 +19,6 @@ public class LobbyDataMessageSender extends Thread {
         } catch (InterruptedException e) {
             throw new RuntimeException(e);
         }
-
     }
 
 }
