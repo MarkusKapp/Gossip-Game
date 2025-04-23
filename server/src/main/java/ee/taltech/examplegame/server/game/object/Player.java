@@ -81,8 +81,8 @@ public class Player {
             // Define shape and fixture
             PolygonShape shape = new PolygonShape();
             shape.setAsBox(
-                (PLAYER_WIDTH_IN_PIXELS / 2f) / PPM,
-                (PLAYER_HEIGHT_IN_PIXELS / 2f) / PPM
+                (PLAYER_WIDTH_IN_PIXELS) / PPM,
+                (PLAYER_HEIGHT_IN_PIXELS) / PPM
             );
 
             FixtureDef fdef = new FixtureDef();
@@ -101,8 +101,8 @@ public class Player {
 
     public void updatePlayer() {
         if (body != null) {
-            x = body.getPosition().x - PLAYER_WIDTH_IN_PIXELS;
-            y = body.getPosition().y - PLAYER_HEIGHT_IN_PIXELS;
+            x = body.getPosition().x - PLAYER_WIDTH_IN_PIXELS / 2f - 8;
+            y = body.getPosition().y - PLAYER_HEIGHT_IN_PIXELS / 2f;
             float verticalVelocity = body.getLinearVelocity().y;
             isGrounded = (verticalVelocity > -0.2f && verticalVelocity < 0.2f);
 
