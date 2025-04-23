@@ -4,7 +4,13 @@ import com.esotericsoftware.kryonet.Connection;
 import ee.taltech.examplegame.server.game.GameInstance;
 import ee.taltech.examplegame.server.listener.CharacterSelectionMessageListener;
 import ee.taltech.examplegame.server.listener.CharacterSelectionMessageSender;
+import ee.taltech.examplegame.server.listener.PlayerReadyMessageListener;
+import lombok.Getter;
+import lombok.Setter;
+import message.PlayerReadyMessage;
 import message.SelectedCharacterMessage;
+import message.SwitchToGameScreenMessage;
+import message.SwitchToLobbyScreenMessage;
 
 import java.util.*;
 import java.util.HashSet;
@@ -13,6 +19,8 @@ import java.util.Set;
 public class Lobby {
     private final Set<Connection> connections;
     private Map<Connection, Integer> selectedCharacters = new HashMap<>();
+    @Getter
+    private List<Connection> playersReady = new ArrayList<>();
 
     public void addCharacterSelection(Connection connection, int characterId) {
         if (selectedCharacters.containsValue(characterId)) {
@@ -27,10 +35,13 @@ public class Lobby {
         List<Integer> chosenIds = new ArrayList<>(selectedCharacters.values());
         SelectedCharacterMessage msg = new SelectedCharacterMessage(chosenIds);
         sendDataToConnections(msg);
+    }
 
+    public void startGame() {
         if (selectedCharacters.size() == 2) {
             game = new GameInstance(this, selectedCharacters);
             game.start();
+            sendDataToConnections(new SwitchToGameScreenMessage());
         }
     }
 
@@ -66,18 +77,10 @@ public class Lobby {
         }
         connection.addListener(new CharacterSelectionMessageListener(this));
         connections.add(connection);
+        connection.addListener(new PlayerReadyMessageListener(this));
 
-        if (!selectedCharacters.isEmpty()) {
-            List<Integer> chosenIds = new ArrayList<>(selectedCharacters.values());
-            SelectedCharacterMessage msg = new SelectedCharacterMessage(chosenIds);
-            sendDataToConnections(msg);
-        }
-
-        if (selectedCharacters.size() == lobbySize) {
-            game = new GameInstance(this, selectedCharacters);
-            game.start();
-        } else {
-            connection.sendTCP("Waiting for more players...");
+        if (connections.size() == 2) {
+            sendDataToConnections(new SwitchToLobbyScreenMessage());
         }
     }
 
@@ -87,12 +90,13 @@ public class Lobby {
         List<Integer> chosenIds = new ArrayList<>(selectedCharacters.values());
         SelectedCharacterMessage msg = new SelectedCharacterMessage(chosenIds);
         sendDataToConnections(msg);
+
         if (game != null) {
             game.removeConnection(connection);
         }
     }
 
-    public void sendDataToConnections(SelectedCharacterMessage msg) {
+    public void sendDataToConnections(Object msg) {
         for (Connection c : connections) {
             c.sendTCP(msg);
         }
@@ -110,4 +114,11 @@ public class Lobby {
     public int getCurrentPlayerCount() {
         return connections.size();
     }
+
+    public void addReadyConnection(Connection conn) {
+        if (!playersReady.contains(conn)) {
+            playersReady.add(conn);
+        }
+    }
+
 }
