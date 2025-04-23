@@ -7,9 +7,12 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
+import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.esotericsoftware.kryonet.Client;
 import ee.taltech.examplegame.game.LobbyDataManager;
 import ee.taltech.examplegame.network.ServerConnection;
@@ -30,12 +33,20 @@ public class LobbySelectionScreen extends ScreenAdapter {
     private TextButton joinLobbyButton1;
     private TextButton joinLobbyButton2;
     private TextButton joinLobbyButton3;
+    private final Texture backgroundTexture;
+
 
     private final LobbyDataManager lobbyDataManager = new LobbyDataManager(this);
 
     public LobbySelectionScreen(Game game, Client client) {
         this.client = client;
         stage = new Stage();
+
+        backgroundTexture = new Texture(Gdx.files.internal("menu_bg.png"));
+        Image backgroundImage = new Image(new TextureRegionDrawable(backgroundTexture));
+        backgroundImage.setFillParent(true);
+        stage.addActor(backgroundImage);
+
         Gdx.input.setInputProcessor(stage);
         this.game = game;
         ServerConnection.getInstance().getClient().sendTCP(new GameJoinMessage());

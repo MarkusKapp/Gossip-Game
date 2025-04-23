@@ -7,13 +7,12 @@ import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
-import com.badlogic.gdx.scenes.scene2d.ui.Button;
-import com.badlogic.gdx.scenes.scene2d.ui.ImageButton;
-import com.badlogic.gdx.scenes.scene2d.ui.Table;
-import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
+import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.esotericsoftware.kryonet.Client;
@@ -27,22 +26,46 @@ import message.*;
 
 import java.util.List;
 
+import static com.badlogic.gdx.graphics.Color.WHITE;
 import static ee.taltech.examplegame.component.ButtonComponents.*;
 
 public class LobbyScreen extends ScreenAdapter {
     private final Stage stage;
     private final Client client;
     private Game game;
+    private final Texture backgroundTexture;
 
     private ImageButton chooseCharacterButtonBoy;
     private ImageButton chooseCharacterButtonGirl;
     private Button startGameButton;
 
-
     public LobbyScreen(Game game, Client client) {
         this.game = game;
         this.client = client;
         stage = new Stage();
+
+        FreeTypeFontGenerator generator =
+            new FreeTypeFontGenerator(Gdx.files.internal("fonts/dogica.ttf"));
+        FreeTypeFontGenerator.FreeTypeFontParameter parameter =
+            new FreeTypeFontGenerator.FreeTypeFontParameter();
+
+        parameter.size = 16;              // pick a pixel size that looks good
+        parameter.color = Color.WHITE;    // you can also set color here
+
+        BitmapFont dogicaFont = generator.generateFont(parameter);
+        generator.dispose();
+
+        Label.LabelStyle style = new Label.LabelStyle(dogicaFont, Color.WHITE);
+
+        style.font.getData().markupEnabled = true; // if you want markup
+
+        Label chooseCharacter = new Label("Choose your character", style);
+
+        backgroundTexture = new Texture(Gdx.files.internal("menu_bg.png"));
+        Image backgroundImage = new Image(new TextureRegionDrawable(backgroundTexture));
+        backgroundImage.setFillParent(true);
+        stage.addActor(backgroundImage);
+
         Gdx.input.setInputProcessor(stage);
 
         SelectedCharactersListener selectedCharactersListener =
@@ -56,6 +79,7 @@ public class LobbyScreen extends ScreenAdapter {
         this.chooseCharacterButtonBoy = getImageButton(() -> {
             ServerConnection.getInstance().getClient().sendTCP(new CharacterSelectionMessage(1));
         }, "charBoy2.png", 96, 128);
+
         this.chooseCharacterButtonGirl = getImageButton(() -> {
             ServerConnection.getInstance().getClient().sendTCP(new CharacterSelectionMessage(2));
         }, "charGirl.png", 128, 128);
@@ -74,6 +98,12 @@ public class LobbyScreen extends ScreenAdapter {
         table.setFillParent(true);
         table.center();
         table.defaults().center();
+
+        table.add(chooseCharacter)
+            .colspan(2)
+            .padTop(30)
+            .center();
+        table.row();
 
 // First row: Character buttons with uniform cells and no extra horizontal spacing
         table.add(chooseCharacterButtonBoy)
