@@ -76,13 +76,17 @@ public class Player {
 
             // Define shape and fixture
             PolygonShape shape = new PolygonShape();
-            shape.setAsBox(6, 10);
+            shape.setAsBox(
+                (PLAYER_WIDTH_IN_PIXELS / 2f) / PPM,
+                (PLAYER_HEIGHT_IN_PIXELS / 2f) / PPM
+            );
 
             FixtureDef fdef = new FixtureDef();
             // Add collision filtering
-            fdef.shape = (Shape) shape;
+            fdef.shape = shape;
             fdef.density = 1.0f;  // Adjust for desired mass
-            fdef.friction = 0.1f; // Friction against other dynamic/static bodies (adjust!)
+            fdef.friction = 0.5f; // Friction against other dynamic/static bodies (adjust!)
+            fdef.restitution = 0f;
 
 //            body.setLinearDamping(1f);
             body.createFixture(fdef);
@@ -95,8 +99,10 @@ public class Player {
 
     public void updatePlayer() {
         if (body != null) {
-        x = body.getPosition().x - 8;
-        y = body.getPosition().y - 32;
+        x = body.getPosition().x;
+        y = body.getPosition().y - (PLAYER_HEIGHT_IN_PIXELS);
+        float verticalVelocity = body.getLinearVelocity().y;
+        isGrounded = (verticalVelocity > -0.2f && verticalVelocity < 0.2f);
         }
     }
 
@@ -112,8 +118,8 @@ public class Player {
 
         switch (direction) {
             case UP -> jump();
-            case LEFT -> body.applyForceToCenter(new Vector2(-50000f, 0), true);
-            case RIGHT -> body.applyForceToCenter(new Vector2(50000f, 0), true);
+            case LEFT -> body.applyForceToCenter(new Vector2(-1000000f, 0), true);
+            case RIGHT -> body.applyForceToCenter(new Vector2(1000000f, 0), true);
         }
 
         //applyGravitation();
@@ -124,7 +130,13 @@ public class Player {
      * Jump.
      */
     public void jump() {
-        body.applyLinearImpulse(new Vector2(0, 100000f), body.getPosition(), true);
+        if (isGrounded) {
+            // Apply jump impulse
+            body.applyLinearImpulse(new Vector2(0, 12000000f), body.getPosition(), true);
+
+            // Set isGrounded to false as the player is now in the air
+            isGrounded = false;
+        }
     }
 
     /**
@@ -146,11 +158,6 @@ public class Player {
         playerState.setY(body.getPosition().y);
         playerState.setLives(lives);
         return playerState;
-
-        //playerState.setId(connection.getID());
-        //        playerState.setPlayerNumber(playerNumber);
-        //        playerState.setX(x);
-        //        playerState.setY(y);
     }
 
     public void shoot(Direction direction) {
@@ -176,5 +183,4 @@ public class Player {
         connection.removeListener(movementListener);
         connection.removeListener(shootingListener);
     }
-
 }
