@@ -106,9 +106,6 @@ public class Player {
             float verticalVelocity = body.getLinearVelocity().y;
             isGrounded = (verticalVelocity > -0.2f && verticalVelocity < 0.2f);
 
-            // Debugging: Print velocity and isGrounded
-            System.out.println("Velocity Y: " + verticalVelocity + ", Grounded: " + isGrounded);
-
             enforceArenaBounds();
         }
     }
