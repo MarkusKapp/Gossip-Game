@@ -18,13 +18,7 @@ import lombok.Setter;
 import message.dto.Direction;
 import message.dto.PlayerState;
 
-import static constant.Constants.ARENA_LOWER_BOUND_X;
-import static constant.Constants.ARENA_LOWER_BOUND_Y;
-import static constant.Constants.ARENA_UPPER_BOUND_X;
-import static constant.Constants.ARENA_UPPER_BOUND_Y;
-import static constant.Constants.PLAYER_HEIGHT_IN_PIXELS;
-import static constant.Constants.PLAYER_LIVES_COUNT;
-import static constant.Constants.PLAYER_WIDTH_IN_PIXELS;
+import static constant.Constants.*;
 
 /**
  * Server-side representation of a player in the game. This class listens for player movements or shooting actions
@@ -88,8 +82,8 @@ public class Player {
             FixtureDef fdef = new FixtureDef();
             // Add collision filtering
             fdef.shape = shape;
-            fdef.density = 1.0f;  // Adjust for desired mass
-            fdef.friction = 0.0f; // Friction against other dynamic/static bodies (adjust!)
+            fdef.density = 0.0f;  // Adjust for desired mass
+            fdef.friction = 1.0f; // Friction against other dynamic/static bodies (adjust!)
             fdef.restitution = 0f;
             body.setLinearDamping(0f);
 
@@ -101,7 +95,7 @@ public class Player {
 
     public void updatePlayer() {
         if (body != null) {
-            x = body.getPosition().x - PLAYER_WIDTH_IN_PIXELS / 2f - 8;
+            x = body.getPosition().x - PLAYER_WIDTH_IN_PIXELS / 2f - 16;
             y = body.getPosition().y - PLAYER_HEIGHT_IN_PIXELS / 2f;
             float verticalVelocity = body.getLinearVelocity().y;
             isGrounded = (verticalVelocity > -0.2f && verticalVelocity < 0.2f);
@@ -136,14 +130,14 @@ public class Player {
 //                break;
 //        }
         if (direction == Direction.UP) {
-            body.applyLinearImpulse(new Vector2(0, 50f), body.getWorldCenter(), true);
+            body.applyLinearImpulse(new Vector2(0, JUMP), body.getWorldCenter(), true);
         }
 
-        else if (direction == Direction.RIGHT && body.getLinearVelocity().x <= 50) {
-            body.setLinearVelocity(new Vector2(50f, 0));
+        if (direction == Direction.RIGHT && body.getLinearVelocity().x <= MOVE_RIGHT) {
+            body.setLinearVelocity(MOVE_RIGHT, body.getLinearVelocity().y);
         }
-        else if (direction == Direction.LEFT && body.getLinearVelocity().x >= -50) {
-            body.setLinearVelocity(new Vector2(-50f, 0));
+        if (direction == Direction.LEFT && body.getLinearVelocity().x >= MOVE_LEFT) {
+            body.setLinearVelocity(MOVE_LEFT, body.getLinearVelocity().y);
         }
         else {
             body.applyLinearImpulse(new Vector2(0, 0), body.getWorldCenter(), true);
@@ -154,13 +148,13 @@ public class Player {
      * Jump.
      */
     public void jump() {
-        body.applyLinearImpulse(new Vector2(0, 5f), body.getPosition(), true);
-//        if (isGrounded) {
-//            // Apply jump impulse
-//
-//            // Set isGrounded to false as the player is now in the air
-//            isGrounded = false;
-//        }
+        if (isGrounded) {
+            // Apply jump impulse
+            body.applyLinearImpulse(new Vector2(0, JUMP), body.getWorldCenter(), true);
+
+            // Set isGrounded to false as the player is now in the air
+            isGrounded = false;
+        }
     }
 
     /**

@@ -64,7 +64,7 @@ public class GameInstance extends Thread {
      */
     public GameInstance(Lobby server, Map<Connection, Integer> selectedCharacters) {
         this.server = server;
-        this.world = new World(new Vector2(0, -80f), true);
+        this.world = new World(new Vector2(0, -150f), true);
         Log.info("GameInstance created");
         for (Connection conn : selectedCharacters.keySet()) {
             Player newPlayer = new Player(conn, this, selectedCharacters.get(conn), world);
@@ -105,8 +105,8 @@ public class GameInstance extends Thread {
 
         FixtureDef fdef = new FixtureDef();
         fdef.shape = shape;
-        fdef.friction = 0.8f; // Adjust ground friction
-        fdef.restitution = 0.1f; // Slight bounce?
+        fdef.friction = 100f; // Adjust ground friction
+        fdef.restitution = 0.0f; // Slight bounce?
 
         body.createFixture(fdef);
         shape.dispose();  // Clean up shape after use
@@ -150,8 +150,8 @@ public class GameInstance extends Thread {
             FixtureDef fdef = new FixtureDef();
             fdef.shape = shape;
             fdef.density = 1f;
-            fdef.friction = 0.8f;
-            fdef.restitution = 0f;
+            fdef.friction = 10f;
+            fdef.restitution = 0.0f;
 
             Fixture fixture = body.createFixture(fdef);
             fixture.setUserData("ground"); // Existing line - keep this
@@ -241,8 +241,8 @@ public class GameInstance extends Thread {
 
 
             float timeStep = 1 / 60f; // 60 updates per second
-            int velocityIterations = 6; // Recommended for Box2D
-            int positionIterations = 2; // Recommended for Box2D
+            int velocityIterations = 12; // Recommended for Box2D
+            int positionIterations = 12; // Recommended for Box2D
             world.step(timeStep, velocityIterations, positionIterations);
 
             // construct gameStateMessage
