@@ -97,7 +97,7 @@ public class AStar {
         @Override
         public boolean equals(Object o) {
             if (this == o) return true;
-            if (!(o instanceof Node node)) return false;
+            if (!(o instanceof AStar.Node node)) return false;
             return x == node.x && y == node.y;
         }
 
