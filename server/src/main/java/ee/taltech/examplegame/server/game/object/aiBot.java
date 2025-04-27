@@ -25,6 +25,9 @@ public class aiBot {
     private int[][] navigationMap;
     private long lastUpdateTime;
     private final int movementIntervalMs = 300; // Update every 100ms
+    private AStar.Node currentNode;
+    private final float MINUS_MOVEMENT_COORDINATE = -0.45f;
+    private final float PLUS_MOVEMENT_COORDINATE = 0.45f;
 
     /**
      * Instantiates a new Ai bot.
@@ -47,14 +50,10 @@ public class aiBot {
 
     /**
      * Updates the bot's position (call this from game loop)
-     *
-     * @return true if position changed
      */
-    public boolean update() {
+    public void update() {
         long currentTime = System.currentTimeMillis();
-        if (currentTime - lastUpdateTime < movementIntervalMs) {
-            return false;
-        }
+
 
         positionLock.lock();
         try {
@@ -62,17 +61,48 @@ public class aiBot {
 
             if (path == null || path.isEmpty()) {
                 generateNewPath();
-                return false;
+                return;
             }
 
             AStar.Node nextNode = path.remove(0);
-            this.x = nextNode.x * 32;
-            this.y = nextNode.y * 32;
-            return true;
 
+            if (nextNode != null && currentNode != null) {
+                if (true) {
+                    System.out.println("MAYBE");
+                    float xMovement = 0f;
+                    float yMovement = 0f;
+
+                    if (nextNode.x > currentNode.x) {
+                        xMovement = PLUS_MOVEMENT_COORDINATE;
+                    } else if (nextNode.x < currentNode.x) {
+                        xMovement = MINUS_MOVEMENT_COORDINATE;
+                    } else {
+                        xMovement = 0f;
+                    }
+
+                    if (nextNode.y > currentNode.y) {
+                        yMovement = PLUS_MOVEMENT_COORDINATE;
+                    } else if (nextNode.y < currentNode.y) {
+                        yMovement = MINUS_MOVEMENT_COORDINATE;
+                    } else {
+                        yMovement = 0f;
+                    }
+                    moveAI(xMovement, yMovement);
+                } else {
+                    moveAI(PLUS_MOVEMENT_COORDINATE, PLUS_MOVEMENT_COORDINATE);
+                }
+            }
+
+
+            currentNode = nextNode;
         } finally {
             positionLock.unlock();
         }
+    }
+
+    private void moveAI(float moveX, float moveY) {
+        this.x += moveX;
+        this.y += moveY;
     }
 
     /**
@@ -102,12 +132,11 @@ public class aiBot {
 
         this.path = new AStar(navigationMap).findPath((int)x, (int)y, targetX, targetY);
         System.out.println("x " + x + "y " + y);
-//        Used for testing later
-//        if (this.path == null) {
-//            System.out.println("A* returned null path from " + (int)x + "," + (int)y + " to " + targetX + "," + targetY);
-//        } else {
-//            System.out.println("Path found: " + this.path);
-//        }
+        if (this.path == null) {
+            System.out.println("A* returned null path from " + (int)x + "," + (int)y + " to " + targetX + "," + targetY);
+        } else {
+            System.out.println("Path found: " + this.path);
+        }
     }
 
     /**
