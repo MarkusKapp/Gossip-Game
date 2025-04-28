@@ -1,72 +1,81 @@
 package ee.taltech.examplegame.screen;
 
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.audio.Music;
-
+import com.badlogic.gdx.audio.Sound;
 
 public class MusicControl {
-    Music backgroundMusic = Gdx.audio.newMusic(Gdx.files.internal("tacatá-official-video.mp3"));
+    private static MusicControl instance;
+    private Music currentMusic;
+    Music backgroundMusic = Gdx.audio.newMusic(Gdx.files.internal("tacata.mp3"));
 
-
-    public void playMusic(Music music) {
-        music.play();
+    private MusicControl() {
+        // Private constructor so no one can create new instances
     }
 
+    public static MusicControl getInstance() {
+        if (instance == null) {
+            instance = new MusicControl();
+        }
+        return instance;
+    }
 
+    public void playMusic(Music music) {
+        stopMusic(); // Stop previous music if playing
+        currentMusic = music;
+        currentMusic.play();
+    }
 
-    public float getMusicVolume(Music music) {
-        return music.getVolume();
+    public void stopMusic() {
+        if (currentMusic != null) {
+            currentMusic.stop();
+            currentMusic.dispose();
+            currentMusic = null;
+        }
+    }
+
+    public float getMusicVolume() {
+        if (currentMusic != null) {
+            return currentMusic.getVolume();
+        }
+        return 0f;
+    }
+
+    public void setMusicVolume(float volume) {
+        if (currentMusic != null) {
+            currentMusic.setVolume(volume);
+        }
+    }
+
+    public void increaseMusicVolume(float volume) {
+        if (currentMusic != null) {
+            float lastVolume = currentMusic.getVolume();
+            currentMusic.setVolume(Math.min(lastVolume + volume, 1f)); // limit max to 1.0
+        }
+    }
+
+    public void decreaseMusicVolume(float volume) {
+        if (currentMusic != null) {
+            float lastVolume = currentMusic.getVolume();
+            currentMusic.setVolume(Math.max(lastVolume - volume, 0f)); // minimum 0
+        }
+    }
+
+    public void setMusicLooping(boolean looping) {
+        if (currentMusic != null) {
+            currentMusic.setLooping(looping);
+        }
     }
 
     public void playSound(Sound sound, float volume) {
         sound.play(volume);
     }
 
-
-    public void disposeMusic(Music music) {
-        music.dispose();
+    public void setSoundVolume(Sound sound, float volume, long id) {
+        sound.setVolume(id, volume);
     }
-
 
     public void disposeSound(Sound sound) {
         sound.dispose();
-    }
-
-
-    public void increaseMusicVolume(Music music, float volume) {
-        float lastVolume = this.getMusicVolume(music);
-        music.setVolume(lastVolume + volume);
-    }
-
-
-    public void decreaseMusicVolume(Music music, float volume) {
-        float lastVolume = this.getMusicVolume(music);
-        if (lastVolume > volume) {
-            music.setVolume(lastVolume - volume);
-        } else {
-            music.setVolume(0f);
-        }
-
-    }
-
-
-    public void stopMusic(Music music) {
-        music.stop();
-    }
-
-
-    public void setMusicVolume(Music music, float volume) {
-        music.setVolume(volume);
-    }
-
-
-    public void setSoundVolume(Sound sound, float volume, long l) {
-        sound.setVolume(l, volume);
-    }
-
-
-    public void setMusicLooping(Music music, boolean looping) {
-        music.setLooping(looping);
     }
 }
