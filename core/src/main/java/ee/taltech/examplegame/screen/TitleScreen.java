@@ -3,6 +3,7 @@ package ee.taltech.examplegame.screen;
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.ScreenAdapter;
+import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.scenes.scene2d.Stage;
@@ -20,9 +21,13 @@ import static ee.taltech.examplegame.component.ButtonComponents.getButton;
 public class TitleScreen extends ScreenAdapter {
     private final Stage stage;
     private final Texture backgroundTexture;
+    Music backgroundMusic = Gdx.audio.newMusic(Gdx.files.internal("tacatá-official-video.mp3"));
+
 
     public TitleScreen(Game game, Client client) {
         stage = new Stage();
+        MusicControl musicControl = new MusicControl();
+        musicControl.playMusic(backgroundMusic);
 
         // NB! important line - will make the stage listen for user input
         // For example when this is not set no hover or click events will be triggered
