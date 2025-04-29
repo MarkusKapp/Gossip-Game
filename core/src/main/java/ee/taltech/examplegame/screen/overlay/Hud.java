@@ -73,6 +73,7 @@ public class Hud {
         // For simple tables, using an empty placeholder label is usually the easiest solution to adjust alignment
         Label emptyLabel = createLabel("", Color.WHITE, LABEL_SIZE);
 
+
         Table table = new Table();
         table.setFillParent(true);  // Fill whole screen
         table.top();  // Align the table's content to the top
@@ -157,5 +158,6 @@ public class Hud {
             }
         }
     }
+
 
 }

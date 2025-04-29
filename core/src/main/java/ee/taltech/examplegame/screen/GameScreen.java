@@ -208,7 +208,7 @@ public class GameScreen extends ScreenAdapter {
     private void handleScreenNavigation(Game game) {
         // navigate to TitleScreen
         if (Gdx.input.isKeyPressed(Input.Keys.ESCAPE)) {
-            game.setScreen(new TitleScreen(game, client));
+            SettingsPopupInGame.openSettingsPopupInGame(stage)
             ServerConnection.getInstance().getClient().sendTCP(new LobbyLeaveMessage());
         }
     }
