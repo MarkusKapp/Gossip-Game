@@ -17,6 +17,7 @@ import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.Box2DDebugRenderer;
 import com.badlogic.gdx.physics.box2d.World;
+import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.utils.viewport.StretchViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.esotericsoftware.kryonet.Client;
@@ -62,6 +63,8 @@ public class GameScreen extends ScreenAdapter {
     private final Client client;
     private Player localPlayer;
 
+    private Stage stage;
+
     // Camera smoothing variables
     private static final float CAMERA_LERP_FACTOR = 0.1f; // Adjust this value (0.1 = 10% movement per frame)
     private static final float PLAYER_CAMERA_OFFSET_X = 16f;
@@ -95,6 +98,8 @@ public class GameScreen extends ScreenAdapter {
         this.mapLoader = new TmxMapLoader();
         this.map = mapLoader.load("level 1 v1 improvement.tmx");
         this.renderer = new OrthogonalTiledMapRenderer(map, 1);
+        stage = new Stage(viewport, spriteBatch);
+        Gdx.input.setInputProcessor(stage); // So it receives input
 
 
 
@@ -178,6 +183,8 @@ public class GameScreen extends ScreenAdapter {
 
 
         hud.render();
+        stage.act(delta);
+        stage.draw();
     }
 
 
@@ -208,8 +215,7 @@ public class GameScreen extends ScreenAdapter {
     private void handleScreenNavigation(Game game) {
         // navigate to TitleScreen
         if (Gdx.input.isKeyPressed(Input.Keys.ESCAPE)) {
-            SettingsPopupInGame.openSettingsPopupInGame(stage)
-            ServerConnection.getInstance().getClient().sendTCP(new LobbyLeaveMessage());
+            SettingsPopupInGame.openSettingsPopupInGame(stage, game, client);
         }
     }
 }
