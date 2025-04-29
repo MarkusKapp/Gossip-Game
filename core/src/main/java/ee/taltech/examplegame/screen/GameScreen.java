@@ -4,8 +4,10 @@ import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.ScreenAdapter;
+import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.maps.MapObject;
@@ -16,6 +18,10 @@ import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.Box2DDebugRenderer;
 import com.badlogic.gdx.physics.box2d.World;
+import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.Touchable;
+import com.badlogic.gdx.scenes.scene2d.ui.Image;
+import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.viewport.StretchViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.esotericsoftware.kryonet.Client;
@@ -61,16 +67,24 @@ public class GameScreen extends ScreenAdapter {
     private final Client client;
     private Player localPlayer;
 
+    private Stage stage;
+
     // Camera smoothing variables
     private static final float CAMERA_LERP_FACTOR = 0.1f; // Adjust this value (0.1 = 10% movement per frame)
     private static final float PLAYER_CAMERA_OFFSET_X = 16f;
     private static final float PLAYER_CAMERA_OFFSET_Y = 16f;
+    Music backgroundMusic = Gdx.audio.newMusic(Gdx.files.internal("tacata.mp3"));
 
     public GameScreen(Game game, Client client) {
+
         this.game = game;
         this.client = client;
         gameStateManager = new GameStateManager();
         playerInputManager = new PlayerInputManager();
+
+        MusicControl musicControl = MusicControl.getInstance();
+        musicControl.playMusic(Gdx.audio.newMusic(Gdx.files.internal("balada.mp3")));
+        musicControl.setMusicLooping(true);
 
         spriteBatch = new SpriteBatch();  // where all the content is rendered
         world = new World(new Vector2(0, -10), true); //GRAVITY
@@ -88,6 +102,8 @@ public class GameScreen extends ScreenAdapter {
         this.mapLoader = new TmxMapLoader();
         this.map = mapLoader.load("level 1 v1 improvement.tmx");
         this.renderer = new OrthogonalTiledMapRenderer(map, 1);
+        stage = new Stage(viewport, spriteBatch);
+        Gdx.input.setInputProcessor(stage); // So it receives input
 
 
 
@@ -171,7 +187,10 @@ public class GameScreen extends ScreenAdapter {
 
 
         hud.render();
+        stage.act(delta);
+        stage.draw();
     }
+
 
     /**
      * Kaamera näitab nüüd ainult arenat (ei näita väljaspoolt)
@@ -200,8 +219,9 @@ public class GameScreen extends ScreenAdapter {
     private void handleScreenNavigation(Game game) {
         // navigate to TitleScreen
         if (Gdx.input.isKeyPressed(Input.Keys.ESCAPE)) {
-            game.setScreen(new TitleScreen(game, client));
-            ServerConnection.getInstance().getClient().sendTCP(new LobbyLeaveMessage());
+
+
+            SettingsPopupInGame.openSettingsPopupInGame(stage, game, client);
         }
     }
 }

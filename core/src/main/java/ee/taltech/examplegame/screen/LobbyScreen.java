@@ -94,6 +94,7 @@ public class LobbyScreen extends ScreenAdapter {
             ServerConnection.getInstance().getClient().sendTCP(new LobbyLeaveMessage());
         });
 
+
         var table = new Table();
         table.setFillParent(true);
         table.center();

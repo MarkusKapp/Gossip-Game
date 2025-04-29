@@ -81,6 +81,7 @@ public class LobbySelectionScreen extends ScreenAdapter {
         var goBackButton = getButton(16, "Back", () -> {
             game.setScreen(new TitleScreen(game, client));
         });
+        var settingsButton = getButton(16, "Settings", () -> SettingsPopup.openSettingsPopup(stage));
 
         var table = new Table();
         table.setFillParent(true);
@@ -89,6 +90,8 @@ public class LobbySelectionScreen extends ScreenAdapter {
         table.add(joinLobbyButton2).padBottom(20);
         table.row();
         table.add(joinLobbyButton3).padBottom(20);
+        table.row();
+        table.add(settingsButton).padBottom(10);
         table.row();
         table.add(goBackButton);
 
