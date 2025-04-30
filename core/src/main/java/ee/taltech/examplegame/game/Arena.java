@@ -108,7 +108,6 @@ public class Arena {
         renderMap(spriteBatch);
         renderPlayers(spriteBatch);
         renderBullets(spriteBatch);
-        renderMonster(spriteBatch);
         renderAiBots(spriteBatch);
     }
 
