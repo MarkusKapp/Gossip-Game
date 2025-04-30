@@ -98,7 +98,7 @@ public class GameScreen extends ScreenAdapter {
 
         camera = new OrthographicCamera();
         camera.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
-        viewport = new StretchViewport(1000, 500, camera);
+        viewport = new StretchViewport(1000, 600, camera);
         this.mapLoader = new TmxMapLoader();
         this.map = mapLoader.load("level 1 v1 improvement.tmx");
         this.renderer = new OrthogonalTiledMapRenderer(map, 1);
@@ -219,8 +219,6 @@ public class GameScreen extends ScreenAdapter {
     private void handleScreenNavigation(Game game) {
         // navigate to TitleScreen
         if (Gdx.input.isKeyPressed(Input.Keys.ESCAPE)) {
-
-
             SettingsPopupInGame.openSettingsPopupInGame(stage, game, client);
         }
     }

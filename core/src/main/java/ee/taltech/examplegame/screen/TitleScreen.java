@@ -16,6 +16,8 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.ui.Window;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
+import com.badlogic.gdx.utils.viewport.ScreenViewport;
+import com.badlogic.gdx.utils.viewport.StretchViewport;
 import com.esotericsoftware.kryonet.Client;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
@@ -45,8 +47,8 @@ public class TitleScreen extends ScreenAdapter {
 
 
     public TitleScreen(Game game, Client client) {
-        stage = new Stage();
-
+        stage = new Stage(new ScreenViewport()); // Use ScreenViewport instead of StretchViewport
+        Gdx.graphics.setWindowedMode(800, 600);
         //Starts playing background music
         MusicControl musicControl = MusicControl.getInstance();
 
@@ -114,8 +116,11 @@ public class TitleScreen extends ScreenAdapter {
     @Override
     public void resize(int width, int height) {
         super.resize(width, height);
-
         stage.getViewport().update(width, height, true);
+        // Optional: reposition popup window and resize dimOverlay if they're visible
+        if (SettingsPopup.isOpen()) {
+            SettingsPopup.resizeOverlayAndWindow(stage);
+        }
     }
 
     @Override
