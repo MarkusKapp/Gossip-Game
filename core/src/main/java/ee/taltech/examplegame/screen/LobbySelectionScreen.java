@@ -13,6 +13,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
+import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.esotericsoftware.kryonet.Client;
 import ee.taltech.examplegame.game.LobbyDataManager;
 import ee.taltech.examplegame.network.ServerConnection;
@@ -40,7 +41,8 @@ public class LobbySelectionScreen extends ScreenAdapter {
 
     public LobbySelectionScreen(Game game, Client client) {
         this.client = client;
-        stage = new Stage();
+        stage = new Stage(new ScreenViewport()); // Use ScreenViewport instead of StretchViewport
+
 
         backgroundTexture = new Texture(Gdx.files.internal("menu_bg.png"));
         Image backgroundImage = new Image(new TextureRegionDrawable(backgroundTexture));
@@ -147,8 +149,11 @@ public class LobbySelectionScreen extends ScreenAdapter {
     @Override
     public void resize(int width, int height) {
         super.resize(width, height);
-
-        // stage.getViewport().update(width, height, true);
+        stage.getViewport().update(width, height, true);
+        // Optional: reposition popup window and resize dimOverlay if they're visible
+        if (SettingsPopup.isOpen()) {
+            SettingsPopup.resizeOverlayAndWindow(stage);
+        }
     }
 
     @Override
