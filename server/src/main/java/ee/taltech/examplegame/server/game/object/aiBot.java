@@ -106,8 +106,8 @@ public class aiBot {
         int tileSize = 32;
 
         do {
-            float playerX = players.getFirst().getX() - 16;
-            float playerY = players.getFirst().getY();
+            float playerX = players.getFirst().getX() + 16;
+            float playerY = players.getFirst().getY() + 16;
 
             // Convert to tile coords and clamp safely
             targetX = Math.min(Math.max((int)((playerX + tileSize) / tileSize), 0), navigationMap[0].length - 1);
