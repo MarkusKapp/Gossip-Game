@@ -82,12 +82,13 @@ public class Player {
             FixtureDef fdef = new FixtureDef();
             // Add collision filtering
             fdef.shape = shape;
-            fdef.density = 0.0f;  // Adjust for desired mass
-            fdef.friction = 1.0f; // Friction against other dynamic/static bodies (adjust!)
+            fdef.density = 10.0f;  // Adjust for desired mass
+            fdef.friction = 0f; // Friction against other dynamic/static bodies (adjust!)
             fdef.restitution = 0f;
             body.setLinearDamping(0f);
 
             body.createFixture(fdef);
+            body.setGravityScale(1.5f);
 
             shape.dispose();
         }
@@ -130,7 +131,7 @@ public class Player {
 //                break;
 //        }
         if (direction == Direction.UP) {
-            body.applyLinearImpulse(new Vector2(0, JUMP), body.getWorldCenter(), true);
+            body.applyLinearImpulse(new Vector2(0, JUMP * 10), body.getWorldCenter(), true);
         }
 
         if (direction == Direction.RIGHT && body.getLinearVelocity().x <= MOVE_RIGHT) {
