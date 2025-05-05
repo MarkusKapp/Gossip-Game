@@ -28,7 +28,7 @@ public class aiBot {
     private AStar.Node currentNode;
     private final float MINUS_MOVEMENT_COORDINATE = -0.45f;
     private final float PLUS_MOVEMENT_COORDINATE = 0.45f;
-    private final float SPEED = 20.0f;
+    private final float SPEED = 2.0f;
 
     /**
      * Instantiates a new Ai bot.
@@ -55,8 +55,6 @@ public class aiBot {
      */
     public void update() {
         long currentTime = System.currentTimeMillis();
-        float deltaTime = (currentTime - lastUpdateTime) / 1000.0f;
-        lastUpdateTime = currentTime;
 
         positionLock.lock();
         try {
@@ -66,8 +64,8 @@ public class aiBot {
             }
 
             AStar.Node nextNode = path.get(0);
-            float targetX = nextNode.x * 32 + 0.5f;
-            float targetY = nextNode.y * 32 + 0.5f;
+            float targetX = nextNode.x * 32 + 16f;
+            float targetY = nextNode.y * 32;
 
             float dx = targetX - x;
             float dy = targetY - y;
@@ -78,8 +76,8 @@ public class aiBot {
                 y = targetY;
                 currentNode = path.remove(0);
             } else {
-                float moveX = (dx / distance) * SPEED * deltaTime;
-                float moveY = (dy / distance) * SPEED * deltaTime;
+                float moveX = (dx / distance) / 2;
+                float moveY = (dy / distance) / 2;
 
                 if (Math.abs(moveX) > Math.abs(dx)) moveX = dx;
                 if (Math.abs(moveY) > Math.abs(dy)) moveY = dy;
@@ -121,7 +119,9 @@ public class aiBot {
 
         } while ((navigationMap[targetY][targetX] != 0 || (targetX == (int)x && targetY == (int)y)));
 
-        this.path = new AStar(navigationMap).findPath((int)x, (int)y, targetX, targetY);
+        int startX = (int)(x / tileSize);
+        int startY = (int)(y / tileSize);
+        this.path = new AStar(navigationMap).findPath(startX, startY, targetX, targetY);
         // TESTING
 //        System.out.println("x " + x + "y " + y);
 //        if (this.path == null) {
