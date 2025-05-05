@@ -131,7 +131,7 @@ public class Player {
 //                break;
 //        }
         if (direction == Direction.UP) {
-            body.applyLinearImpulse(new Vector2(0, JUMP * 10), body.getWorldCenter(), true);
+            body.applyLinearImpulse(new Vector2(0, JUMP), body.getWorldCenter(), true);
         }
 
         if (direction == Direction.RIGHT && body.getLinearVelocity().x <= MOVE_RIGHT) {

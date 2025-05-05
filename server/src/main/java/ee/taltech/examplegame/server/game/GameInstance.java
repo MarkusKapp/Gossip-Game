@@ -149,7 +149,7 @@ public class GameInstance extends Thread {
             // 4. Create Fixture Properly
             FixtureDef fdef = new FixtureDef();
             fdef.shape = shape;
-            fdef.density = 1f;
+            fdef.density = 0f;
             fdef.friction = 10f;
             fdef.restitution = 0.0f;
 
