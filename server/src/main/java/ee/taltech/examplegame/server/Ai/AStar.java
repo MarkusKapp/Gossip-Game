@@ -120,9 +120,6 @@ public class AStar {
      */
     public List<Node> findPath(int srcX, int srcY, int dstX, int dstY) {
 
-        srcX = srcX / 32;
-        srcY = srcY / 32;
-
         // Sanity check to avoid crashes
         if (srcX < 0 || srcX >= maxX || srcY < 0 || srcY >= maxY ||
             dstX < 0 || dstX >= maxX || dstY < 0 || dstY >= maxY) {
