@@ -18,6 +18,7 @@ public class PlayerInputManager {
     private static final float SHOOT_SOUND_COOLDOWN = 0.3f; // seconds
     private float timeSinceLastShot = 0f;
     Sound explosionSound = Gdx.audio.newSound(Gdx.files.internal("shooting_vfx3.mp3"));
+    Sound jumpSound = Gdx.audio.newSound(Gdx.files.internal("jump_sfx.mp3"));
     private long explosionSoundId = -1;
 
 
@@ -59,6 +60,10 @@ public class PlayerInputManager {
         } else if (Gdx.input.isKeyPressed(com.badlogic.gdx.Input.Keys.DOWN)) {
             direction = Direction.DOWN;
         }
+        if (Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) {
+            MusicControl.getInstance().playSound(jumpSound, 1f);
+
+        }
 
         if (direction != null) {
             shootingMessage.setDirection(direction);
@@ -70,7 +75,7 @@ public class PlayerInputManager {
                 }
 
                 // Play new sound and save its ID
-                explosionSoundId = explosionSound.play(2f);
+                MusicControl.getInstance().playSound(explosionSound, 1f);
                 timeSinceLastShot = 0f;
             }
         }
