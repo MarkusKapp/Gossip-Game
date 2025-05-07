@@ -8,8 +8,11 @@ import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
@@ -37,6 +40,9 @@ public class LobbySelectionScreen extends ScreenAdapter {
     private TextButton joinLobbyButton3;
     private final Texture backgroundTexture;
     private int joinedLobby;
+    private String playerLeaveMessage = "Your teammate has left the lobby.\n" +"     Choose your lobby again.";
+    private Label playerLeftMessage;
+
 
 
     private final LobbyDataManager lobbyDataManager = new LobbyDataManager(this);
@@ -57,6 +63,30 @@ public class LobbySelectionScreen extends ScreenAdapter {
 
         SwitchToLobbyScreenListener switchToLobbyScreenListener = new SwitchToLobbyScreenListener(this);
         client.addListener(switchToLobbyScreenListener);
+
+
+        FreeTypeFontGenerator generator =
+            new FreeTypeFontGenerator(Gdx.files.internal("fonts/dogica.ttf"));
+        FreeTypeFontGenerator.FreeTypeFontParameter parameter =
+            new FreeTypeFontGenerator.FreeTypeFontParameter();
+
+        parameter.size = 16;              // pick a pixel size that looks good
+        parameter.color = Color.WHITE;    // you can also set color here
+        parameter.spaceY = 8;
+
+        BitmapFont dogicaFont = generator.generateFont(parameter);
+        generator.dispose();
+
+        Label.LabelStyle style = new Label.LabelStyle(dogicaFont, Color.WHITE);
+
+        style.font.getData().markupEnabled = true; // if you want markup
+
+        playerLeftMessage = new Label(
+            "Choose your lobby",
+            style
+        );
+        playerLeftMessage.setWidth(3000f);
+
 
         joinLobbyButton1 = getButton(16, "Lobby 1", () -> {
             if (joinedLobby != 0) {
@@ -103,6 +133,11 @@ public class LobbySelectionScreen extends ScreenAdapter {
         var settingsButton = getButton(16, "Settings", () -> SettingsPopup.openSettingsPopup(stage));
 
         var table = new Table();
+        table.add(playerLeftMessage)
+            .colspan(1)
+            .padBottom(30)
+            .center();
+        table.row();
         table.setFillParent(true);
         table.add(joinLobbyButton1).padBottom(20);
         table.row();
@@ -119,6 +154,16 @@ public class LobbySelectionScreen extends ScreenAdapter {
 
     public void setToLobbyScreen() {
         game.setScreen(new LobbyScreen(game, client));
+    }
+
+    public void setTextToPlayerLeaveMessage() {
+        playerLeftMessage.setText(playerLeaveMessage);
+
+        playerLeftMessage.invalidate();
+        playerLeftMessage.layout();
+
+        float h = playerLeftMessage.getPrefHeight();
+        playerLeftMessage.setHeight(h);
     }
 
     public void updateButtons(LobbyDataMessage lobbyDataMessage) {
