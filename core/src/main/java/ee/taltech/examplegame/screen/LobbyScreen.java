@@ -22,6 +22,7 @@ import ee.taltech.examplegame.network.ServerConnection;
 import ee.taltech.examplegame.network.listener.LobbyDataMessageListener;
 import ee.taltech.examplegame.network.listener.SelectedCharactersListener;
 import ee.taltech.examplegame.network.listener.SwitchToGameScreenListener;
+import ee.taltech.examplegame.network.listener.SwitchToLobbySelectionScreenListener;
 import message.*;
 
 import java.util.List;
@@ -72,9 +73,11 @@ public class LobbyScreen extends ScreenAdapter {
             new SelectedCharactersListener(this);
 
         SwitchToGameScreenListener switchToGameScreenListener = new SwitchToGameScreenListener(this);
+        SwitchToLobbySelectionScreenListener switchToLobbySelectionScreenListener = new SwitchToLobbySelectionScreenListener(this);
 
         client.addListener(selectedCharactersListener);
         client.addListener(switchToGameScreenListener);
+        client.addListener(switchToLobbySelectionScreenListener);
 
         this.chooseCharacterButtonBoy = getImageButton(() -> {
             ServerConnection.getInstance().getClient().sendTCP(new CharacterSelectionMessage(1));
@@ -165,6 +168,12 @@ public class LobbyScreen extends ScreenAdapter {
 
     public void setToGameScreen() {
         game.setScreen(new GameScreen(game, client));
+    }
+
+    public void setToLobbySelectionScreen() {
+        LobbySelectionScreen selection = new LobbySelectionScreen(game, client);
+        selection.setTextToPlayerLeaveMessage();
+        game.setScreen(selection);
     }
 
     /**
