@@ -6,6 +6,8 @@ import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.InputEvent;
+import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
@@ -21,6 +23,7 @@ public class SettingsPopupInGame {
     private static Window settingsWindow; // store the popup instance
     private static Image dimOverlay;
 
+
     public static void openSettingsPopupInGame(Stage stage, Game game, Client client) {
         // Create a new window
         if (settingsWindow != null && settingsWindow.hasParent()) {
@@ -32,19 +35,32 @@ public class SettingsPopupInGame {
         TextArea settingsText = new TextArea("Settings", skin);
         settingsText.setDisabled(true);
 
-        // Create a slider to control volume
-        final Slider volumeSlider = new Slider(0f, 1f, 0.01f, false, skin);
-        volumeSlider.setValue(MusicControl.getInstance().getMusicVolume());
+        // Music volume
+        final Slider musicSlider = new Slider(0f, 1f, 0.01f, false, skin);
+        musicSlider.setValue(MusicControl.getInstance().getMusicVolume());
+        final Label musicLabel = new Label("Music: " + (int)(musicSlider.getValue() * 100) + "%", skin);
 
-        final Label volumeLabel = new Label("Volume: " + (int)(volumeSlider.getValue() * 100) + "%", skin);
+// Sound FX volume
+        final Slider fxSlider = new Slider(0f, 1f, 0.01f, false, skin);
+        fxSlider.setValue(MusicControl.getInstance().getSoundVolume());
+        final Label fxLabel = new Label("Sound FX: " + (int)(fxSlider.getValue() * 100) + "%", skin);
 
-        // Volume slider listener
-        volumeSlider.addListener(new ChangeListener() {
+
+        musicSlider.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                float newVolume = volumeSlider.getValue();
+                float newVolume = musicSlider.getValue();
                 MusicControl.getInstance().setMusicVolume(newVolume);
-                volumeLabel.setText("Volume: " + (int)(newVolume * 100) + "%");
+                musicLabel.setText("Music: " + (int)(newVolume * 100) + "%");
+            }
+        });
+
+        fxSlider.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                float newVolume = fxSlider.getValue();
+                MusicControl.getInstance().setSoundVolume(newVolume);
+                fxLabel.setText("Sound FX: " + (int)(newVolume * 100) + "%");
             }
         });
 
@@ -70,6 +86,7 @@ public class SettingsPopupInGame {
             }
         });
 
+
         TextButton closeButton = new TextButton("Exit", skin);
         closeButton.getLabel().setFontScale(0.8f); // Match Close button font scale
         closeButton.addListener(new ChangeListener() {
@@ -91,8 +108,18 @@ public class SettingsPopupInGame {
 
         // Layout in the settings window
         settingsWindow.add(settingsText).fillX().padBottom(10).row(); // Add "Settings" at top
-        settingsWindow.add(volumeLabel).padBottom(10).row(); // Add volume label below settings
-        settingsWindow.add(volumeSlider).width(400).padBottom(10).row();
+
+        Table volumeTable = new Table();
+        volumeTable.defaults().pad(5);
+
+        volumeTable.add(musicLabel).left();
+        volumeTable.add(fxLabel).left().padLeft(20).row();
+
+        volumeTable.add(musicSlider).width(250);
+        volumeTable.add(fxSlider).width(250).padLeft(20).row();
+
+        settingsWindow.add(volumeTable).padBottom(20).row();
+
         settingsWindow.add(new Label("Resolution", skin)).row();
         settingsWindow.add(resolutionDropdown).width(350).padBottom(10).row();
         settingsWindow.add(applyResolutionButton).padBottom(10).row();
@@ -118,7 +145,7 @@ public class SettingsPopupInGame {
         settingsWindow.setKeepWithinStage(true); // prevent going off-screen
 
         dimOverlay = new Image(new TextureRegionDrawable(new TextureRegion(new Texture(Gdx.files.internal("black-pixel.png")))));
-        dimOverlay.setSize(stage.getWidth(), stage.getHeight());
+        dimOverlay.setSize(stage.getWidth(), stage.getHeight() + 100);
         dimOverlay.getColor().a = 0.5f; // 50% opacity
         dimOverlay.setTouchable(Touchable.disabled); // let clicks pass through
 
@@ -140,6 +167,18 @@ public class SettingsPopupInGame {
                     );
                     dimOverlay.setSize(stage.getWidth(), stage.getHeight());
                 }
+            }
+        });
+        stage.setKeyboardFocus(settingsWindow);
+        stage.addListener(new InputListener() {
+            @Override
+            public boolean keyDown(InputEvent event, int keycode) {
+                if (keycode == Input.Keys.ESCAPE) {
+                    if (settingsWindow != null) settingsWindow.remove();
+                    if (dimOverlay != null) dimOverlay.remove();
+                    return true;
+                }
+                return false;
             }
         });
     }
