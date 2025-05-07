@@ -8,6 +8,8 @@ public class MusicControl {
     private static MusicControl instance;
     private Music currentMusic;
     Music backgroundMusic = Gdx.audio.newMusic(Gdx.files.internal("tacata.mp3"));
+    private float musicVolume = 1f;
+    private float soundVolume = 1f;
 
     private MusicControl() {
         // Private constructor so no one can create new instances
@@ -18,6 +20,13 @@ public class MusicControl {
             instance = new MusicControl();
         }
         return instance;
+    }
+    public void setSoundVolume(float volume) {
+        this.soundVolume = volume;
+    }
+
+    public float getSoundVolume() {
+        return soundVolume;
     }
 
     public void playMusic(Music music) {
@@ -42,6 +51,7 @@ public class MusicControl {
     }
 
     public void setMusicVolume(float volume) {
+        this.musicVolume = volume;
         if (currentMusic != null) {
             currentMusic.setVolume(volume);
         }
@@ -67,9 +77,14 @@ public class MusicControl {
         }
     }
 
-    public void playSound(Sound sound, float volume) {
-        sound.play(volume);
+    public void playSound(Sound sound) {
+        sound.play(soundVolume);
     }
+    public void playSound(Sound sound, float pitch) {
+        long id = sound.play(soundVolume);
+        sound.setPitch(id, pitch);
+    }
+
 
     public void setSoundVolume(Sound sound, float volume, long id) {
         sound.setVolume(id, volume);
