@@ -5,6 +5,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.audio.Music;
+import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
@@ -25,6 +26,9 @@ import ee.taltech.examplegame.game.PlayerInputManager;
 import ee.taltech.examplegame.game.WorldContactListener;
 import ee.taltech.examplegame.screen.overlay.Hud;
 import message.GameStateMessage;
+import message.LobbyLeaveMessage;
+import message.PlayerShootingMessage;
+import message.dto.Direction;
 
 import static constant.Constants.ARENA_UPPER_BOUND_X;
 import static constant.Constants.ARENA_UPPER_BOUND_Y;
@@ -64,7 +68,7 @@ public class GameScreen extends ScreenAdapter {
     private static final float CAMERA_LERP_FACTOR = 0.1f; // Adjust this value (0.1 = 10% movement per frame)
     private static final float PLAYER_CAMERA_OFFSET_X = 16f;
     private static final float PLAYER_CAMERA_OFFSET_Y = 16f;
-    Music backgroundMusic = Gdx.audio.newMusic(Gdx.files.internal("tacata.mp3"));
+
 
     public GameScreen(Game game, Client client) {
 
@@ -96,8 +100,6 @@ public class GameScreen extends ScreenAdapter {
         stage = new Stage(viewport, spriteBatch);
         Gdx.input.setInputProcessor(stage); // So it receives input
 
-
-
         //Physics
 
         this.b2dr = new Box2DDebugRenderer();
@@ -118,13 +120,13 @@ public class GameScreen extends ScreenAdapter {
 //
 
         playerInputManager.handleMovementInput(); // send player movement info to server
-        playerInputManager.handleShootingInput(); // send player shooting info to server
+        playerInputManager.handleShootingInput(delta); // send player shooting info to server
         handleScreenNavigation(game); // ESC - navigate back to Title screen
 //
 
         // Handle input and update game state first
         playerInputManager.handleMovementInput();
-        playerInputManager.handleShootingInput();
+        playerInputManager.handleShootingInput(delta);
         handleScreenNavigation(game);
 
         // Get current game state and update arena
@@ -213,4 +215,10 @@ public class GameScreen extends ScreenAdapter {
             SettingsPopupInGame.openSettingsPopupInGame(stage, game, client);
         }
     }
+    @Override
+    public void dispose() {
+        playerInputManager.dispose();
+        // also dispose spriteBatch, world, etc. if needed
+    }
+
 }
