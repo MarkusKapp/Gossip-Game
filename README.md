@@ -5,7 +5,7 @@ A [libGDX](https://libgdx.com/) project generated with [gdx-liftoff](https://git
 
 ## Gameplay description
 
-Currently, the server is configured to run only one game instance at a time, with a maximum capacity of two players. It is supposed to be a Fireboy Watergirl type puzzle game with monster fights at the end of the puzzle but it is far away from that right now. Currently you can shoot at each other or a monster in our custom made worlds in TiledMap.
+Currently, the server is configured to run only one game instance at a time, with a maximum capacity of two players. It is supposed to be a Fireboy Watergirl platformer with monster fights at the end but it is far away from that right now. Currently you can shoot at each other or a monster in our custom made worlds in TiledMap.
 
 - On the title screen, press "Start" to begin a new game or "Exit" to close the application.
 - Wait for the second player to join—the game will begin automatically.
