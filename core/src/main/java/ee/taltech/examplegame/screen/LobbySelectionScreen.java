@@ -22,6 +22,7 @@ import ee.taltech.examplegame.network.listener.SwitchToLobbyScreenListener;
 import message.GameJoinMessage;
 import message.LobbyDataMessage;
 import message.LobbyJoinMessage;
+import message.LobbyLeaveMessage;
 
 import java.util.Objects;
 
@@ -35,6 +36,7 @@ public class LobbySelectionScreen extends ScreenAdapter {
     private TextButton joinLobbyButton2;
     private TextButton joinLobbyButton3;
     private final Texture backgroundTexture;
+    private int joinedLobby;
 
 
     private final LobbyDataManager lobbyDataManager = new LobbyDataManager(this);
@@ -57,14 +59,24 @@ public class LobbySelectionScreen extends ScreenAdapter {
         client.addListener(switchToLobbyScreenListener);
 
         joinLobbyButton1 = getButton(16, "Lobby 1", () -> {
+            if (joinedLobby != 0) {
+                client.sendTCP(new LobbyLeaveMessage(joinedLobby));
+            }
             client.sendTCP(new LobbyJoinMessage(0));
+            joinedLobby = 0;
             disableButton(joinLobbyButton1);
+
             joinLobbyButton1.setColor(Color.GRAY);
             joinLobbyButton2.setColor(Color.WHITE);
             joinLobbyButton3.setColor(Color.WHITE);
         });
 
         joinLobbyButton2 = getButton(16, "Lobby 2", () -> {
+            if (joinedLobby != 1) {
+                client.sendTCP(new LobbyLeaveMessage(joinedLobby));
+            }
+            joinedLobby = 1;
+
             client.sendTCP(new LobbyJoinMessage(1));
             disableButton(joinLobbyButton2);
             joinLobbyButton2.setColor(Color.GRAY);
@@ -73,6 +85,11 @@ public class LobbySelectionScreen extends ScreenAdapter {
         });
 
         joinLobbyButton3 = getButton(16, "Lobby 3", () -> {
+            if (joinedLobby != 2) {
+                client.sendTCP(new LobbyLeaveMessage(joinedLobby));
+            }
+            joinedLobby = 2;
+
             client.sendTCP(new LobbyJoinMessage(2));
             disableButton(joinLobbyButton3);
             joinLobbyButton3.setColor(Color.GRAY);
