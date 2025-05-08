@@ -82,7 +82,7 @@ public class Player {
             FixtureDef fdef = new FixtureDef();
             // Add collision filtering
             fdef.shape = shape;
-            fdef.density = 0.6f;  // Adjust for desired mass
+            fdef.density = 0.8f;  // Adjust for desired mass
             fdef.friction = 0f; // Friction against other dynamic/static bodies (adjust!)
             fdef.restitution = 0f;
             body.setLinearDamping(0f);
@@ -115,29 +115,26 @@ public class Player {
     public void move(Direction direction) {
         if (direction == null) return;
 
-//        switch (direction) {
-//            case UP:
-//                jump();
-//                break;
-//            case LEFT:
-//                body.applyLinearImpulse(new Vector2(-10f, 0), body.getWorldCenter(), true);
-//                break;
-//            case RIGHT:
-//                body.applyLinearImpulse(new Vector2(10f, 0), body.getWorldCenter(), true);
-//                break;
-//        }
-        if (direction == Direction.UP) {
-            body.applyLinearImpulse(new Vector2(0, JUMP), body.getWorldCenter(), true);
-        }
+        switch (direction) {
+            case UP:
+                body.applyLinearImpulse(new Vector2(0, JUMP), body.getWorldCenter(), true);
+                break;
 
-        if (direction == Direction.RIGHT && body.getLinearVelocity().x <= MOVE_RIGHT) {
-            body.setLinearVelocity(MOVE_RIGHT, body.getLinearVelocity().y);
-        }
-        if (direction == Direction.LEFT && body.getLinearVelocity().x >= MOVE_LEFT) {
-            body.setLinearVelocity(MOVE_LEFT, body.getLinearVelocity().y);
-        }
-        else {
-            body.applyLinearImpulse(new Vector2(0, 0), body.getWorldCenter(), true);
+            case LEFT:
+                if (body.getLinearVelocity().x > MOVE_LEFT) {
+                    body.setLinearVelocity(MOVE_LEFT, body.getLinearVelocity().y);
+                }
+                break;
+
+            case RIGHT:
+                if (body.getLinearVelocity().x < MOVE_RIGHT) {
+                    body.setLinearVelocity(MOVE_RIGHT, body.getLinearVelocity().y);
+                }
+                break;
+
+            default:
+                // No movement key pressed — you could stop movement if needed
+                break;
         }
     }
 
