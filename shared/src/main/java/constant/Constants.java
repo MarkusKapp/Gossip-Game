@@ -39,10 +39,7 @@ public class Constants {
     public static final int ARENA_LOWER_BOUND_Y = 0;
     public static final int ARENA_UPPER_BOUND_Y = 1280;
 
-    // gravity
-    public static final float GRAVITY_FORCE = 3f;
-
     public static final float MOVE_RIGHT = 100f;
     public static final float MOVE_LEFT = -100f;
-    public static final float JUMP = 200f;
+    public static final float JUMP = 500f;
 }
