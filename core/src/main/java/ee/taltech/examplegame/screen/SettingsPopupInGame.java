@@ -14,7 +14,8 @@ import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.esotericsoftware.kryonet.Client;
-
+import ee.taltech.examplegame.network.ServerConnection;
+import message.LobbyLeaveMessage;
 
 
 public class SettingsPopupInGame {
@@ -93,6 +94,8 @@ public class SettingsPopupInGame {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
                 game.setScreen(new TitleScreen(game, client));
+                ServerConnection.getInstance();
+                ServerConnection.getClient().sendTCP(new LobbyLeaveMessage());
             }
         });
 
