@@ -27,7 +27,7 @@ import static constant.Constants.*;
 @Getter
 @Setter
 public class Player {
-    private static final float PPM = 100f;
+    private static final float PPM = 32f;
     private final Connection connection;
     // Keep track of listener objects for each player connection, so they can be disposed when the game ends
     private final PlayerMovementListener movementListener = new PlayerMovementListener(this);
@@ -68,8 +68,8 @@ public class Player {
         // Create the body in the world
         if (body == null) {
             BodyDef bdef = new BodyDef();
-            bdef.position.set(x, y);
             bdef.type = BodyDef.BodyType.DynamicBody;
+            bdef.position.set(new Vector2(x, y));
             body = world.createBody(bdef);
 
             // Define shape and fixture
@@ -82,13 +82,12 @@ public class Player {
             FixtureDef fdef = new FixtureDef();
             // Add collision filtering
             fdef.shape = shape;
-            fdef.density = 10.0f;  // Adjust for desired mass
+            fdef.density = 0.6f;  // Adjust for desired mass
             fdef.friction = 0f; // Friction against other dynamic/static bodies (adjust!)
             fdef.restitution = 0f;
             body.setLinearDamping(0f);
 
             body.createFixture(fdef);
-            body.setGravityScale(1.5f);
 
             shape.dispose();
         }
@@ -107,9 +106,6 @@ public class Player {
             enforceArenaBounds();
         }
     }
-
-
-
 
     /**
      * Moves the player in the specified direction within the arena bounds.
