@@ -11,8 +11,7 @@ public class aiBot{
     private float x;
     private float y;
     private int id;
-    public float moveX;
-    public float moveY;
+
 
     public aiBot(int id) {
         this.id = id;

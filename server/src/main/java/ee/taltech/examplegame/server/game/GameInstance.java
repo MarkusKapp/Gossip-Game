@@ -410,7 +410,7 @@ public class GameInstance extends Thread {
             gameStateHandler.incrementGameTimeIfPlayersPresent();
 
             // Safely get all bot states
-            aiBots.forEach(aiBot::update);
+            aiBots.forEach(aiBot::moveThread);
 
             // update bullets, check for collisions and remove out of bounds bullets
             bullets.forEach(Bullet::update);
