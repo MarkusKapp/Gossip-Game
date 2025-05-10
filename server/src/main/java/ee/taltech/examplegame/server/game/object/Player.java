@@ -35,8 +35,8 @@ public class Player {
 
     private final int id;
     private final GameInstance game;
-    private float x = 100f;
-    private float y = 100f;
+    private float x = 150f;
+    private float y = 150f;
     private int lives = PLAYER_LIVES_COUNT;
     private float velocityY = 0f;
     private Body body;
@@ -53,6 +53,7 @@ public class Player {
      * @param game Game instance that this player is a part of.
      */
     public Player(Connection connection, GameInstance game, Integer playerNumber, World world) {
+        createBody(world);
         this.connection = connection;
         this.playerNumber = playerNumber;
         this.id = connection.getID();
@@ -60,7 +61,6 @@ public class Player {
         this.connection.addListener(movementListener);
         this.connection.addListener(shootingListener);
         this.world = world;
-        createBody(world);
     }
 
     public void createBody(World world) {
@@ -69,14 +69,14 @@ public class Player {
         if (body == null) {
             BodyDef bdef = new BodyDef();
             bdef.type = BodyDef.BodyType.DynamicBody;
-            bdef.position.set(new Vector2(x, y));
+            bdef.position.set(x / PPM, y / PPM);
             body = world.createBody(bdef);
 
             // Define shape and fixture
             PolygonShape shape = new PolygonShape();
             shape.setAsBox(
-                (PLAYER_WIDTH_IN_PIXELS) / PPM,
-                (PLAYER_HEIGHT_IN_PIXELS) / PPM
+                (PLAYER_WIDTH_IN_PIXELS / 3f) / PPM,
+                (PLAYER_HEIGHT_IN_PIXELS / 3f) / PPM
             );
 
             FixtureDef fdef = new FixtureDef();
@@ -95,14 +95,10 @@ public class Player {
 
     public void updatePlayer() {
         if (body != null) {
-            x = body.getPosition().x;
-            y = body.getPosition().y;
+            x = body.getPosition().x * PPM;
+            y = body.getPosition().y * PPM;
             float verticalVelocity = body.getLinearVelocity().y;
             isGrounded = (verticalVelocity > -0.2f && verticalVelocity < 0.2f);
-
-            // Debugging: Print velocity and isGrounded
-            System.out.println("x: " + x + ", y " + y);
-            System.out.println("body x" + body.getPosition().x  + "body y" + body.getPosition().y);
 
             enforceArenaBounds();
         }
@@ -114,7 +110,11 @@ public class Player {
      * @param direction The direction in which the player moves.
      */
     public void move(Direction direction) {
-        if (direction == null) return;
+        if (direction == null) {
+            body.setLinearVelocity(0, body.getLinearVelocity().y);
+            return;
+        }
+
 
         switch (direction) {
             case UP:
@@ -122,6 +122,7 @@ public class Player {
                 break;
 
             case LEFT:
+
                 if (body.getLinearVelocity().x > MOVE_LEFT) {
                     body.setLinearVelocity(MOVE_LEFT, body.getLinearVelocity().y);
                 }
@@ -134,7 +135,7 @@ public class Player {
                 break;
 
             default:
-                body.setLinearVelocity(0, 0);
+                body.setLinearVelocity(0, body.getLinearVelocity().y);
                 break;
         }
     }
@@ -156,8 +157,27 @@ public class Player {
      * Ensures the player stays within the arena bounds.
      */
     private void enforceArenaBounds() {
-        body.getPosition().x = Math.max(ARENA_LOWER_BOUND_X, Math.min(body.getPosition().x, ARENA_UPPER_BOUND_X - PLAYER_WIDTH_IN_PIXELS));
-        body.getPosition().y = Math.max(ARENA_LOWER_BOUND_Y, Math.min(body.getPosition().y, ARENA_UPPER_BOUND_Y - PLAYER_HEIGHT_IN_PIXELS));
+
+
+        float minX = ARENA_LOWER_BOUND_X / PPM;
+        float maxX = (ARENA_UPPER_BOUND_X - PLAYER_WIDTH_IN_PIXELS) / PPM;
+        float minY = ARENA_LOWER_BOUND_Y / PPM;
+        float maxY = (ARENA_UPPER_BOUND_Y - PLAYER_HEIGHT_IN_PIXELS) / PPM;
+
+        Vector2 pos = body.getPosition();
+        Vector2 vel = body.getLinearVelocity();
+
+        if (pos.x <= minX && vel.x < 0) {
+            body.setLinearVelocity(0, vel.y);
+        } else if (pos.x >= maxX && vel.x > 0) {
+            body.setLinearVelocity(0, vel.y);
+        }
+
+        if (pos.y <= minY && vel.y < 0) {
+            body.setLinearVelocity(vel.x, 0);
+        } else if (pos.y >= maxY && vel.y > 0) {
+            body.setLinearVelocity(vel.x, 0);
+        }
     }
 
     /**
@@ -170,6 +190,7 @@ public class Player {
         playerState.setX(x);
         playerState.setY(y);
         playerState.setLives(lives);
+        System.out.println("X " + x + "Y " + y);
         return playerState;
     }
 

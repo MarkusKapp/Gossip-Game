@@ -98,8 +98,8 @@ public class Player {
 
         spriteBatch.draw(
             texture,
-            x - PLAYER_WIDTH_IN_PIXELS / 2f - 16,
-            y - PLAYER_HEIGHT_IN_PIXELS / 2f,
+            x - PLAYER_WIDTH_IN_PIXELS / 2f + 32,
+            y - PLAYER_HEIGHT_IN_PIXELS / 2f + 16,
             PLAYER_WIDTH_IN_PIXELS,
             PLAYER_HEIGHT_IN_PIXELS
         );
