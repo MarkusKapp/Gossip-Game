@@ -6,6 +6,9 @@ import lombok.Getter;
 import message.dto.aiBotState;
 import java.util.List;
 
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.ReentrantLock;
 
 /**
@@ -28,7 +31,9 @@ public class aiBot {
     private AStar.Node currentNode;
     private final float MINUS_MOVEMENT_COORDINATE = -0.45f;
     private final float PLUS_MOVEMENT_COORDINATE = 0.45f;
-    private final float SPEED = 2.0f;
+    private float targetX = x;
+    private float targetY = y;
+    private float speed = 2f;
 
     /**
      * Instantiates a new Ai bot.
@@ -53,41 +58,33 @@ public class aiBot {
     /**
      * Update.
      */
-    public void update() {
-        long currentTime = System.currentTimeMillis();
+    public void moveThread() {
+        AStar aStar = new AStar(navigationMap);
 
-        positionLock.lock();
-        try {
+        Runnable botRunnable = () -> {
             if (path == null || path.isEmpty()) {
-                generateNewPath();
-                return;
-            }
-
-            AStar.Node nextNode = path.get(0);
-            float targetX = nextNode.x * 32 + 16f;
-            float targetY = nextNode.y * 32;
-
-            float dx = targetX - x;
-            float dy = targetY - y;
-            float distance = (float) Math.sqrt(dx * dx + dy * dy);
-
-            if (distance < 0.05f) {
-                x = targetX;
-                y = targetY;
-                currentNode = path.remove(0);
+                int xCur = (int) (players.getFirst().getX() / 32);
+                int yCur = (int) (players.getFirst().getY() / 32);
+                int aiX = (int) (x / 32f);
+                int aiY = (int) ((y) / 32f);
+                if (navigationMap[yCur][xCur] == 0) {
+                    path = aStar.findPath(xCur, yCur, aiX, aiY);;
+                } else {
+                    System.out.println("Current player position is not walkable.");
+                }
             } else {
-                float moveX = (dx / distance) / 2;
-                float moveY = (dy / distance) / 2;
-
-                if (Math.abs(moveX) > Math.abs(dx)) moveX = dx;
-                if (Math.abs(moveY) > Math.abs(dy)) moveY = dy;
-
-                moveAI(moveX, moveY);
+                System.out.println(4);
+                AStar.Node node = path.get(0);
+                path.remove(0);
+                this.x = node.x * 32;
+                this.y = node.y * 32;
             }
-        } finally {
-            positionLock.unlock();
-        }
+        };
+
+        ScheduledExecutorService executorService = Executors.newScheduledThreadPool(1);
+        executorService.scheduleAtFixedRate(botRunnable, 2000, 300, TimeUnit.MILLISECONDS);
     }
+
 
     private void moveAI(float moveX, float moveY) {
         this.x += moveX;
