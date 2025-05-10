@@ -231,14 +231,9 @@ public class GameInstance extends Thread {
 
             // update bullets, check for collisions and remove out of bounds bullets
             bullets.forEach(Bullet::update);
-            bullets = collisionHandler.handleCollisions(bullets, players, monster, aiBots);
+            bullets = collisionHandler.handleCollisions(bullets, players, aiBots);
 
             players.forEach(Player::updatePlayer);
-
-            //Monster damage do
-            collisionHandler.monsterDamage(players, monster);
-            //players.forEach(Player::applyGravitation);
-
 
             float timeStep = 1 / 60f; // 60 updates per second
             int velocityIterations = 6; // Recommended for Box2D
@@ -251,13 +246,8 @@ public class GameInstance extends Thread {
             connections.forEach(connection -> connection.sendUDP(gameStateMessage));
 
 
-
-
-            // Monster follow player
-            monster.follow(players.getFirst(), players.getLast());
-
             // If any player is dead, end the game
-            if (players.stream().anyMatch(x -> x.getLives() == 0) || monster.getLives() == 0) {
+            if (players.stream().anyMatch(x -> x.getLives() == 0) || aiBots.stream().anyMatch(x -> x.getLives() == 0)) {
                 // Use TCP to ensure that the last gameStateMessage reaches all clients
                 connections.forEach(connection -> connection.sendTCP(gameStateMessage));
                 disposeGame();

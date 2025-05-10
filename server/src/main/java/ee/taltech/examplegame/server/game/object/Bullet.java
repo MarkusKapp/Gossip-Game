@@ -23,11 +23,20 @@ public class Bullet {
     }
 
     public void update() {
-        switch (direction) {
-            case UP -> y += BULLET_SPEED;
-            case DOWN -> y -= BULLET_SPEED;
-            case LEFT -> x -= BULLET_SPEED;
-            case RIGHT -> x += BULLET_SPEED;
+        if (shotById != 1000) {
+            switch (direction) {
+                case UP -> y += BULLET_SPEED;
+                case DOWN -> y -= BULLET_SPEED;
+                case LEFT -> x -= BULLET_SPEED;
+                case RIGHT -> x += BULLET_SPEED;
+            }
+        } else {
+            switch (direction) {
+                case UP -> y += BULLET_SPEED / 2;
+                case DOWN -> y -= BULLET_SPEED / 2;
+                case LEFT -> x -= BULLET_SPEED / 2;
+                case RIGHT -> x += BULLET_SPEED / 2;
+            }
         }
     }
 
