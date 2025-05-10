@@ -95,13 +95,14 @@ public class Player {
 
     public void updatePlayer() {
         if (body != null) {
-            x = body.getPosition().x - PLAYER_WIDTH_IN_PIXELS / 2f - 16;
-            y = body.getPosition().y - PLAYER_HEIGHT_IN_PIXELS / 2f;
+            x = body.getPosition().x;
+            y = body.getPosition().y;
             float verticalVelocity = body.getLinearVelocity().y;
             isGrounded = (verticalVelocity > -0.2f && verticalVelocity < 0.2f);
 
             // Debugging: Print velocity and isGrounded
-            System.out.println("Velocity Y: " + verticalVelocity + ", Grounded: " + isGrounded);
+            System.out.println("x: " + x + ", y " + y);
+            System.out.println("body x" + body.getPosition().x  + "body y" + body.getPosition().y);
 
             enforceArenaBounds();
         }
@@ -133,7 +134,7 @@ public class Player {
                 break;
 
             default:
-                // No movement key pressed — you could stop movement if needed
+                body.setLinearVelocity(0, 0);
                 break;
         }
     }
