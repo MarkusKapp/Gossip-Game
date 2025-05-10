@@ -87,12 +87,11 @@ public class Hud {
 
         // Second row: player lives
         table.add(localPlayerLivesLabel);
-        table.add(monsterNameLabel);  // empty label as a placeholder for alignment
+        table.add(emptyLabel);  // empty label as a placeholder for alignment
         table.add(remotePlayerLivesLabel);
         table.row().expandX();
 
         table.add(emptyLabel);
-        table.add(monsterLivesLabel);
         table.add(emptyLabel);
         table.row().expand();
 

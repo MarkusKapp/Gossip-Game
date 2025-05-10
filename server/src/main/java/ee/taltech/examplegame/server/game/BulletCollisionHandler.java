@@ -3,7 +3,6 @@ package ee.taltech.examplegame.server.game;
 import com.esotericsoftware.minlog.Log;
 import ee.taltech.examplegame.server.game.object.Bullet;
 import ee.taltech.examplegame.server.game.object.Player;
-import ee.taltech.examplegame.server.game.object.Monster;
 import ee.taltech.examplegame.server.game.object.aiBot;
 
 import java.awt.Rectangle;
@@ -18,8 +17,7 @@ import static constant.Constants.ARENA_UPPER_BOUND_X;
 import static constant.Constants.ARENA_UPPER_BOUND_Y;
 import static constant.Constants.PLAYER_HEIGHT_IN_PIXELS;
 import static constant.Constants.PLAYER_WIDTH_IN_PIXELS;
-import static constant.Constants.MONSTER_HEIGHT_IN_PIXELS;
-import static constant.Constants.MONSTER_WIDTH_IN_PIXELS;
+
 
 
 
@@ -38,23 +36,12 @@ public class BulletCollisionHandler {
      * @param players The list of players to check for collisions.
      * @return A list of remaining bullets after handling collisions.
      */
-    public List<Bullet> handleCollisions(List<Bullet> bullets, List<Player> players, Monster monster, List<aiBot> aibots, int[][] collisionmap) {
+    public List<Bullet> handleCollisions(List<Bullet> bullets, List<Player> players, Monster monster, List<aiBot> aibots) {
         List<Bullet> bulletsToBeRemoved = new ArrayList<>();
         Rectangle monsterhitbox = (monster != null) ? constructMonsterHitBox(monster) : null;
 
         for (Bullet bullet : bullets) {
             boolean hitSomething = false;
-
-            int tileX = (int)(bullet.getX() / 32f);
-            int tileY = (int)(bullet.getY() / 32f);
-            if (tileX >= 0 && tileY >= 0 && tileX < 1020 && tileY < 960) {
-                if (collisionmap[tileX][tileY] == 1) {
-                    bulletsToBeRemoved.add(bullet);
-                    Log.info("wall hit ");
-                    hitSomething = true;
-                    break;
-                }
-            }
 
             for (Player player : players) {
                 Rectangle playerhitBox = constructPlayerHitBox(player);
