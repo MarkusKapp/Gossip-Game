@@ -101,8 +101,8 @@ public class Player {
 
     public void updatePlayer() {
         if (body != null) {
-            x = body.getPosition().x - PLAYER_WIDTH_IN_PIXELS / 2f - 8;
-            y = body.getPosition().y - PLAYER_HEIGHT_IN_PIXELS / 2f;
+            x = body.getPosition().x;
+            y = body.getPosition().y;
             float verticalVelocity = body.getLinearVelocity().y;
             isGrounded = (verticalVelocity > -0.2f && verticalVelocity < 0.2f);
 
