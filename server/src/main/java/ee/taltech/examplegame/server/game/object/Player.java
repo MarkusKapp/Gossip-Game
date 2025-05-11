@@ -75,8 +75,8 @@ public class Player {
             // Define shape and fixture
             PolygonShape shape = new PolygonShape();
             shape.setAsBox(
-                (PLAYER_WIDTH_IN_PIXELS / 3f) / PPM,
-                (PLAYER_HEIGHT_IN_PIXELS / 3f) / PPM
+                (PLAYER_WIDTH_IN_PIXELS / 2f) / PPM,
+                (PLAYER_HEIGHT_IN_PIXELS / 2f) / PPM
             );
 
             FixtureDef fdef = new FixtureDef();
