@@ -6,6 +6,8 @@ import ee.taltech.examplegame.server.game.GameInstance;
 import lombok.Getter;
 import message.dto.Direction;
 import message.dto.aiBotState;
+
+import java.util.Arrays;
 import java.util.List;
 
 import java.util.concurrent.Executors;
@@ -63,6 +65,7 @@ public class aiBot {
         this.game = game;
         this.netId = currentId++;
         this.navigationMap = transpose(map);
+        System.out.println(Arrays.deepToString(navigationMap));
         this.lastUpdateTime = System.currentTimeMillis();
         this.players = players;
     }
