@@ -121,7 +121,7 @@ public class GameInstance extends Thread {
         int tileWidth = tiledMap.getProperties().get("tilewidth", Integer.class);
         int tileHeight = tiledMap.getProperties().get("tileheight", Integer.class);
 
-        collisionMap = new int[mapWidth][mapHeight];
+        collisionMap = new int[mapHeight][mapWidth];
 
         for (MapObject tileObject : mapLayer.getObjects().getByType(MapObject.class)) {
 
@@ -159,15 +159,18 @@ public class GameInstance extends Thread {
             // 5. Cleanup shape immediately after use
             shape.dispose();
 
-            int startX = (int)(x / tileWidth);
-            int startY = (int)(y / tileHeight);
-            int endX = (int)((x + width) / tileWidth);
-            int endY = (int)((y + height) / tileHeight);
+            int startX = (int)Math.floor(x / tileWidth);
+            int startY = (int)Math.floor(y / tileHeight);
+            int endX = (int)Math.ceil((x + width) / tileWidth);
+            int endY = (int)Math.ceil((y + height) / tileHeight);
+
+            endX = Math.min(endX, mapWidth);
+            endY = Math.min(endY, mapHeight);
 
             for (int i = startX; i < endX; i++) {
                 for (int j = startY; j < endY; j++) {
-                    if (i >= 0 && j >= 0 && i < mapWidth && j < mapHeight) {
-                        collisionMap[i][j] = 1; // mark as blocked
+                    if (i >= 0 && j >= 0) {
+                        collisionMap[j][i] = 1; // Assuming [y][x]
                     }
                 }
             }
