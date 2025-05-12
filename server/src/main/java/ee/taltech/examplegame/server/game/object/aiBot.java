@@ -34,11 +34,9 @@ public class aiBot {
     private long lastUpdateTime;
     private final int movementIntervalMs = 300; // Update every 100ms
     private AStar.Node currentNode;
-    private final float MINUS_MOVEMENT_COORDINATE = -0.45f;
-    private final float PLUS_MOVEMENT_COORDINATE = 0.45f;
-    private float targetX = x;
-    private float targetY = y;
-    private float speed = 2f;
+    private final float stepSize = 0.5f; // pixels per second
+    private float targetX = -1;
+    private float targetY = -1;
     private static final long MOVE_DELAY = 500; // Move every 2 seconds
     private static final long SHOOT_DELAY = 500;
     private long lastMoveTime = 0;
@@ -73,9 +71,6 @@ public class aiBot {
         long currentTime = System.currentTimeMillis(); // Get current time in milliseconds
 
         // Handle movement logic
-        if (currentTime - lastMoveTime >= MOVE_DELAY) {
-            lastMoveTime = currentTime; // Update last move time
-
             if (bestPath == null || bestPath.isEmpty()) {
                 int aiX = (int) (x / 32f);
                 int aiY = (int) (y / 32f);
@@ -97,12 +92,29 @@ public class aiBot {
                     }
             }
             } else {
-                AStar.Node node = bestPath.get(0);
-                bestPath.remove(0);
-                x = node.x * 32;
-                y = node.y * 32;
+                if (targetX == -1 && targetY == -1 && !bestPath.isEmpty()) {
+                    AStar.Node node = bestPath.remove(0);
+                    targetX = node.x * 32;
+                    targetY = node.y * 32;
+                }
+
+                float dx = targetX - x;
+                float dy = targetY - y;
+                float distance = (float) Math.sqrt(dx * dx + dy * dy);
+
+                if (distance < stepSize) {
+                    x = targetX;
+                    y = targetY;
+                    targetX = -1;
+                    targetY = -1;
+                } else {
+                    float vx = (dx / distance) * stepSize;
+                    float vy = (dy / distance) * stepSize;
+
+                    x += vx;
+                    y += vy;
+                }
             }
-        }
 
         // Handle shooting logic
         if (currentTime - lastShootTime >= SHOOT_DELAY) {
