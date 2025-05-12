@@ -1,6 +1,5 @@
 package ee.taltech.examplegame.server.game.object;
 
-import com.badlogic.gdx.math.Vector2;
 import ee.taltech.examplegame.server.Ai.AStar;
 import ee.taltech.examplegame.server.game.GameInstance;
 import lombok.Getter;
@@ -10,16 +9,11 @@ import message.dto.aiBotState;
 import java.util.Arrays;
 import java.util.List;
 
-import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.ReentrantLock;
 
 import static constant.Constants.MONSTER_HEIGHT_IN_PIXELS;
 import static constant.Constants.MONSTER_LIVES_COUNT;
 import static constant.Constants.MONSTER_WIDTH_IN_PIXELS;
-import static constant.Constants.PLAYER_HEIGHT_IN_PIXELS;
-import static constant.Constants.PLAYER_WIDTH_IN_PIXELS;
 
 /**
  * The type Ai bot.
@@ -35,7 +29,7 @@ public class aiBot {
     private float x;
     private float y;
     private int lives = MONSTER_LIVES_COUNT;
-    private List<AStar.Node> path;
+    private List<AStar.Node> bestPath;
     private int[][] navigationMap;
     private long lastUpdateTime;
     private final int movementIntervalMs = 300; // Update every 100ms
@@ -64,7 +58,7 @@ public class aiBot {
         this.y = y;
         this.game = game;
         this.netId = currentId++;
-        this.navigationMap = transpose(map);
+        this.navigationMap = map;
         System.out.println(Arrays.deepToString(navigationMap));
         this.lastUpdateTime = System.currentTimeMillis();
         this.players = players;
@@ -82,20 +76,29 @@ public class aiBot {
         if (currentTime - lastMoveTime >= MOVE_DELAY) {
             lastMoveTime = currentTime; // Update last move time
 
-            if (path == null || path.isEmpty()) {
-                int xCur = (int) (players.getFirst().getX() / 32f);
-                int yCur = (int) ((players.getFirst().getY() + 16) / 32f);
+            if (bestPath == null || bestPath.isEmpty()) {
                 int aiX = (int) (x / 32f);
                 int aiY = (int) (y / 32f);
+                int tileSize = 32;
+                int shortestLength = Integer.MAX_VALUE;
 
-                if (navigationMap[yCur][xCur] == 0) {
-                    path = aStar.findPath(xCur, yCur, aiX, aiY);
-                } else {
-                    System.out.println("Current player position is not walkable.");
-                }
+                for (Player player : players) {
+                    int playerX = (int) (player.getX() / tileSize);
+                    int playerY = (int) ((player.getY() + 16) / tileSize);
+
+                    // Skip invalid target
+                    if (navigationMap[playerY][playerX] != 0) continue;
+
+                    List<AStar.Node> potentialPath = aStar.findPath(playerX, playerY, aiX, aiY);
+
+                    if (potentialPath != null && potentialPath.size() < shortestLength) {
+                        shortestLength = potentialPath.size();
+                        bestPath = potentialPath;
+                    }
+            }
             } else {
-                AStar.Node node = path.get(0);
-                path.remove(0);
+                AStar.Node node = bestPath.get(0);
+                bestPath.remove(0);
                 x = node.x * 32;
                 y = node.y * 32;
             }
@@ -152,20 +155,5 @@ public class aiBot {
 
     public void tookDamage() {
         lives--;
-    }
-
-    /**
-     * Flips the map the right way.
-     * @param map map of collisions
-     * @return correct map
-     */
-    private int[][] transpose(int[][] map) {
-        int[][] transposed = new int[map[0].length][map.length];
-        for (int y = 0; y < map.length; y++) {
-            for (int x = 0; x < map[0].length; x++) {
-                transposed[x][y] = map[y][x];
-            }
-        }
-        return transposed;
     }
 }
