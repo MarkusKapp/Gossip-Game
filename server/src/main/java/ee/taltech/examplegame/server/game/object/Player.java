@@ -98,6 +98,8 @@ public class Player {
             isGrounded = (verticalVelocity > -0.2f && verticalVelocity < 0.2f);
 
             enforceArenaBounds();
+
+            move(null);
         }
     }
 
@@ -112,28 +114,16 @@ public class Player {
             return;
         }
 
-
-        switch (direction) {
-            case UP:
-                body.applyLinearImpulse(new Vector2(0, JUMP), body.getWorldCenter(), true);
-                break;
-
-            case LEFT:
-
-                if (body.getLinearVelocity().x > MOVE_LEFT) {
-                    body.setLinearVelocity(MOVE_LEFT, body.getLinearVelocity().y);
-                }
-                break;
-
-            case RIGHT:
-                if (body.getLinearVelocity().x < MOVE_RIGHT) {
-                    body.setLinearVelocity(MOVE_RIGHT, body.getLinearVelocity().y);
-                }
-                break;
-
-            default:
-                body.setLinearVelocity(0, body.getLinearVelocity().y);
-                break;
+        if (direction == Direction.UP) {
+            body.applyLinearImpulse(new Vector2(0, JUMP), body.getWorldCenter(), true);
+        } else if (direction == Direction.RIGHT && body.getLinearVelocity().x <= MOVE_RIGHT) {
+            body.setLinearVelocity(MOVE_RIGHT, body.getLinearVelocity().y);
+        }
+        else if (direction == Direction.LEFT && body.getLinearVelocity().x >= MOVE_LEFT) {
+            body.setLinearVelocity(MOVE_LEFT, body.getLinearVelocity().y);
+        }
+        else {
+            body.setLinearVelocity(0, body.getLinearVelocity().y);
         }
     }
 
