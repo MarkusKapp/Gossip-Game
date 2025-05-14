@@ -65,7 +65,7 @@ public class GameInstance extends Thread {
      */
     public GameInstance(Lobby server, Map<Connection, Integer> selectedCharacters) {
         this.server = server;
-        this.world = new World(new Vector2(0, -20f), true);
+        this.world = new World(new Vector2(0, -30f), true);
         Log.info("GameInstance created");
         initializeMap();
         initializeWorldEdgeCollision();
@@ -83,7 +83,7 @@ public class GameInstance extends Thread {
 
     public void initializeWorldEdgeCollision() {
         float worldWidth = tiledMap.getProperties().get("width", Integer.class) * 32;  // Assuming tile width is 32
-        float worldHeight = tiledMap.getProperties().get("height", Integer.class) * 30; // Assuming tile height is 20
+        float worldHeight = tiledMap.getProperties().get("height", Integer.class) * 32; // Assuming tile height is 20
         float worldWidthMeters = worldWidth / PPM;
         float worldHeightMeters = worldHeight / PPM;
         float margin = 50f / PPM;
@@ -99,7 +99,7 @@ public class GameInstance extends Thread {
         BodyDef bdef = new BodyDef();
         bdef.type = BodyDef.BodyType.StaticBody; // Static boundary
 
-        bdef.position.set(x + width / 2, y + height / 2);
+        bdef.position.set(x + (width - 2) / 2, y + (height - 1) / 2);
 
         Body body = world.createBody(bdef);
 
@@ -145,12 +145,12 @@ public class GameInstance extends Thread {
             height /= PPM;  // Convert height to meters
 
             // Remove hard-coded offset or scale it properly
-            bdef.position.set(x + width / 2, y + height / 2);
+            bdef.position.set(x + (width - 2) / 2, y + (height - 1) / 2);
 
             // 3. Create Body and Shape
             Body body = world.createBody(bdef);
             PolygonShape shape = new PolygonShape();
-            shape.setAsBox(width / 2, height / 2);  // Define shape size in meters
+            shape.setAsBox((width - 1) / 2, (float) ((height + 0.2) / 2));  // Define shape size in meters
 
             // 4. Create Fixture Definition
             FixtureDef fdef = new FixtureDef();

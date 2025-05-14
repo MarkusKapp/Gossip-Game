@@ -83,7 +83,7 @@ public class Player {
             // Add collision filtering
             fdef.shape = shape;
             fdef.density = 0.8f;  // Adjust for desired mass
-            fdef.friction = 0f; // Friction against other dynamic/static bodies (adjust!)
+            fdef.friction = 0.8f; // Friction against other dynamic/static bodies (adjust!)
             fdef.restitution = 0f;
             body.setLinearDamping(0f);
 
