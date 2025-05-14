@@ -65,7 +65,7 @@ public class GameInstance extends Thread {
      */
     public GameInstance(Lobby server, Map<Connection, Integer> selectedCharacters) {
         this.server = server;
-        this.world = new World(new Vector2(0, -30f), true);
+        this.world = new World(new Vector2(0, -50f), true);
         Log.info("GameInstance created");
         initializeMap();
         initializeWorldEdgeCollision();
@@ -108,7 +108,7 @@ public class GameInstance extends Thread {
 
         FixtureDef fdef = new FixtureDef();
         fdef.shape = shape;
-        fdef.friction = 0.6f; // Adjust ground friction
+        fdef.friction = 0.0f; // Adjust ground friction
         fdef.restitution = 0.0f; // Slight bounce?
 
         body.createFixture(fdef);
@@ -156,7 +156,7 @@ public class GameInstance extends Thread {
             FixtureDef fdef = new FixtureDef();
             fdef.shape = shape;
             fdef.density = 0.0f;  // Static body, no need for density
-            fdef.friction = 0.6f;  // Standard friction value
+            fdef.friction = 0.0f;  // Standard friction value
             fdef.restitution = 0.0f;  // No bounce
 
             Fixture fixture = body.createFixture(fdef);

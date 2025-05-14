@@ -82,8 +82,8 @@ public class Player {
             FixtureDef fdef = new FixtureDef();
             // Add collision filtering
             fdef.shape = shape;
-            fdef.density = 0.8f;  // Adjust for desired mass
-            fdef.friction = 0.8f; // Friction against other dynamic/static bodies (adjust!)
+            fdef.density = 1f;  // Adjust for desired mass
+            fdef.friction = 0.0f; // Friction against other dynamic/static bodies (adjust!)
             fdef.restitution = 0f;
             body.setLinearDamping(0f);
 
