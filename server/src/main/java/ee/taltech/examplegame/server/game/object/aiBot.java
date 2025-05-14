@@ -29,7 +29,6 @@ public class aiBot {
     private float x;
     private float y;
     private int lives = MONSTER_LIVES_COUNT;
-    private List<AStar.Node> bestPath;
     private int[][] navigationMap;
     private long lastUpdateTime;
     private final int movementIntervalMs = 300; // Update every 100ms
@@ -41,6 +40,7 @@ public class aiBot {
     private static final long SHOOT_DELAY = 500;
     private long lastMoveTime = 0;
     private long lastShootTime = 0;
+    private AStar aStar;
 
     /**
      * Instantiates a new Ai bot.
@@ -60,6 +60,7 @@ public class aiBot {
         System.out.println(Arrays.deepToString(navigationMap));
         this.lastUpdateTime = System.currentTimeMillis();
         this.players = players;
+        aStar = new AStar(navigationMap);
     }
 
 
@@ -67,54 +68,64 @@ public class aiBot {
      * Update.
      */
     public void moveThread() {
-        AStar aStar = new AStar(navigationMap);
-        long currentTime = System.currentTimeMillis(); // Get current time in milliseconds
+        long currentTime = System.currentTimeMillis();
 
-        // Handle movement logic
-            if (bestPath == null || bestPath.isEmpty()) {
-                int aiX = (int) (x / 32f);
-                int aiY = (int) (y / 32f);
-                int tileSize = 32;
-                int shortestLength = Integer.MAX_VALUE;
+        int aiX = (int) (x / 32f);
+        int aiY = (int) (y / 32f);
+        int tileSize = 32;
+        int shortestLength = Integer.MAX_VALUE;
+        List<AStar.Node> bestPath = null;
 
-                for (Player player : players) {
-                    int playerX = (int) (player.getX() / tileSize);
-                    int playerY = (int) ((player.getY() + 16) / tileSize);
+        for (Player player : players) {
+            int playerX = (int) (player.getX() / tileSize);
+            int playerY = (int) ((player.getY() + 16) / tileSize);
 
-                    // Skip invalid target
-                    if (navigationMap[playerY][playerX] != 0) continue;
+            // Bounds check
+            if (playerY < 0 || playerY >= navigationMap.length || playerX < 0 || playerX >= navigationMap[0].length) continue;
 
-                    List<AStar.Node> potentialPath = aStar.findPath(playerX, playerY, aiX, aiY);
+            // Skip invalid target
+            if (navigationMap[playerY][playerX] != 0) continue;
 
-                    if (potentialPath != null && potentialPath.size() < shortestLength) {
-                        shortestLength = potentialPath.size();
-                        bestPath = potentialPath;
-                    }
+            // Corrected path direction
+            List<AStar.Node> potentialPath = aStar.findPath(aiX, aiY, playerX, playerY);
+
+            if (potentialPath != null && potentialPath.size() < shortestLength) {
+                shortestLength = potentialPath.size();
+                bestPath = potentialPath;
             }
-            } else {
-                if (targetX == -1 && targetY == -1 && !bestPath.isEmpty()) {
-                    AStar.Node node = bestPath.remove(0);
-                    targetX = node.x * 32;
-                    targetY = node.y * 32;
-                }
+        }
+        System.out.println(bestPath.size() + "bestpath size");
 
-                float dx = targetX - x;
-                float dy = targetY - y;
-                float distance = (float) Math.sqrt(dx * dx + dy * dy);
+        if ((targetX == -1 && targetY == -1) && bestPath != null && !bestPath.isEmpty()) {
+            AStar.Node node = bestPath.remove(0);
+            targetX = node.x * tileSize;
+            targetY = node.y * tileSize;
+        }
 
-                if (distance < stepSize) {
-                    x = targetX;
-                    y = targetY;
-                    targetX = -1;
-                    targetY = -1;
-                } else {
-                    float vx = (dx / distance) * stepSize;
-                    float vy = (dy / distance) * stepSize;
+        float dx = targetX - x;
+        float dy = targetY - y;
+        float distance = (float) Math.sqrt(dx * dx + dy * dy);
 
-                    x += vx;
-                    y += vy;
-                }
+        if (distance < stepSize) {
+            x = targetX;
+            y = targetY;
+            targetX = -1;
+            targetY = -1;
+
+            // 💡 Immediately pick next target if more path nodes remain
+            if (bestPath != null && !bestPath.isEmpty()) {
+                AStar.Node nextNode = bestPath.remove(0);
+                targetX = nextNode.x * tileSize;
+                targetY = nextNode.y * tileSize;
             }
+        } else {
+            float vx = (dx / distance) * stepSize;
+            float vy = (dy / distance) * stepSize;
+
+            x += vx;
+            y += vy;
+        }
+
 
         // Handle shooting logic
         if (currentTime - lastShootTime >= SHOOT_DELAY) {
@@ -130,10 +141,8 @@ public class aiBot {
 
                 if (Math.abs(playerY - y) < 16) { // Check if both are at the same Y level or close enough
                     if (playerX > x) {
-                        System.out.println("SHOOTING RIGHT");
                         game.addBullet(new Bullet(x + MONSTER_WIDTH_IN_PIXELS / 2, y + MONSTER_HEIGHT_IN_PIXELS / 2, Direction.RIGHT, 1000));
                     } else if (playerX < x) {
-                        System.out.println("SHOOTING LEFT");
                         game.addBullet(new Bullet(x + MONSTER_WIDTH_IN_PIXELS / 2, y + MONSTER_HEIGHT_IN_PIXELS / 2, Direction.LEFT, 1000));
                     }
                 }
@@ -141,10 +150,8 @@ public class aiBot {
                 // Vertical shooting (same X level)
                 if (Math.abs(playerX - x) < 16) { // Check if both are at the same X level or close enough
                     if (playerY > y) {
-                        System.out.println("SHOOTING UP");
                         game.addBullet(new Bullet(x + MONSTER_WIDTH_IN_PIXELS / 2, y + MONSTER_HEIGHT_IN_PIXELS / 2, Direction.UP, 1000));
                     } else if (playerY < y) {
-                        System.out.println("SHOOTING DOWN");
                         game.addBullet(new Bullet(x + MONSTER_WIDTH_IN_PIXELS / 2, y + MONSTER_HEIGHT_IN_PIXELS / 2, Direction.DOWN, 1000));
                     }
                 }
