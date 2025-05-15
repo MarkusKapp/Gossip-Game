@@ -160,8 +160,8 @@ public class GameScreen extends ScreenAdapter {
         }
         camera.update();
         float timeStep = 1 / 60f; // 60 updates per second
-        int velocityIterations = 6; // Recommended for Box2D
-        int positionIterations = 2; // Recommended for Box2D
+        int velocityIterations = 12; // Recommended for Box2D
+        int positionIterations = 12; // Recommended for Box2D
         world.step(timeStep, velocityIterations, positionIterations);
 
         // Render everything with updated positions
