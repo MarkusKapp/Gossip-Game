@@ -36,8 +36,9 @@ public class Player {
 
     private final int id;
     private final GameInstance game;
-    private float x = 150f;
-    private float y = 150f;
+    private float x = 200f;
+    private float y = 860f;
+
     private int lives = PLAYER_LIVES_COUNT;
     private float velocityY = 0f;
     private Body body;
@@ -182,7 +183,7 @@ public class Player {
         playerState.setX(x);
         playerState.setY(y);
         playerState.setLives(lives);
-        System.out.println("X " + x + "Y " + y);
+
         return playerState;
     }
 
