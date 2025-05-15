@@ -22,6 +22,14 @@
             "scaleInDock": 1,
             "scaleInEditor": 1
         },
+        "/home/markus/IdeaProjects/iti0301-2025/assets/buttonbutton.tsx": {
+            "scaleInDock": 1,
+            "scaleInEditor": 1
+        },
+        "/home/markus/IdeaProjects/iti0301-2025/assets/buttonbutton_32x32.tsx": {
+            "scaleInDock": 1,
+            "scaleInEditor": 1
+        },
         "/home/markus/IdeaProjects/iti0301-2025/assets/hyptosis_til-art-batch-2.tsx": {
             "scaleInDock": 1,
             "scaleInEditor": 1
@@ -138,22 +146,26 @@
     "last.imagePath": "/home/markus/IdeaProjects/iti0301-2025/assets",
     "map.lastUsedFormat": "tmx",
     "openFiles": [
-        "/home/markus/IdeaProjects/iti0301-2025/assets/level 1 v1 improvement.tmx"
+        "/home/markus/IdeaProjects/iti0301-2025/assets/buttonbutton.tsx",
+        "/home/markus/IdeaProjects/iti0301-2025/assets/buttonbutton_32x32.tsx",
+        "/home/markus/IdeaProjects/iti0301-2025/assets/buttonbutton_32x32.tsx",
+        "/home/markus/IdeaProjects/iti0301-2025/assets/level 1 v1 improvement.tmx",
+        "/home/markus/IdeaProjects/iti0301-2025/assets/level 1 v1Collisions.tmx"
     ],
     "project": "",
     "recentFiles": [
+        "/home/markus/IdeaProjects/iti0301-2025/assets/buttonbutton.tsx",
+        "/home/markus/IdeaProjects/iti0301-2025/assets/buttonbutton_32x32.tsx",
+        "/home/markus/IdeaProjects/iti0301-2025/assets/level 1 v1Collisions.tmx",
         "/home/markus/IdeaProjects/iti0301-2025/assets/level 1 v1 improvement.tmx",
         "/home/markus/IdeaProjects/iti0301-2025/assets/tester_map.tmx",
         "/home/markus/IdeaProjects/iti0301-2025/assets/sheet_32x32.tsx",
-        "/home/markus/IdeaProjects/iti0301-2025/assets/level 1 v1Collisions.tmx",
         "/home/markus/IdeaProjects/iti0301-2025/assets/level 1 v1.tmx",
         "/home/markus/IdeaProjects/iti0301-2025/assets/sheet.tsx",
         "/home/markus/IdeaProjects/iti0301-2025/assets/sheet2.tsx",
         "/home/markus/IdeaProjects/iti0301-2025/assets/hyptosis_til-art-batch-2.tsx",
         "/home/markus/IdeaProjects/iti0301-2025/assets/Background.tsx",
-        "/home/markus/IdeaProjects/iti0301-2025/assets/tester_mapCollisions.tmx",
-        "/home/markus/IdeaProjects/iti0301-2025/assets/spike.tsx",
-        "/home/markus/IdeaProjects/iti0301-2025/assets/00.tsx"
+        "/home/markus/IdeaProjects/iti0301-2025/assets/tester_mapCollisions.tmx"
     ],
     "tileset.lastUsedFilter": "Tiled tileset files (*.tsx *.xml)",
     "tileset.lastUsedFormat": "tsx",
