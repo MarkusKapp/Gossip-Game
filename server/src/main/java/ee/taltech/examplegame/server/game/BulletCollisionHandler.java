@@ -28,6 +28,8 @@ import static constant.Constants.MONSTER_WIDTH_IN_PIXELS;
  */
 public class BulletCollisionHandler {
 
+    private List<Rectangle> collisions;
+
 
     /**
      * Checks for collisions between bullets and players, removes bullets that hit players or moved out of bounds.
@@ -36,12 +38,23 @@ public class BulletCollisionHandler {
      * @param players The list of players to check for collisions.
      * @return A list of remaining bullets after handling collisions.
      */
-    public List<Bullet> handleCollisions(List<Bullet> bullets, List<Player> players, Monster monster, List<aiBot> aibots) {
+    public List<Bullet> handleCollisions(List<Bullet> bullets, List<Player> players, Monster monster, List<aiBot> aibots, int[][] collisionmap) {
         List<Bullet> bulletsToBeRemoved = new ArrayList<>();
         Rectangle monsterhitbox = (monster != null) ? constructMonsterHitBox(monster) : null;
 
         for (Bullet bullet : bullets) {
             boolean hitSomething = false;
+
+            int tileX = (int)(bullet.getX() / 32f);
+            int tileY = (int)(bullet.getY() / 32f);
+            if (tileX >= 0 && tileY >= 0 && tileX < 1020 && tileY < 960) {
+                if (collisionmap[tileX][tileY] == 1) {
+                    bulletsToBeRemoved.add(bullet);
+                    Log.info("wall hit ");
+                    hitSomething = true;
+                    break;
+                }
+            }
 
             for (Player player : players) {
                 Rectangle playerhitBox = constructPlayerHitBox(player);

@@ -177,7 +177,6 @@ public class Player {
         playerState.setX(x);
         playerState.setY(y);
         playerState.setLives(lives);
-        System.out.println("X " + x + "Y " + y);
         return playerState;
     }
 
