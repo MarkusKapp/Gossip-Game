@@ -8,8 +8,12 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.Body;
 import com.badlogic.gdx.physics.box2d.BodyDef;
+import com.badlogic.gdx.physics.box2d.Contact;
+import com.badlogic.gdx.physics.box2d.ContactImpulse;
+import com.badlogic.gdx.physics.box2d.ContactListener;
 import com.badlogic.gdx.physics.box2d.Fixture;
 import com.badlogic.gdx.physics.box2d.FixtureDef;
+import com.badlogic.gdx.physics.box2d.Manifold;
 import com.badlogic.gdx.physics.box2d.PolygonShape;
 import com.badlogic.gdx.physics.box2d.World;
 import com.esotericsoftware.kryonet.Connection;
@@ -51,6 +55,7 @@ public class GameInstance extends Thread {
     private List<aiBot> aiBots = new ArrayList<>();
     private Monster monster = new Monster();
     private int[][] collisionMap;
+    private boolean buttonPressed = false;
 
     private TiledMap tiledMap;
     private MapLayer mapLayer;
@@ -78,6 +83,68 @@ public class GameInstance extends Thread {
         Log.info(String.valueOf(server.getConnections()));
         initializeMap();
         initializeWorldEdgeCollision();
+
+        // Button listener if someone jumped on it
+        world.setContactListener(new ContactListener() {
+            @Override
+            public void beginContact(Contact contact) {
+                Fixture a = contact.getFixtureA();
+                Fixture b = contact.getFixtureB();
+
+                Fixture playerFixture = null;
+                Fixture buttonFixture = null;
+
+                if ("player".equals(a.getUserData()) && "button".equals(b.getUserData())) {
+                    playerFixture = a;
+                    buttonFixture = b;
+                } else if ("player".equals(b.getUserData()) && "button".equals(a.getUserData())) {
+                    playerFixture = b;
+                    buttonFixture = a;
+                }
+
+                if (playerFixture != null && buttonFixture != null) {
+                    // Check if the player landed *on top* of the button
+                    Body playerBody = playerFixture.getBody();
+                    Body buttonBody = buttonFixture.getBody();
+
+                    float playerBottom = playerBody.getPosition().y - getHalfHeight(playerFixture);
+                    float buttonTop = buttonBody.getPosition().y + getHalfHeight(buttonFixture);
+
+                    // Allow a small threshold for collision tolerance
+                    if (Math.abs(playerBottom - buttonTop) < 5f && !buttonPressed) {
+                        buttonPressed = true;
+                        System.out.println("🎉 Button pressed by landing on top!");
+                        generateAiBots();
+
+
+
+                        // TODO: Trigger the actual effect (open door, spawn item, etc.)
+                    }
+                }
+            }
+
+            @Override
+            public void endContact(Contact contact) {
+            }
+
+            @Override
+            public void preSolve(Contact contact, Manifold oldManifold) {
+            }
+
+            @Override
+            public void postSolve(Contact contact, ContactImpulse impulse) {
+            }
+
+            private float getHalfHeight(Fixture fixture) {
+                if (fixture.getShape() instanceof PolygonShape shape) {
+                    Vector2 v = new Vector2();
+                    shape.getVertex(0, v);
+                    return Math.abs(v.y);
+                }
+                return 0;
+            }
+        });
+
     }
 
     public void initializeWorldEdgeCollision() {
@@ -105,7 +172,7 @@ public class GameInstance extends Thread {
 
         FixtureDef fdef = new FixtureDef();
         fdef.shape = shape;
-        fdef.friction = 0.8f; // Adjust ground friction
+        fdef.friction = 5f; // Adjust ground friction
         fdef.restitution = 0.1f; // Slight bounce?
 
         body.createFixture(fdef);
@@ -139,8 +206,6 @@ public class GameInstance extends Thread {
             bdef.position.set(x + width / 2 + 8, y + height / 2 + 16);
 
 
-            System.out.println(bdef.position);
-
             // 3. Create Body and Shape
             Body body = world.createBody(bdef);
             PolygonShape shape = new PolygonShape();
@@ -158,23 +223,31 @@ public class GameInstance extends Thread {
 
             // 5. Cleanup shape immediately after use
             shape.dispose();
-
-            int startX = (int)(x / tileWidth);
-            int startY = (int)(y / tileHeight);
-            int endX = (int)((x + width) / tileWidth);
-            int endY = (int)((y + height) / tileHeight);
-
-            for (int i = startX; i < endX; i++) {
-                for (int j = startY; j < endY; j++) {
-                    if (i >= 0 && j >= 0 && i < mapWidth && j < mapHeight) {
-                        collisionMap[i][j] = 1; // mark as blocked
-                    }
-                }
-            }
         }
 
-        System.out.println("Body Count");
-        System.out.println(world.getBodyCount());
+        // Button collision
+        BodyDef bDef = new BodyDef();
+        bDef.position.set(600f, 850f);  // button position
+        bDef.type = BodyDef.BodyType.StaticBody;
+
+
+        // 3. Create Body and Shape
+        Body body = world.createBody(bDef);
+        PolygonShape shape = new PolygonShape();
+        shape.setAsBox(32 / 2 + 2, 32 / 2 + 14);
+
+        // 4. Create Fixture Properly
+        FixtureDef fdef = new FixtureDef();
+        fdef.shape = shape;
+        fdef.density = 1f;
+        fdef.friction = 0.8f;
+        fdef.restitution = 0f;
+
+        Fixture fixture = body.createFixture(fdef);
+        fixture.setUserData("button"); // Existing line - keep this
+
+        // 5. Cleanup shape immediately after use
+        shape.dispose();
     }
 
     public TiledMap getMap() {
@@ -221,7 +294,7 @@ public class GameInstance extends Thread {
     @Override
     public void run() {
         boolean isGameRunning = true;
-        generateAiBots();
+
 
         while (isGameRunning) {
             gameStateHandler.incrementGameTimeIfPlayersPresent();
@@ -249,9 +322,6 @@ public class GameInstance extends Thread {
             var gameStateMessage = gameStateHandler.getGameStateMessage(players, bullets, monster, aiBots);
             // send the state of current game to all connected clients
             connections.forEach(connection -> connection.sendUDP(gameStateMessage));
-
-
-
 
             // Monster follow player
             monster.follow(players.getFirst(), players.getLast());

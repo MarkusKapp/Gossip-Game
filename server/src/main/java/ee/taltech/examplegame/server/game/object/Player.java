@@ -5,6 +5,7 @@ import com.badlogic.gdx.Input;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.Body;
 import com.badlogic.gdx.physics.box2d.BodyDef;
+import com.badlogic.gdx.physics.box2d.Fixture;
 import com.badlogic.gdx.physics.box2d.FixtureDef;
 import com.badlogic.gdx.physics.box2d.PolygonShape;
 import com.badlogic.gdx.physics.box2d.Shape;
@@ -41,8 +42,8 @@ public class Player {
 
     private final int id;
     private final GameInstance game;
-    private float x = 100f;
-    private float y = 100f;
+    private float x = 570f;
+    private float y = 850f;
     private int lives = PLAYER_LIVES_COUNT;
     private float velocityY = 0f;
     private Body body;
@@ -92,6 +93,9 @@ public class Player {
             fdef.friction = 0.0f; // Friction against other dynamic/static bodies (adjust!)
             fdef.restitution = 0f;
             body.setLinearDamping(0f);
+            Fixture fixture = body.createFixture(fdef);
+            fixture.setUserData("player");
+
 
             body.createFixture(fdef);
 
