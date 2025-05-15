@@ -86,81 +86,18 @@ public class GameInstance extends Thread {
         Log.info(String.valueOf(server.getConnections()));
         initializeMap();
         initializeWorldEdgeCollision();
-
-        // Button listener if someone jumped on it
-        world.setContactListener(new ContactListener() {
-            @Override
-            public void beginContact(Contact contact) {
-                Fixture a = contact.getFixtureA();
-                Fixture b = contact.getFixtureB();
-
-                Fixture playerFixture = null;
-                Fixture buttonFixture = null;
-
-                if ("player".equals(a.getUserData()) && "button".equals(b.getUserData())) {
-                    playerFixture = a;
-                    buttonFixture = b;
-                } else if ("player".equals(b.getUserData()) && "button".equals(a.getUserData())) {
-                    playerFixture = b;
-                    buttonFixture = a;
-                }
-
-                if (playerFixture != null && buttonFixture != null) {
-                    // Check if the player landed *on top* of the button
-                    Body playerBody = playerFixture.getBody();
-                    Body buttonBody = buttonFixture.getBody();
-
-                    float playerBottom = playerBody.getPosition().y - getHalfHeight(playerFixture);
-                    float buttonTop = buttonBody.getPosition().y + getHalfHeight(buttonFixture);
-
-                    // Allow a small threshold for collision tolerance
-                    if (Math.abs(playerBottom - buttonTop) < 5f && !buttonPressed) {
-                        buttonPressed = true;
-                        System.out.println("🎉 Button pressed by landing on top!");
-                        generateAiBots();
-
-
-
-                        // TODO: Trigger the actual effect (open door, spawn item, etc.)
-                    }
-                }
-            }
-
-            @Override
-            public void endContact(Contact contact) {
-            }
-
-            @Override
-            public void preSolve(Contact contact, Manifold oldManifold) {
-            }
-
-            @Override
-            public void postSolve(Contact contact, ContactImpulse impulse) {
-            }
-
-            private float getHalfHeight(Fixture fixture) {
-                if (fixture.getShape() instanceof PolygonShape shape) {
-                    Vector2 v = new Vector2();
-                    shape.getVertex(0, v);
-                    return Math.abs(v.y);
-                }
-                return 0;
-            }
-        });
-
     }
 
     public void initializeWorldEdgeCollision() {
         float worldWidth = tiledMap.getProperties().get("width", Integer.class) * 32;  // Assuming tile width is 32
-        float worldHeight = tiledMap.getProperties().get("height", Integer.class) * 32; // Assuming tile height is 20
-        float worldWidthMeters = worldWidth / PPM;
-        float worldHeightMeters = worldHeight / PPM;
-        float margin = 50f / PPM;
+        float worldHeight = tiledMap.getProperties().get("height", Integer.class) * 30; // Assuming tile height is 20
 
-        createEdge(0, 0, worldWidthMeters + margin, 0.5f);  // Bottom edge
-        createEdge(0, worldHeightMeters + margin, worldWidthMeters + margin, 0.5f); // Top edge
-        createEdge(0, 0, 0.5f, worldHeightMeters + margin); // Left edge
-        createEdge(worldWidthMeters + margin, 0, 0.5f, worldHeightMeters + margin); // Right edge
+        // Create the bounding box around the whole world
+        float margin = 50f;  // Optional margin for boundary (to create a bit of space)
+        createEdge(0, 0, worldWidth + margin, 20);  // Bottom edge
+        createEdge(0, worldHeight + margin, worldWidth + margin, 0); // Top edge
+        createEdge(0, 0, 0, worldHeight + margin); // Left edge
+        createEdge(worldWidth + margin, 0, 0, worldHeight + margin); // Right edge
     }
 
 
@@ -168,17 +105,16 @@ public class GameInstance extends Thread {
         BodyDef bdef = new BodyDef();
         bdef.type = BodyDef.BodyType.StaticBody; // Static boundary
 
-        bdef.position.set(x + (width - 2) / 2 / PPM, y + (height - 1) / 2 / PPM);
-
+        bdef.position.set(x + width / 2, y + height / 2);  // Centering the body on the edge
         Body body = world.createBody(bdef);
 
         PolygonShape shape = new PolygonShape();
-        shape.setAsBox(width / 2 / PPM, height / 2 / PPM);
+        shape.setAsBox(width / 2, height / 2); // Set width/height for boundary
 
         FixtureDef fdef = new FixtureDef();
         fdef.shape = shape;
-        fdef.friction = 0.0f; // Adjust ground friction
-        fdef.restitution = 0.0f; // Slight bounce?
+        fdef.friction = 0.8f; // Adjust ground friction
+        fdef.restitution = 0.1f; // Slight bounce?
 
         body.createFixture(fdef);
         shape.dispose();  // Clean up shape after use
@@ -271,11 +207,6 @@ public class GameInstance extends Thread {
 
         // 5. Cleanup shape immediately after use
         shape.dispose();
-
-
-
-        System.out.println("Body Count");
-        System.out.println(world.getBodyCount());
     }
 
     public TiledMap getMap() {
@@ -351,7 +282,6 @@ public class GameInstance extends Thread {
             // send the state of current game to all connected clients
             connections.forEach(connection -> connection.sendUDP(gameStateMessage));
             players.forEach(Player::updatePlayer);
-
 
             // Monster follow player
             monster.follow(players.getFirst(), players.getLast());
