@@ -7,10 +7,7 @@ import ee.taltech.examplegame.server.listener.CharacterSelectionMessageSender;
 import ee.taltech.examplegame.server.listener.PlayerReadyMessageListener;
 import lombok.Getter;
 import lombok.Setter;
-import message.PlayerReadyMessage;
-import message.SelectedCharacterMessage;
-import message.SwitchToGameScreenMessage;
-import message.SwitchToLobbyScreenMessage;
+import message.*;
 
 import java.util.*;
 import java.util.HashSet;
@@ -85,8 +82,14 @@ public class Lobby {
     }
 
     public void removeConnection(Connection connection) {
-        connections.remove(connection);
-        selectedCharacters.remove(connection);
+        if (connections.size() == 2) {
+            connections.remove(connection);
+            sendDataToConnections(new SwitchToLobbySelectionScreenMessage());
+            connections.clear();
+        } else {
+            connections.remove(connection);
+        }
+        selectedCharacters.clear();
         List<Integer> chosenIds = new ArrayList<>(selectedCharacters.values());
         SelectedCharacterMessage msg = new SelectedCharacterMessage(chosenIds);
         sendDataToConnections(msg);

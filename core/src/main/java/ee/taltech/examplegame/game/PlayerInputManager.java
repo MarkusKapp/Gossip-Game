@@ -2,7 +2,10 @@ package ee.taltech.examplegame.game;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
+import com.badlogic.gdx.audio.Music;
+import com.badlogic.gdx.audio.Sound;
 import ee.taltech.examplegame.network.ServerConnection;
+import ee.taltech.examplegame.screen.MusicControl;
 import message.dto.Direction;
 import message.PlayerMovementMessage;
 import message.PlayerShootingMessage;
@@ -12,6 +15,12 @@ import message.PlayerShootingMessage;
  * forwards the corresponding messages to the server.
  */
 public class PlayerInputManager {
+    private static final float SHOOT_SOUND_COOLDOWN = 0.3f; // seconds
+    private float timeSinceLastShot = 0f;
+    Sound explosionSound = Gdx.audio.newSound(Gdx.files.internal("shooting_vfx3.mp3"));
+    Sound jumpSound = Gdx.audio.newSound(Gdx.files.internal("jump_sfx.mp3"));
+    private long explosionSoundId = -1;
+
 
     public void handleMovementInput() {
         var movementMessage = new PlayerMovementMessage();
@@ -36,18 +45,39 @@ public class PlayerInputManager {
             .sendUDP(movementMessage);  // UDP, because nothing bad happens when some messages don't reach the server
     }
 
-    public void handleShootingInput() {
+    public void handleShootingInput(float delta) {
         var shootingMessage = new PlayerShootingMessage();
+        Direction direction = null;
+        timeSinceLastShot += delta;
 
         // detect key presses and send shooting message to the server
         if (Gdx.input.isKeyPressed(com.badlogic.gdx.Input.Keys.LEFT)) {
-            shootingMessage.setDirection(Direction.LEFT);
+            direction = Direction.LEFT;
         } else if (Gdx.input.isKeyPressed(com.badlogic.gdx.Input.Keys.RIGHT)) {
-            shootingMessage.setDirection(Direction.RIGHT);
+            direction = Direction.RIGHT;
         } else if (Gdx.input.isKeyPressed(com.badlogic.gdx.Input.Keys.UP)) {
-            shootingMessage.setDirection(Direction.UP);
+            direction = Direction.UP;
         } else if (Gdx.input.isKeyPressed(com.badlogic.gdx.Input.Keys.DOWN)) {
-            shootingMessage.setDirection(Direction.DOWN);
+            direction = Direction.DOWN;
+        }
+        if (Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) {
+            MusicControl.getInstance().playSound(jumpSound, 1f);
+
+        }
+
+        if (direction != null) {
+            shootingMessage.setDirection(direction);
+
+            if (timeSinceLastShot >= SHOOT_SOUND_COOLDOWN) {
+                // Stop previous instance if still playing
+                if (explosionSoundId != -1) {
+                    explosionSound.stop(explosionSoundId);
+                }
+
+                // Play new sound and save its ID
+                MusicControl.getInstance().playSound(explosionSound, 1f);
+                timeSinceLastShot = 0f;
+            }
         }
 
         // don't send anything if player is not shooting
@@ -58,5 +88,10 @@ public class PlayerInputManager {
             .getInstance()
             .getClient()
             .sendUDP(shootingMessage);
+    }
+    public void dispose() {
+        if (explosionSound != null) {
+            explosionSound.dispose();
+        }
     }
 }
