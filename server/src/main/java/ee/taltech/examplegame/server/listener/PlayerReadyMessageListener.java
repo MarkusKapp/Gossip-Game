@@ -20,7 +20,7 @@ public class PlayerReadyMessageListener extends Listener {
         super.received(connection, object);
         if (object instanceof PlayerReadyMessage msg) {
             lobby.addReadyConnection(connection);
-            if (lobby.getPlayersReady().size() >= 1) {
+            if (lobby.getPlayersReady().size() >= 2) {
                 lobby.startGame();
             }
         }

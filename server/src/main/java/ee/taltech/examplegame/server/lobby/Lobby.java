@@ -35,7 +35,7 @@ public class Lobby {
     }
 
     public void startGame() {
-        if (selectedCharacters.size() == 1) {
+        if (selectedCharacters.size() == 2) {
             game = new GameInstance(this, selectedCharacters);
             game.start();
             sendDataToConnections(new SwitchToGameScreenMessage());
@@ -76,7 +76,7 @@ public class Lobby {
         connections.add(connection);
         connection.addListener(new PlayerReadyMessageListener(this));
 
-        if (connections.size() == 1) {
+        if (connections.size() == 2) {
             sendDataToConnections(new SwitchToLobbyScreenMessage());
         }
     }
