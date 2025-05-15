@@ -12,7 +12,7 @@ import ee.taltech.examplegame.Main;
 public class Lwjgl3Launcher {
     // This 'public static void main' starts the client, running all content in the 'core' package.
     public static void main(String[] args) {
-        if (StartupHelper.startNewJvmIfRequired()) return; // This handles macOS support and helps on Windows.
+        if (StartupHelper.startNewJvmIfRequired()) return; // This handles macOS support and heaalps on Windows.
         createApplication();
     }
 
@@ -24,7 +24,7 @@ public class Lwjgl3Launcher {
         Lwjgl3ApplicationConfiguration configuration = new Lwjgl3ApplicationConfiguration();
         configuration.setTitle("example-game");
         //// Vsync limits the frames per second to what your hardware can display, and helps eliminate
-        //// screen tearing. This setting doesn't always work on Linux, so the line after is a safeguard.
+        //// screen tearing. This setting doesn't always work on Linux, so the line after is a safeguard.a
         configuration.useVsync(true);
         //// Limits FPS to the refresh rate of the currently active monitor, plus 1 to try to match fractional
         //// refresh rates. The Vsync setting above should limit the actual FPS to match the monitor.

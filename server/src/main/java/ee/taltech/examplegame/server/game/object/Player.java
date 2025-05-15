@@ -87,6 +87,9 @@ public class Player {
 //            fdef.friction = 0.0f; // Friction against other dynamic/static bodies (adjust!)
 //            fdef.restitution = 0f;
 //            body.setLinearDamping(0f);
+            Fixture fixture = body.createFixture(fdef);
+            fixture.setUserData("player");
+
 
             body.createFixture(fdef);
 
@@ -179,6 +182,7 @@ public class Player {
         playerState.setX(x);
         playerState.setY(y);
         playerState.setLives(lives);
+
         return playerState;
     }
 
