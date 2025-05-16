@@ -189,7 +189,6 @@ public class Player {
 
     public void decreaseLives() {
         if (lives > 0) {
-            setLives(getLives() - 1);
         }
     }
 
