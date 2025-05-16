@@ -125,7 +125,7 @@ public class GameInstance extends Thread {
         int tileWidth = tiledMap.getProperties().get("tilewidth", Integer.class);
         int tileHeight = tiledMap.getProperties().get("tileheight", Integer.class);
 
-        collisionMap = new int[mapWidth][mapHeight];
+        collisionMap = new int[mapHeight][mapWidth];
 
         for (MapObject tileObject : mapLayer.getObjects().getByType(MapObject.class)) {
 
@@ -167,18 +167,22 @@ public class GameInstance extends Thread {
             shape.dispose();
 
             // Mark collision map areas as blocked based on tile position
-            int startX = (int) (x * PPM / tileWidth);  // Convert back to tile indices
-            int startY = (int) (y * PPM / tileHeight);
-            int endX = (int) ((x + width) * PPM / tileWidth);
-            int endY = (int) ((y + height) * PPM / tileHeight);
+            int startX = (int)Math.floor(x * PPM / tileWidth);
+            int startY = (int)Math.floor(y * PPM / tileHeight);
+            int endX = (int)Math.ceil((x * PPM + width * PPM) / tileWidth);
+            int endY = (int)Math.ceil((y * PPM + height * PPM) / tileHeight);
+
+            endX = Math.min(endX, mapWidth);
+            endY = Math.min(endY, mapHeight);
 
             for (int i = startX; i < endX; i++) {
                 for (int j = startY; j < endY; j++) {
-                    if (i >= 0 && j >= 0 && i < mapWidth && j < mapHeight) {
-                        collisionMap[i][j] = 1; // Mark as blocked
+                    if (i >= 0 && j >= 0) {
+                        collisionMap[j][i] = 1; // Assuming [y][x]
                     }
                 }
             }
+
         }
 
         System.out.println("Body Count");
@@ -235,16 +239,16 @@ public class GameInstance extends Thread {
             gameStateHandler.incrementGameTimeIfPlayersPresent();
 
             // Safely get all bot states
-            aiBots.forEach(aiBot::update);
+            aiBots.forEach(aiBot::moveThread);
 
             // update bullets, check for collisions and remove out of bounds bullets
             bullets.forEach(Bullet::update);
-            bullets = collisionHandler.handleCollisions(bullets, players, monster, aiBots);
+            bullets = collisionHandler.handleCollisions(bullets, players, aiBots);
 
 
 
             //Monster damage do
-            collisionHandler.monsterDamage(players, monster);
+            // collisionHandler.monsterDamage(players, monster);
             //players.forEach(Player::applyGravitation);
 
 

@@ -94,7 +94,9 @@ public class aiBot {
                 bestPath = potentialPath;
             }
         }
-        System.out.println(bestPath.size() + "bestpath size");
+        if (bestPath != null) {
+            System.out.println(bestPath.size() + "bestpath size");
+        }
 
         if ((targetX == -1 && targetY == -1) && bestPath != null && !bestPath.isEmpty()) {
             AStar.Node node = bestPath.remove(0);
