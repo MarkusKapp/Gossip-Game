@@ -19,7 +19,7 @@ public class AStar {
     private final int maxX;
     private final int maxY;
     private final int[][] grid;
-    private final int[][] neighbours = {{-1, 0}, {0, -1}, {1, 0}, {0, 1}};
+    private final int[][] neighbours = {{1, 0}, {0, 1}, {-1, 0}, {0, -1}};
 
     /**
      * Instantiates a new A star.
