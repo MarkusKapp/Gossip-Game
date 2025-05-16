@@ -41,5 +41,5 @@ public class Constants {
 
     public static final float MOVE_RIGHT = 6f;
     public static final float MOVE_LEFT = -6f;
-    public static final float JUMP = 6f;
+    public static final float JUMP = 5f;
 }

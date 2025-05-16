@@ -19,14 +19,18 @@ import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.utils.viewport.StretchViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.esotericsoftware.kryonet.Client;
+import com.esotericsoftware.kryonet.Connection;
+import com.esotericsoftware.kryonet.Listener;
 import ee.taltech.examplegame.game.Arena;
 import ee.taltech.examplegame.game.GameStateManager;
 import ee.taltech.examplegame.game.Player;
 import ee.taltech.examplegame.game.PlayerInputManager;
 import ee.taltech.examplegame.game.WorldContactListener;
+import ee.taltech.examplegame.network.ServerConnection;
 import ee.taltech.examplegame.screen.overlay.Hud;
 import message.GameStateMessage;
 import message.LobbyLeaveMessage;
+import message.PlaySoundMessage;
 import message.PlayerShootingMessage;
 import message.dto.Direction;
 
@@ -103,6 +107,19 @@ public class GameScreen extends ScreenAdapter {
         //Physics
 
         this.b2dr = new Box2DDebugRenderer();
+
+        // button sound player
+        ServerConnection.getClient().addListener(new Listener() {
+            @Override
+            public void received(Connection connection, Object object) {
+                if (object instanceof PlaySoundMessage) {
+                    PlaySoundMessage msg = (PlaySoundMessage) object;
+                    // Play the sound on client side
+                    MusicControl.getInstance().playSoundById(msg.soundId);
+                }
+                // handle other messages here...
+            }
+        });
 
     }
 

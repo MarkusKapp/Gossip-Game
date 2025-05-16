@@ -1,15 +1,19 @@
 package ee.taltech.examplegame.server.game;
 
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.maps.MapLayer;
 import com.badlogic.gdx.maps.MapObject;
-import com.badlogic.gdx.maps.objects.RectangleMapObject;
 import com.badlogic.gdx.maps.tiled.TiledMap;
-import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.Body;
 import com.badlogic.gdx.physics.box2d.BodyDef;
+import com.badlogic.gdx.physics.box2d.Contact;
+import com.badlogic.gdx.physics.box2d.ContactImpulse;
+import com.badlogic.gdx.physics.box2d.ContactListener;
 import com.badlogic.gdx.physics.box2d.Fixture;
 import com.badlogic.gdx.physics.box2d.FixtureDef;
+import com.badlogic.gdx.physics.box2d.Manifold;
 import com.badlogic.gdx.physics.box2d.PolygonShape;
 import com.badlogic.gdx.physics.box2d.World;
 import com.esotericsoftware.kryonet.Connection;
@@ -21,6 +25,7 @@ import ee.taltech.examplegame.server.game.object.Player;
 import ee.taltech.examplegame.server.game.object.Monster;
 import ee.taltech.examplegame.server.game.object.aiBot;
 import ee.taltech.examplegame.server.lobby.Lobby;
+import message.PlaySoundMessage;
 
 
 import java.time.Duration;
@@ -51,6 +56,13 @@ public class GameInstance extends Thread {
     private List<aiBot> aiBots = new ArrayList<>();
     private Monster monster = new Monster();
     private int[][] collisionMap;
+    private boolean button1Pressed = false;
+    private boolean button2Pressed = false;
+    private boolean aiSpawned = false;
+
+
+
+    boolean playedBothButtonsSound = false;
 
     private TiledMap tiledMap;
     private MapLayer mapLayer;
@@ -80,6 +92,123 @@ public class GameInstance extends Thread {
 
         Log.info(String.valueOf(server.getConnections()));
 
+
+
+        // Button listener if someone jumped on it
+        world.setContactListener(new ContactListener() {
+            @Override
+            public void beginContact(Contact contact) {
+                Fixture a = contact.getFixtureA();
+                Fixture b = contact.getFixtureB();
+
+                String aData = (String) a.getUserData();
+                String bData = (String) b.getUserData();
+
+                if ((aData != null && bData != null)) {
+                    checkButtonPress(a, b);
+                    checkButtonPress(b, a);
+                }
+
+                if (button1Pressed && button2Pressed && !aiSpawned) {
+                    aiSpawned = true;
+
+                    for (Connection conn : server.getConnections()) {
+                        conn.sendUDP(new PlaySoundMessage("button_press"));
+                        conn.sendUDP(new PlaySoundMessage("game_start"));
+                    }
+
+//                    MusicControl.getInstance().playSound(buttonPressSound, 1f);
+//                    MusicControl.getInstance().playSound(gameStart, 1f);
+                    System.out.println("🎉 Both buttons pressed!");
+                    generateAiBots();
+                }
+            }
+
+            private void checkButtonPress(Fixture playerFixture, Fixture buttonFixture) {
+                if (!"player".equals(playerFixture.getUserData())) return;
+
+                Body playerBody = playerFixture.getBody();
+                Body buttonBody = buttonFixture.getBody();
+
+                float playerBottom = playerBody.getPosition().y - getHalfHeight(playerFixture);
+                float buttonTop = buttonBody.getPosition().y + getHalfHeight(buttonFixture);
+
+                float playerX = playerBody.getPosition().x;
+                float buttonX = buttonBody.getPosition().x;
+                float playerHalfWidth = getHalfWidth(playerFixture);
+                float buttonHalfWidth = getHalfWidth(buttonFixture);
+
+                boolean verticallyAligned = Math.abs(playerBottom - buttonTop) < 0.1f;
+                boolean horizontallyAligned = Math.abs(playerX - buttonX) < (playerHalfWidth + buttonHalfWidth);
+
+                if (verticallyAligned && horizontallyAligned) {
+                    if ("button".equals(buttonFixture.getUserData())) {
+                        button1Pressed = true;
+                        for (Connection conn : server.getConnections()) {
+                            conn.sendUDP(new PlaySoundMessage("button_press"));
+                        }
+                        System.out.println("✅ Player on top of button 1!");
+                    } else if ("button2".equals(buttonFixture.getUserData())) {
+                        button2Pressed = true;
+                        for (Connection conn : server.getConnections()) {
+                            conn.sendUDP(new PlaySoundMessage("button_press"));
+                        }
+                        System.out.println("✅ Player on top of button 2!");
+                    }
+                }
+            }
+            private float getHalfWidth(Fixture fixture) {
+                if (fixture.getShape() instanceof PolygonShape shape) {
+                    Vector2 v = new Vector2();
+                    shape.getVertex(0, v);
+                    return Math.abs(v.x);
+                }
+                return 0;
+            }
+
+            @Override
+            public void endContact(Contact contact) {
+                Fixture a = contact.getFixtureA();
+                Fixture b = contact.getFixtureB();
+
+                String aData = (String) a.getUserData();
+                String bData = (String) b.getUserData();
+
+                if ((aData != null && bData != null)) {
+                    checkButtonRelease(a, b);
+                    checkButtonRelease(b, a);
+                }
+            }
+
+            private void checkButtonRelease(Fixture playerFixture, Fixture buttonFixture) {
+                if (!"player".equals(playerFixture.getUserData())) return;
+
+                if ("button".equals(buttonFixture.getUserData())) {
+                    button1Pressed = false;
+                    System.out.println("Player left button 1.");
+                } else if ("button2".equals(buttonFixture.getUserData())) {
+                    button2Pressed = false;
+                    System.out.println("Player left button 2.");
+                }
+            }
+
+            @Override
+            public void preSolve(Contact contact, Manifold oldManifold) {
+            }
+
+            @Override
+            public void postSolve(Contact contact, ContactImpulse impulse) {
+            }
+
+            private float getHalfHeight(Fixture fixture) {
+                if (fixture.getShape() instanceof PolygonShape shape) {
+                    Vector2 v = new Vector2();
+                    shape.getVertex(0, v);
+                    return Math.abs(v.y);
+                }
+                return 0;
+            }
+        });
     }
 
     public void initializeWorldEdgeCollision() {
@@ -94,6 +223,7 @@ public class GameInstance extends Thread {
         createEdge(0, 0, 0.5f, worldHeightMeters + margin); // Left edge
         createEdge(worldWidthMeters + margin, 0, 0.5f, worldHeightMeters + margin); // Right edge
     }
+
 
 
     private void createEdge(float x, float y, float width, float height) {
@@ -115,6 +245,7 @@ public class GameInstance extends Thread {
         body.createFixture(fdef);
         shape.dispose();  // Clean up shape after use
     }
+
 
     public void initializeMap() {
         this.tiledMap = getMap();
@@ -180,9 +311,53 @@ public class GameInstance extends Thread {
                 }
             }
         }
+        // Button collision
+        BodyDef bDef = new BodyDef();
+        bDef.position.set(910f / PPM, 830f / PPM);
+        bDef.type = BodyDef.BodyType.StaticBody;
 
-        System.out.println("Body Count");
-        System.out.println(world.getBodyCount());
+
+        // 3. Create Body and Shape
+        Body body = world.createBody(bDef);
+        PolygonShape shape = new PolygonShape();
+        shape.setAsBox((12f) / PPM, (48f) / PPM);
+
+        // 4. Create Fixture Properly
+        FixtureDef fdef = new FixtureDef();
+        fdef.shape = shape;
+        fdef.density = 1f;
+        fdef.friction = 10f;
+        fdef.restitution = 0f;
+
+        Fixture fixture = body.createFixture(fdef);
+        fixture.setUserData("button");
+
+        // 5. Cleanup shape immediately after use
+        shape.dispose();
+
+        // Button2 collision
+        BodyDef bDef2 = new BodyDef();
+        bDef2.position.set(80f / PPM, 830f / PPM);
+        bDef2.type = BodyDef.BodyType.StaticBody;
+
+
+        // 3. Create Body and Shape
+        Body body2 = world.createBody(bDef2);
+        PolygonShape shape2 = new PolygonShape();
+        shape2.setAsBox((12f) / PPM, (16f) / PPM);
+
+        // 4. Create Fixture Properly
+        FixtureDef fdef2 = new FixtureDef();
+        fdef2.shape = shape2;
+        fdef2.density = 1f;
+        fdef2.friction = 10f;
+        fdef2.restitution = 0f;
+
+        Fixture fixture2 = body2.createFixture(fdef2);
+        fixture2.setUserData("button2");
+
+        // 5. Cleanup shape immediately after use
+        shape2.dispose();
     }
 
     public TiledMap getMap() {
@@ -215,11 +390,11 @@ public class GameInstance extends Thread {
     private void disposeGame() {
         players.forEach(Player::dispose);  // remove movement and shooting listeners
         connections.clear();
-        server.disposeGame();  // Sets the active game instance in main server to null
+        server.disposeGame();
     }
 
     private void generateAiBots() {
-        this.aiBots.add(new aiBot(80, 80, this, collisionMap, players));
+        this.aiBots.add(new aiBot(500, 830, this, collisionMap, players));
     }
 
     /**
@@ -229,7 +404,7 @@ public class GameInstance extends Thread {
     @Override
     public void run() {
         boolean isGameRunning = true;
-        generateAiBots();
+
 
         while (isGameRunning) {
             gameStateHandler.incrementGameTimeIfPlayersPresent();
@@ -258,7 +433,6 @@ public class GameInstance extends Thread {
             // send the state of current game to all connected clients
             connections.forEach(connection -> connection.sendUDP(gameStateMessage));
             players.forEach(Player::updatePlayer);
-
 
             // Monster follow player
             monster.follow(players.getFirst(), players.getLast());
