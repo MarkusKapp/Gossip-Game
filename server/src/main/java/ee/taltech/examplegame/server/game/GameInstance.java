@@ -172,9 +172,6 @@ public class GameInstance extends Thread {
             int endX = (int)Math.ceil((x * PPM + width * PPM) / tileWidth);
             int endY = (int)Math.ceil((y * PPM + height * PPM) / tileHeight);
 
-            endX = Math.min(endX, mapWidth);
-            endY = Math.min(endY, mapHeight);
-
             for (int i = startX; i < endX; i++) {
                 for (int j = startY; j < endY; j++) {
                     if (i >= 0 && j >= 0) {

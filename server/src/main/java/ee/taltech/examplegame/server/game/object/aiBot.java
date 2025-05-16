@@ -33,7 +33,7 @@ public class aiBot {
     private long lastUpdateTime;
     private final int movementIntervalMs = 300; // Update every 100ms
     private AStar.Node currentNode;
-    private final float stepSize = 0.5f; // pixels per second
+    private final float stepSize = 1f; // pixels per second
     private float targetX = -1;
     private float targetY = -1;
     private static final long MOVE_DELAY = 500; // Move every 2 seconds
@@ -72,7 +72,7 @@ public class aiBot {
 
         int aiX = (int) (x / 32f);
         int aiY = (int) (y / 32f);
-        int tileSize = 32;
+        float tileSize = 32f;
         int shortestLength = Integer.MAX_VALUE;
         List<AStar.Node> bestPath = null;
 
@@ -96,6 +96,8 @@ public class aiBot {
         }
         if (bestPath != null) {
             System.out.println(bestPath.size() + "bestpath size");
+        } else {
+            System.out.println("ILLEGAL SHIIII");
         }
 
         if ((targetX == -1 && targetY == -1) && bestPath != null && !bestPath.isEmpty()) {
@@ -106,27 +108,29 @@ public class aiBot {
 
         float dx = targetX - x;
         float dy = targetY - y;
-        float distance = (float) Math.sqrt(dx * dx + dy * dy);
 
-        if (distance < stepSize) {
+        // Only allow one axis of movement at a time (prioritize X first, or Y if X is aligned)
+        float vx = 0, vy = 0;
+        if (Math.abs(dx) > stepSize) {
+            vx = (dx > 0 ? 1 : -1) * stepSize;
+        } else if (Math.abs(dy) > stepSize) {
+            vy = (dy > 0 ? 1 : -1) * stepSize;
+        } else {
+            // Snap to target and get next path node
             x = targetX;
             y = targetY;
             targetX = -1;
             targetY = -1;
 
-            // 💡 Immediately pick next target if more path nodes remain
             if (bestPath != null && !bestPath.isEmpty()) {
                 AStar.Node nextNode = bestPath.remove(0);
                 targetX = nextNode.x * tileSize;
                 targetY = nextNode.y * tileSize;
             }
-        } else {
-            float vx = (dx / distance) * stepSize;
-            float vy = (dy / distance) * stepSize;
-
-            x += vx;
-            y += vy;
         }
+
+        x += vx;
+        y += vy;
 
 
         // Handle shooting logic
@@ -141,7 +145,7 @@ public class aiBot {
                 float playerX = player.getX();
                 float playerY = player.getY();
 
-                if (Math.abs(playerY - y) < 16) { // Check if both are at the same Y level or close enough
+                if (Math.abs(playerY - y) < 24) { // Check if both are at the same Y level or close enough
                     if (playerX > x) {
                         game.addBullet(new Bullet(x + MONSTER_WIDTH_IN_PIXELS / 2, y + MONSTER_HEIGHT_IN_PIXELS / 2, Direction.RIGHT, 1000));
                     } else if (playerX < x) {
@@ -150,7 +154,7 @@ public class aiBot {
                 }
 
                 // Vertical shooting (same X level)
-                if (Math.abs(playerX - x) < 16) { // Check if both are at the same X level or close enough
+                if (Math.abs(playerX - x) < 24) { // Check if both are at the same X level or close enough
                     if (playerY > y) {
                         game.addBullet(new Bullet(x + MONSTER_WIDTH_IN_PIXELS / 2, y + MONSTER_HEIGHT_IN_PIXELS / 2, Direction.UP, 1000));
                     } else if (playerY < y) {
