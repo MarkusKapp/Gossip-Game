@@ -4,18 +4,18 @@ import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.ScreenAdapter;
+import com.badlogic.gdx.audio.Music;
+import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import com.badlogic.gdx.maps.MapObject;
 import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.maps.tiled.TmxMapLoader;
-import com.badlogic.gdx.maps.tiled.objects.TiledMapTileMapObject;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.Box2DDebugRenderer;
 import com.badlogic.gdx.physics.box2d.World;
+import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.utils.viewport.StretchViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.esotericsoftware.kryonet.Client;
@@ -24,10 +24,11 @@ import ee.taltech.examplegame.game.GameStateManager;
 import ee.taltech.examplegame.game.Player;
 import ee.taltech.examplegame.game.PlayerInputManager;
 import ee.taltech.examplegame.game.WorldContactListener;
-import ee.taltech.examplegame.network.ServerConnection;
 import ee.taltech.examplegame.screen.overlay.Hud;
 import message.GameStateMessage;
 import message.LobbyLeaveMessage;
+import message.PlayerShootingMessage;
+import message.dto.Direction;
 
 import static constant.Constants.ARENA_UPPER_BOUND_X;
 import static constant.Constants.ARENA_UPPER_BOUND_Y;
@@ -61,16 +62,24 @@ public class GameScreen extends ScreenAdapter {
     private final Client client;
     private Player localPlayer;
 
+    private Stage stage;
+
     // Camera smoothing variables
     private static final float CAMERA_LERP_FACTOR = 0.1f; // Adjust this value (0.1 = 10% movement per frame)
     private static final float PLAYER_CAMERA_OFFSET_X = 16f;
     private static final float PLAYER_CAMERA_OFFSET_Y = 16f;
 
+
     public GameScreen(Game game, Client client) {
+
         this.game = game;
         this.client = client;
         gameStateManager = new GameStateManager();
         playerInputManager = new PlayerInputManager();
+
+        MusicControl musicControl = MusicControl.getInstance();
+        musicControl.playMusic(Gdx.audio.newMusic(Gdx.files.internal("balada.mp3")));
+        musicControl.setMusicLooping(true);
 
         spriteBatch = new SpriteBatch();  // where all the content is rendered
         world = new World(new Vector2(0, -10), true); //GRAVITY
@@ -84,12 +93,12 @@ public class GameScreen extends ScreenAdapter {
 
         camera = new OrthographicCamera();
         camera.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
-        viewport = new StretchViewport(1000, 500, camera);
+        viewport = new StretchViewport(1000, 600, camera);
         this.mapLoader = new TmxMapLoader();
         this.map = mapLoader.load("level 1 v1 improvement.tmx");
         this.renderer = new OrthogonalTiledMapRenderer(map, 1);
-
-
+        stage = new Stage(viewport, spriteBatch);
+        Gdx.input.setInputProcessor(stage); // So it receives input
 
         //Physics
 
@@ -111,13 +120,13 @@ public class GameScreen extends ScreenAdapter {
 //
 
         playerInputManager.handleMovementInput(); // send player movement info to server
-        playerInputManager.handleShootingInput(); // send player shooting info to server
+        playerInputManager.handleShootingInput(delta); // send player shooting info to server
         handleScreenNavigation(game); // ESC - navigate back to Title screen
 //
 
         // Handle input and update game state first
         playerInputManager.handleMovementInput();
-        playerInputManager.handleShootingInput();
+        playerInputManager.handleShootingInput(delta);
         handleScreenNavigation(game);
 
         // Get current game state and update arena
@@ -151,8 +160,8 @@ public class GameScreen extends ScreenAdapter {
         }
         camera.update();
         float timeStep = 1 / 60f; // 60 updates per second
-        int velocityIterations = 6; // Recommended for Box2D
-        int positionIterations = 2; // Recommended for Box2D
+        int velocityIterations = 12; // Recommended for Box2D
+        int positionIterations = 12; // Recommended for Box2D
         world.step(timeStep, velocityIterations, positionIterations);
 
         // Render everything with updated positions
@@ -171,7 +180,10 @@ public class GameScreen extends ScreenAdapter {
 
 
         hud.render();
+        stage.act(delta);
+        stage.draw();
     }
+
 
     /**
      * Kaamera näitab nüüd ainult arenat (ei näita väljaspoolt)
@@ -200,8 +212,13 @@ public class GameScreen extends ScreenAdapter {
     private void handleScreenNavigation(Game game) {
         // navigate to TitleScreen
         if (Gdx.input.isKeyPressed(Input.Keys.ESCAPE)) {
-            game.setScreen(new TitleScreen(game, client));
-            ServerConnection.getInstance().getClient().sendTCP(new LobbyLeaveMessage());
+            SettingsPopupInGame.openSettingsPopupInGame(stage, game, client);
         }
     }
+    @Override
+    public void dispose() {
+        playerInputManager.dispose();
+        // also dispose spriteBatch, world, etc. if needed
+    }
+
 }

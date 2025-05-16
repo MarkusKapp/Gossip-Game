@@ -37,5 +37,6 @@ public class KryoHelper {
         kryo.register(message.PlayerReadyMessage.class);
         kryo.register(message.SwitchToGameScreenMessage.class);
         kryo.register(message.SwitchToLobbyScreenMessage.class);
+        kryo.register(message.SwitchToLobbySelectionScreenMessage.class);
     }
 }

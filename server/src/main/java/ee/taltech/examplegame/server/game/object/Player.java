@@ -18,13 +18,7 @@ import lombok.Setter;
 import message.dto.Direction;
 import message.dto.PlayerState;
 
-import static constant.Constants.ARENA_LOWER_BOUND_X;
-import static constant.Constants.ARENA_LOWER_BOUND_Y;
-import static constant.Constants.ARENA_UPPER_BOUND_X;
-import static constant.Constants.ARENA_UPPER_BOUND_Y;
-import static constant.Constants.PLAYER_HEIGHT_IN_PIXELS;
-import static constant.Constants.PLAYER_LIVES_COUNT;
-import static constant.Constants.PLAYER_WIDTH_IN_PIXELS;
+import static constant.Constants.*;
 
 /**
  * Server-side representation of a player in the game. This class listens for player movements or shooting actions
@@ -33,7 +27,7 @@ import static constant.Constants.PLAYER_WIDTH_IN_PIXELS;
 @Getter
 @Setter
 public class Player {
-    private static final float PPM = 100f;
+    private static final float PPM = 32f;
     private final Connection connection;
     // Keep track of listener objects for each player connection, so they can be disposed when the game ends
     private final PlayerMovementListener movementListener = new PlayerMovementListener(this);
@@ -41,8 +35,8 @@ public class Player {
 
     private final int id;
     private final GameInstance game;
-    private float x = 100f;
-    private float y = 100f;
+    private float x = 150f;
+    private float y = 150f;
     private int lives = PLAYER_LIVES_COUNT;
     private float velocityY = 0f;
     private Body body;
@@ -59,6 +53,7 @@ public class Player {
      * @param game Game instance that this player is a part of.
      */
     public Player(Connection connection, GameInstance game, Integer playerNumber, World world) {
+        createBody(world);
         this.connection = connection;
         this.playerNumber = playerNumber;
         this.id = connection.getID();
@@ -66,7 +61,6 @@ public class Player {
         this.connection.addListener(movementListener);
         this.connection.addListener(shootingListener);
         this.world = world;
-        createBody(world);
     }
 
     public void createBody(World world) {
@@ -74,24 +68,21 @@ public class Player {
         // Create the body in the world
         if (body == null) {
             BodyDef bdef = new BodyDef();
-            bdef.position.set(x, y);
             bdef.type = BodyDef.BodyType.DynamicBody;
+            bdef.position.set(x / PPM, y / PPM);
             body = world.createBody(bdef);
 
             // Define shape and fixture
             PolygonShape shape = new PolygonShape();
             shape.setAsBox(
-                (PLAYER_WIDTH_IN_PIXELS) / PPM,
-                (PLAYER_HEIGHT_IN_PIXELS) / PPM
+                (PLAYER_WIDTH_IN_PIXELS / 2) / PPM,
+                (PLAYER_HEIGHT_IN_PIXELS / 2) / PPM
             );
 
             FixtureDef fdef = new FixtureDef();
             // Add collision filtering
             fdef.shape = shape;
-            fdef.density = 1.0f;  // Adjust for desired mass
-            fdef.friction = 0.0f; // Friction against other dynamic/static bodies (adjust!)
-            fdef.restitution = 0f;
-            body.setLinearDamping(0f);
+            fdef.friction = 0;
 
             body.createFixture(fdef);
 
@@ -101,17 +92,16 @@ public class Player {
 
     public void updatePlayer() {
         if (body != null) {
-            x = body.getPosition().x;
-            y = body.getPosition().y;
+            x = body.getPosition().x * PPM;
+            y = body.getPosition().y * PPM;
             float verticalVelocity = body.getLinearVelocity().y;
             isGrounded = (verticalVelocity > -0.2f && verticalVelocity < 0.2f);
 
             enforceArenaBounds();
+
+            move(null);
         }
     }
-
-
-
 
     /**
      * Moves the player in the specified direction within the arena bounds.
@@ -119,31 +109,21 @@ public class Player {
      * @param direction The direction in which the player moves.
      */
     public void move(Direction direction) {
-        if (direction == null) return;
+        if (direction == null) {
+            body.setLinearVelocity(0, body.getLinearVelocity().y);
+            return;
+        }
 
-//        switch (direction) {
-//            case UP:
-//                jump();
-//                break;
-//            case LEFT:
-//                body.applyLinearImpulse(new Vector2(-10f, 0), body.getWorldCenter(), true);
-//                break;
-//            case RIGHT:
-//                body.applyLinearImpulse(new Vector2(10f, 0), body.getWorldCenter(), true);
-//                break;
-//        }
         if (direction == Direction.UP) {
-            body.applyLinearImpulse(new Vector2(0, 50f), body.getWorldCenter(), true);
+            body.applyLinearImpulse(new Vector2(0, JUMP), body.getWorldCenter(), true);
+        } else if (direction == Direction.RIGHT && body.getLinearVelocity().x <= MOVE_RIGHT) {
+            body.setLinearVelocity(MOVE_RIGHT, body.getLinearVelocity().y);
         }
-
-        else if (direction == Direction.RIGHT && body.getLinearVelocity().x <= 50) {
-            body.setLinearVelocity(new Vector2(50f, 0));
-        }
-        else if (direction == Direction.LEFT && body.getLinearVelocity().x >= -50) {
-            body.setLinearVelocity(new Vector2(-50f, 0));
+        else if (direction == Direction.LEFT && body.getLinearVelocity().x >= MOVE_LEFT) {
+            body.setLinearVelocity(MOVE_LEFT, body.getLinearVelocity().y);
         }
         else {
-            body.applyLinearImpulse(new Vector2(0, 0), body.getWorldCenter(), true);
+            body.setLinearVelocity(0, body.getLinearVelocity().y);
         }
     }
 
@@ -151,21 +131,40 @@ public class Player {
      * Jump.
      */
     public void jump() {
-        body.applyLinearImpulse(new Vector2(0, 5f), body.getPosition(), true);
-//        if (isGrounded) {
-//            // Apply jump impulse
-//
-//            // Set isGrounded to false as the player is now in the air
-//            isGrounded = false;
-//        }
+        if (isGrounded) {
+            // Apply jump impulse
+            body.applyLinearImpulse(new Vector2(0, JUMP), body.getWorldCenter(), true);
+
+            // Set isGrounded to false as the player is now in the air
+            isGrounded = false;
+        }
     }
 
     /**
      * Ensures the player stays within the arena bounds.
      */
     private void enforceArenaBounds() {
-        body.getPosition().x = Math.max(ARENA_LOWER_BOUND_X, Math.min(body.getPosition().x, ARENA_UPPER_BOUND_X - PLAYER_WIDTH_IN_PIXELS));
-        body.getPosition().y = Math.max(ARENA_LOWER_BOUND_Y, Math.min(body.getPosition().y, ARENA_UPPER_BOUND_Y - PLAYER_HEIGHT_IN_PIXELS));
+
+
+        float minX = ARENA_LOWER_BOUND_X / PPM;
+        float maxX = (ARENA_UPPER_BOUND_X - PLAYER_WIDTH_IN_PIXELS) / PPM;
+        float minY = ARENA_LOWER_BOUND_Y / PPM;
+        float maxY = (ARENA_UPPER_BOUND_Y - PLAYER_HEIGHT_IN_PIXELS) / PPM;
+
+        Vector2 pos = body.getPosition();
+        Vector2 vel = body.getLinearVelocity();
+
+        if (pos.x <= minX && vel.x < 0) {
+            body.setLinearVelocity(0, vel.y);
+        } else if (pos.x >= maxX && vel.x > 0) {
+            body.setLinearVelocity(0, vel.y);
+        }
+
+        if (pos.y <= minY && vel.y < 0) {
+            body.setLinearVelocity(vel.x, 0);
+        } else if (pos.y >= maxY && vel.y > 0) {
+            body.setLinearVelocity(vel.x, 0);
+        }
     }
 
     /**
@@ -178,6 +177,7 @@ public class Player {
         playerState.setX(x);
         playerState.setY(y);
         playerState.setLives(lives);
+        System.out.println("X " + x + "Y " + y);
         return playerState;
     }
 

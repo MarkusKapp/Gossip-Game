@@ -54,6 +54,7 @@ public class GameInstance extends Thread {
 
     private TiledMap tiledMap;
     private MapLayer mapLayer;
+    private static final float PPM = 32f;
 
 
     /**
@@ -64,8 +65,10 @@ public class GameInstance extends Thread {
      */
     public GameInstance(Lobby server, Map<Connection, Integer> selectedCharacters) {
         this.server = server;
-        this.world = new World(new Vector2(0, -80f), true);
+        this.world = new World(new Vector2(0, -20f), true);
         Log.info("GameInstance created");
+        initializeMap();
+        initializeWorldEdgeCollision();
         for (Connection conn : selectedCharacters.keySet()) {
             Player newPlayer = new Player(conn, this, selectedCharacters.get(conn), world);
             players.add(newPlayer);
@@ -76,20 +79,20 @@ public class GameInstance extends Thread {
         }
 
         Log.info(String.valueOf(server.getConnections()));
-        initializeMap();
-        initializeWorldEdgeCollision();
+
     }
 
     public void initializeWorldEdgeCollision() {
         float worldWidth = tiledMap.getProperties().get("width", Integer.class) * 32;  // Assuming tile width is 32
-        float worldHeight = tiledMap.getProperties().get("height", Integer.class) * 30; // Assuming tile height is 20
+        float worldHeight = tiledMap.getProperties().get("height", Integer.class) * 32; // Assuming tile height is 20
+        float worldWidthMeters = worldWidth / PPM;
+        float worldHeightMeters = worldHeight / PPM;
+        float margin = 50f / PPM;
 
-        // Create the bounding box around the whole world
-        float margin = 50f;  // Optional margin for boundary (to create a bit of space)
-        createEdge(0, 0, worldWidth + margin, 20);  // Bottom edge
-        createEdge(0, worldHeight + margin, worldWidth + margin, 0); // Top edge
-        createEdge(0, 0, 0, worldHeight + margin); // Left edge
-        createEdge(worldWidth + margin, 0, 0, worldHeight + margin); // Right edge
+        createEdge(0, 0, worldWidthMeters + margin, 0.5f);  // Bottom edge
+        createEdge(0, worldHeightMeters + margin, worldWidthMeters + margin, 0.5f); // Top edge
+        createEdge(0, 0, 0.5f, worldHeightMeters + margin); // Left edge
+        createEdge(worldWidthMeters + margin, 0, 0.5f, worldHeightMeters + margin); // Right edge
     }
 
 
@@ -97,15 +100,16 @@ public class GameInstance extends Thread {
         BodyDef bdef = new BodyDef();
         bdef.type = BodyDef.BodyType.StaticBody; // Static boundary
 
-        bdef.position.set(x + width / 2, y + height / 2);  // Centering the body on the edge
+        bdef.position.set(x + (width - 2) / 2 / PPM, y + (height - 1) / 2 / PPM);
+
         Body body = world.createBody(bdef);
 
         PolygonShape shape = new PolygonShape();
-        shape.setAsBox(width / 2, height / 2); // Set width/height for boundary
+        shape.setAsBox(width / 2 / PPM, height / 2 / PPM);
 
         FixtureDef fdef = new FixtureDef();
         fdef.shape = shape;
-        fdef.friction = 0.8f; // Adjust ground friction
+        fdef.friction = 0.0f; // Adjust ground friction
         fdef.restitution = 0.0f; // Slight bounce?
 
         body.createFixture(fdef);
@@ -121,7 +125,7 @@ public class GameInstance extends Thread {
         int tileWidth = tiledMap.getProperties().get("tilewidth", Integer.class);
         int tileHeight = tiledMap.getProperties().get("tileheight", Integer.class);
 
-        collisionMap = new int[mapHeight][mapWidth];
+        collisionMap = new int[mapWidth][mapHeight];
 
         for (MapObject tileObject : mapLayer.getObjects().getByType(MapObject.class)) {
 
@@ -135,42 +139,43 @@ public class GameInstance extends Thread {
             float width = tileObject.getProperties().get("width", Float.class);
             float height = tileObject.getProperties().get("height", Float.class);
 
-//            bdef.position.set(x + width / 2, y + 40); tester_map positions
-            bdef.position.set(x + width / 2 + 8, y + height / 2 + 16);
+            // Convert from pixels to meters (PPM scaling)
+            x /= PPM;  // Convert x position to meters
+            y /= PPM;  // Convert y position to meters
+            width /= PPM;  // Convert width to meters
+            height /= PPM;  // Convert height to meters
 
-
-            System.out.println(bdef.position);
+            // Remove hard-coded offset or scale it properly
+            bdef.position.set(x + (width - 2) / 2, (float) (y + (height - 1) / 2));
 
             // 3. Create Body and Shape
             Body body = world.createBody(bdef);
             PolygonShape shape = new PolygonShape();
-            shape.setAsBox(width / 2 + 2, height / 2 + 14);
+            shape.setAsBox((width) / 2, (float) ((height) / 2));  // Define shape size in meters
 
-            // 4. Create Fixture Properly
+            // 4. Create Fixture Definition
             FixtureDef fdef = new FixtureDef();
             fdef.shape = shape;
-            fdef.density = 1f;
-            fdef.friction = 0.8f;
-            fdef.restitution = 0f;
+            fdef.density = 0.0f;  // Static body, no need for density
+            fdef.friction = 0.0f;  // Standard friction value
+            fdef.restitution = 0.0f;  // No bounce
 
             Fixture fixture = body.createFixture(fdef);
-            fixture.setUserData("ground"); // Existing line - keep this
+            fixture.setUserData("ground");  // Mark as ground object for collision handling
 
             // 5. Cleanup shape immediately after use
             shape.dispose();
 
-            int startX = (int)Math.floor(x / tileWidth);
-            int startY = (int)Math.floor(y / tileHeight);
-            int endX = (int)Math.ceil((x + width) / tileWidth);
-            int endY = (int)Math.ceil((y + height) / tileHeight);
-
-            endX = Math.min(endX, mapWidth);
-            endY = Math.min(endY, mapHeight);
+            // Mark collision map areas as blocked based on tile position
+            int startX = (int) (x * PPM / tileWidth);  // Convert back to tile indices
+            int startY = (int) (y * PPM / tileHeight);
+            int endX = (int) ((x + width) * PPM / tileWidth);
+            int endY = (int) ((y + height) * PPM / tileHeight);
 
             for (int i = startX; i < endX; i++) {
                 for (int j = startY; j < endY; j++) {
-                    if (i >= 0 && j >= 0) {
-                        collisionMap[j][i] = 1; // Assuming [y][x]
+                    if (i >= 0 && j >= 0 && i < mapWidth && j < mapHeight) {
+                        collisionMap[i][j] = 1; // Mark as blocked
                     }
                 }
             }
@@ -214,7 +219,7 @@ public class GameInstance extends Thread {
     }
 
     private void generateAiBots() {
-        this.aiBots.add(new aiBot(150, 150, this, collisionMap, players));
+        this.aiBots.add(new aiBot(80, 80, this, collisionMap, players));
     }
 
     /**
@@ -230,27 +235,36 @@ public class GameInstance extends Thread {
             gameStateHandler.incrementGameTimeIfPlayersPresent();
 
             // Safely get all bot states
-            aiBots.forEach(aiBot::moveThread);
+            aiBots.forEach(aiBot::update);
 
             // update bullets, check for collisions and remove out of bounds bullets
             bullets.forEach(Bullet::update);
-            bullets = collisionHandler.handleCollisions(bullets, players, aiBots);
+            bullets = collisionHandler.handleCollisions(bullets, players, monster, aiBots);
 
-            players.forEach(Player::updatePlayer);
+
+
+            //Monster damage do
+            collisionHandler.monsterDamage(players, monster);
+            //players.forEach(Player::applyGravitation);
+
 
             float timeStep = 1 / 60f; // 60 updates per second
-            int velocityIterations = 6; // Recommended for Box2D
-            int positionIterations = 2; // Recommended for Box2D
+            int velocityIterations = 12; // Recommended for Box2D
+            int positionIterations = 12; // Recommended for Box2D
             world.step(timeStep, velocityIterations, positionIterations);
 
             // construct gameStateMessage
             var gameStateMessage = gameStateHandler.getGameStateMessage(players, bullets, monster, aiBots);
             // send the state of current game to all connected clients
             connections.forEach(connection -> connection.sendUDP(gameStateMessage));
+            players.forEach(Player::updatePlayer);
 
+
+            // Monster follow player
+            monster.follow(players.getFirst(), players.getLast());
 
             // If any player is dead, end the game
-            if (players.stream().anyMatch(x -> x.getLives() == 0) || aiBots.stream().anyMatch(x -> x.getLives() == 0)) {
+            if (players.stream().anyMatch(x -> x.getLives() == 0) || monster.getLives() == 0) {
                 // Use TCP to ensure that the last gameStateMessage reaches all clients
                 connections.forEach(connection -> connection.sendTCP(gameStateMessage));
                 disposeGame();

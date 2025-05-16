@@ -11,8 +11,8 @@ public class Constants {
     // --- player constants ---
     public static final float PLAYER_SPEED = 2.0f;
     public static final int PLAYER_LIVES_COUNT = 50;
-    public static final float PLAYER_HEIGHT_IN_PIXELS = 64;
-    public static final float PLAYER_WIDTH_IN_PIXELS = 43;
+    public static final float PLAYER_HEIGHT_IN_PIXELS = 42f;
+    public static final float PLAYER_WIDTH_IN_PIXELS = 28f;
 
     // monster constants
     public static final int MONSTER_LIVES_COUNT = 10;
@@ -37,8 +37,9 @@ public class Constants {
     public static final int ARENA_LOWER_BOUND_X = 0;
     public static final int ARENA_UPPER_BOUND_X = 1020;
     public static final int ARENA_LOWER_BOUND_Y = 0;
-    public static final int ARENA_UPPER_BOUND_Y = 1280;
+    public static final int ARENA_UPPER_BOUND_Y = 960;
 
-    // gravity
-    public static final float GRAVITY_FORCE = 3f;
+    public static final float MOVE_RIGHT = 6f;
+    public static final float MOVE_LEFT = -6f;
+    public static final float JUMP = 6f;
 }
