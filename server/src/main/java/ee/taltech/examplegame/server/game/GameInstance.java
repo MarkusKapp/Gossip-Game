@@ -434,7 +434,6 @@ public class GameInstance extends Thread {
             connections.forEach(connection -> connection.sendUDP(gameStateMessage));
             players.forEach(Player::updatePlayer);
 
-
             // Monster follow player
             monster.follow(players.getFirst(), players.getLast());
 
