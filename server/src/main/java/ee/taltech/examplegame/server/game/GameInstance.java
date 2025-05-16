@@ -239,7 +239,7 @@ public class GameInstance extends Thread {
 
             // update bullets, check for collisions and remove out of bounds bullets
             bullets.forEach(Bullet::update);
-            bullets = collisionHandler.handleCollisions(bullets, players, monster, aiBots);
+            bullets = collisionHandler.handleCollisions(bullets, players, monster, aiBots, collisionMap);
 
 
 
