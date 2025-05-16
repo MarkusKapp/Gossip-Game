@@ -4,9 +4,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.maps.MapLayer;
 import com.badlogic.gdx.maps.MapObject;
-import com.badlogic.gdx.maps.objects.RectangleMapObject;
 import com.badlogic.gdx.maps.tiled.TiledMap;
-import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.Body;
 import com.badlogic.gdx.physics.box2d.BodyDef;
@@ -27,6 +25,7 @@ import ee.taltech.examplegame.server.game.object.Player;
 import ee.taltech.examplegame.server.game.object.Monster;
 import ee.taltech.examplegame.server.game.object.aiBot;
 import ee.taltech.examplegame.server.lobby.Lobby;
+import message.PlaySoundMessage;
 
 
 import java.time.Duration;
@@ -60,8 +59,8 @@ public class GameInstance extends Thread {
     private boolean button1Pressed = false;
     private boolean button2Pressed = false;
     private boolean aiSpawned = false;
-    Sound buttonPressSound = Gdx.audio.newSound(Gdx.files.internal("button-pressed-38129.mp3"));
-    Sound gameStart = Gdx.audio.newSound(Gdx.files.internal("ready-fight-37973.mp3"));
+
+
 
     boolean playedBothButtonsSound = false;
 
@@ -94,6 +93,7 @@ public class GameInstance extends Thread {
         Log.info(String.valueOf(server.getConnections()));
 
 
+
         // Button listener if someone jumped on it
         world.setContactListener(new ContactListener() {
             @Override
@@ -111,8 +111,14 @@ public class GameInstance extends Thread {
 
                 if (button1Pressed && button2Pressed && !aiSpawned) {
                     aiSpawned = true;
-                    buttonPressSound.play();
-                    gameStart.play();
+
+                    for (Connection conn : server.getConnections()) {
+                        conn.sendUDP(new PlaySoundMessage("button_press"));
+                        conn.sendUDP(new PlaySoundMessage("game_start"));
+                    }
+
+//                    MusicControl.getInstance().playSound(buttonPressSound, 1f);
+//                    MusicControl.getInstance().playSound(gameStart, 1f);
                     System.out.println("🎉 Both buttons pressed!");
                     generateAiBots();
                 }
@@ -138,11 +144,15 @@ public class GameInstance extends Thread {
                 if (verticallyAligned && horizontallyAligned) {
                     if ("button".equals(buttonFixture.getUserData())) {
                         button1Pressed = true;
-                        buttonPressSound.play();
+                        for (Connection conn : server.getConnections()) {
+                            conn.sendUDP(new PlaySoundMessage("button_press"));
+                        }
                         System.out.println("✅ Player on top of button 1!");
                     } else if ("button2".equals(buttonFixture.getUserData())) {
                         button2Pressed = true;
-                        buttonPressSound.play();
+                        for (Connection conn : server.getConnections()) {
+                            conn.sendUDP(new PlaySoundMessage("button_press"));
+                        }
                         System.out.println("✅ Player on top of button 2!");
                     }
                 }
@@ -338,7 +348,7 @@ public class GameInstance extends Thread {
 
         // 4. Create Fixture Properly
         FixtureDef fdef2 = new FixtureDef();
-        fdef2.shape = shape;
+        fdef2.shape = shape2;
         fdef2.density = 1f;
         fdef2.friction = 10f;
         fdef2.restitution = 0f;
@@ -347,7 +357,7 @@ public class GameInstance extends Thread {
         fixture2.setUserData("button2");
 
         // 5. Cleanup shape immediately after use
-        shape.dispose();
+        shape2.dispose();
     }
 
     public TiledMap getMap() {
@@ -380,7 +390,7 @@ public class GameInstance extends Thread {
     private void disposeGame() {
         players.forEach(Player::dispose);  // remove movement and shooting listeners
         connections.clear();
-        server.disposeGame();  // Sets the active game instance in main server to null
+        server.disposeGame();
     }
 
     private void generateAiBots() {

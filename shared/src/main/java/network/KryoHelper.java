@@ -2,6 +2,7 @@ package network;
 
 import com.esotericsoftware.kryo.Kryo;
 import message.LobbyJoinMessage;
+import message.PlaySoundMessage;
 import message.PlayerShootingMessage;
 import message.dto.BulletState;
 import message.dto.Direction;
@@ -38,5 +39,6 @@ public class KryoHelper {
         kryo.register(message.SwitchToGameScreenMessage.class);
         kryo.register(message.SwitchToLobbyScreenMessage.class);
         kryo.register(message.SwitchToLobbySelectionScreenMessage.class);
+        kryo.register(PlaySoundMessage.class);
     }
 }
