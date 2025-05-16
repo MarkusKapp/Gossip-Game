@@ -1,5 +1,7 @@
 package ee.taltech.examplegame.server.game;
 
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.maps.MapLayer;
 import com.badlogic.gdx.maps.MapObject;
 import com.badlogic.gdx.maps.objects.RectangleMapObject;
@@ -58,6 +60,10 @@ public class GameInstance extends Thread {
     private boolean button1Pressed = false;
     private boolean button2Pressed = false;
     private boolean aiSpawned = false;
+    Sound buttonPressSound = Gdx.audio.newSound(Gdx.files.internal("button-pressed-38129.mp3"));
+    Sound gameStart = Gdx.audio.newSound(Gdx.files.internal("ready-fight-37973.mp3"));
+
+    boolean playedBothButtonsSound = false;
 
     private TiledMap tiledMap;
     private MapLayer mapLayer;
@@ -105,6 +111,8 @@ public class GameInstance extends Thread {
 
                 if (button1Pressed && button2Pressed && !aiSpawned) {
                     aiSpawned = true;
+                    buttonPressSound.play();
+                    gameStart.play();
                     System.out.println("🎉 Both buttons pressed!");
                     generateAiBots();
                 }
@@ -130,9 +138,11 @@ public class GameInstance extends Thread {
                 if (verticallyAligned && horizontallyAligned) {
                     if ("button".equals(buttonFixture.getUserData())) {
                         button1Pressed = true;
+                        buttonPressSound.play();
                         System.out.println("✅ Player on top of button 1!");
                     } else if ("button2".equals(buttonFixture.getUserData())) {
                         button2Pressed = true;
+                        buttonPressSound.play();
                         System.out.println("✅ Player on top of button 2!");
                     }
                 }
@@ -374,7 +384,7 @@ public class GameInstance extends Thread {
     }
 
     private void generateAiBots() {
-        this.aiBots.add(new aiBot(80, 80, this, collisionMap, players));
+        this.aiBots.add(new aiBot(500, 830, this, collisionMap, players));
     }
 
     /**
