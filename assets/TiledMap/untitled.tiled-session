@@ -41,8 +41,8 @@
             "scale": 0.75,
             "selectedLayer": 3,
             "viewCenter": {
-                "x": 538.6666666666666,
-                "y": 594
+                "x": 548,
+                "y": 555.9999999999999
             }
         },
         "/home/markus/IdeaProjects/iti0301-2025/assets/level 1 v1.tmx": {
@@ -63,8 +63,8 @@
             "scale": 0.75,
             "selectedLayer": 0,
             "viewCenter": {
-                "x": 512,
-                "y": 480.66666666666663
+                "x": 573.3333333333334,
+                "y": 557.3333333333333
             }
         },
         "/home/markus/IdeaProjects/iti0301-2025/assets/preview.tsx": {

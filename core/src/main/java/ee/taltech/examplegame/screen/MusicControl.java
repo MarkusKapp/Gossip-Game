@@ -80,7 +80,7 @@ public class MusicControl {
                 buttonPressSound.play(1f);
                 break;
             case "game_start":
-                gameStartSound.play(4f);
+                gameStartSound.play(8f);
                 break;
             default:
                 System.out.println("Unknown sound ID: " + soundId);
