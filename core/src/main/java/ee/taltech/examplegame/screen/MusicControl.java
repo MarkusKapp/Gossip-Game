@@ -10,8 +10,12 @@ public class MusicControl {
     Music backgroundMusic = Gdx.audio.newMusic(Gdx.files.internal("tacata.mp3"));
     private float musicVolume = 1f;
     private float soundVolume = 1f;
+    private Sound buttonPressSound;
+    private Sound gameStartSound;
 
     private MusicControl() {
+        buttonPressSound = Gdx.audio.newSound(Gdx.files.internal("buttonPress.mp3"));
+        gameStartSound = Gdx.audio.newSound(Gdx.files.internal("readyFight.mp3"));
         // Private constructor so no one can create new instances
     }
 
@@ -68,6 +72,18 @@ public class MusicControl {
         if (currentMusic != null) {
             float lastVolume = currentMusic.getVolume();
             currentMusic.setVolume(Math.max(lastVolume - volume, 0f)); // minimum 0
+        }
+    }
+    public void playSoundById(String soundId) {
+        switch (soundId) {
+            case "button_press":
+                buttonPressSound.play(1f);
+                break;
+            case "game_start":
+                gameStartSound.play(4f);
+                break;
+            default:
+                System.out.println("Unknown sound ID: " + soundId);
         }
     }
 

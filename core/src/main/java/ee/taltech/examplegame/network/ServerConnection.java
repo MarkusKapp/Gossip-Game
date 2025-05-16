@@ -25,6 +25,7 @@ public class ServerConnection {
         client.start();
     }
 
+
     public static ServerConnection getInstance() {
         if (instance == null) {
             instance = new ServerConnection();
