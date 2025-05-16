@@ -213,7 +213,7 @@ public class GameInstance extends Thread {
 
     public void initializeWorldEdgeCollision() {
         float worldWidth = tiledMap.getProperties().get("width", Integer.class) * 32;  // Assuming tile width is 32
-        float worldHeight = tiledMap.getProperties().get("height", Integer.class) * 32; // Assuming tile height is 20
+        float worldHeight = tiledMap.getProperties().get("height", Integer.class) * 30; // Assuming tile height is 32
         float worldWidthMeters = worldWidth / PPM;
         float worldHeightMeters = worldHeight / PPM;
         float margin = 50f / PPM;
@@ -313,14 +313,14 @@ public class GameInstance extends Thread {
         }
         // Button collision
         BodyDef bDef = new BodyDef();
-        bDef.position.set(910f / PPM, 830f / PPM);
+        bDef.position.set(945f / PPM, 862f / PPM);
         bDef.type = BodyDef.BodyType.StaticBody;
 
 
         // 3. Create Body and Shape
         Body body = world.createBody(bDef);
         PolygonShape shape = new PolygonShape();
-        shape.setAsBox((12f) / PPM, (48f) / PPM);
+        shape.setAsBox((16f) / PPM, (48f) / PPM);
 
         // 4. Create Fixture Properly
         FixtureDef fdef = new FixtureDef();
@@ -337,14 +337,14 @@ public class GameInstance extends Thread {
 
         // Button2 collision
         BodyDef bDef2 = new BodyDef();
-        bDef2.position.set(80f / PPM, 830f / PPM);
+        bDef2.position.set(110f / PPM, 862f / PPM);
         bDef2.type = BodyDef.BodyType.StaticBody;
 
 
         // 3. Create Body and Shape
         Body body2 = world.createBody(bDef2);
         PolygonShape shape2 = new PolygonShape();
-        shape2.setAsBox((12f) / PPM, (16f) / PPM);
+        shape2.setAsBox((14f) / PPM, (16f) / PPM);
 
         // 4. Create Fixture Properly
         FixtureDef fdef2 = new FixtureDef();
