@@ -445,7 +445,7 @@ public class GameInstance extends Thread {
                 isGameRunning = false;
             }
             // If no players are connected, stop the game loop
-            if (connections.isEmpty()) {
+            if (connections.isEmpty() || connections.size() == 1) {
                 Log.info("No players connected, stopping game loop.");
                 disposeGame();
                 isGameRunning = false;

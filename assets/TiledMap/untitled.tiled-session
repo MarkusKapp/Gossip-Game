@@ -41,8 +41,8 @@
             "scale": 0.75,
             "selectedLayer": 3,
             "viewCenter": {
-                "x": 548,
-                "y": 555.9999999999999
+                "x": 544,
+                "y": 512.6666666666666
             }
         },
         "/home/markus/IdeaProjects/iti0301-2025/assets/level 1 v1.tmx": {
@@ -63,8 +63,8 @@
             "scale": 0.75,
             "selectedLayer": 0,
             "viewCenter": {
-                "x": 573.3333333333334,
-                "y": 557.3333333333333
+                "x": 544,
+                "y": 512.6666666666666
             }
         },
         "/home/markus/IdeaProjects/iti0301-2025/assets/preview.tsx": {
@@ -143,7 +143,7 @@
         }
     },
     "last.externalTilesetPath": "/home/markus/IdeaProjects/iti0301-2025/assets",
-    "last.imagePath": "/home/markus/IdeaProjects/iti0301-2025/assets",
+    "last.imagePath": "/home/markus/IdeaProjects/iti0301-2025/assets/sprites",
     "map.lastUsedFormat": "tmx",
     "openFiles": [
         "/home/markus/IdeaProjects/iti0301-2025/assets/buttonbutton.tsx",
