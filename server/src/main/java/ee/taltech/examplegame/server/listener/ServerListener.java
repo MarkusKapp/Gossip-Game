@@ -26,9 +26,9 @@ public class ServerListener extends Listener {
 
     public ServerListener(Server server) {
         this.server = server;
-        lobbies.add(new Lobby(2));  // 2 mängijaga lobby
-        lobbies.add(new Lobby(2));
-        lobbies.add(new Lobby(2));
+        lobbies.add(new Lobby(server , 2));  // 2 mängijaga lobby
+        lobbies.add(new Lobby(server, 2));
+        lobbies.add(new Lobby(server, 2));
     }
 
     /**

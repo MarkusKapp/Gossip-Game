@@ -61,7 +61,7 @@ public class PlayerInputManager {
             direction = Direction.DOWN;
         }
         if (Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) {
-            MusicControl.getInstance().playSound(jumpSound, 1f);
+            MusicControl.getInstance().playSound(jumpSound, 0.8f);
 
         }
 

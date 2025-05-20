@@ -1,6 +1,7 @@
 package ee.taltech.examplegame.server.lobby;
 
 import com.esotericsoftware.kryonet.Connection;
+import com.esotericsoftware.kryonet.Server;
 import ee.taltech.examplegame.server.game.GameInstance;
 import ee.taltech.examplegame.server.listener.CharacterSelectionMessageListener;
 import ee.taltech.examplegame.server.listener.CharacterSelectionMessageSender;
@@ -18,6 +19,7 @@ public class Lobby {
     private Map<Connection, Integer> selectedCharacters = new HashMap<>();
     @Getter
     private List<Connection> playersReady = new ArrayList<>();
+    private final Server kryoServer;
 
     public void addCharacterSelection(Connection connection, int characterId) {
         if (selectedCharacters.containsValue(characterId)) {
@@ -61,7 +63,8 @@ public class Lobby {
         return connections;
     }
 
-    public Lobby(int lobbySize) {
+    public Lobby(Server kryoServer, int lobbySize) {
+        this.kryoServer = kryoServer;
         this.connections = new HashSet<>();
         this.lobbyId = id++;
         this.lobbySize = lobbySize;
@@ -79,6 +82,9 @@ public class Lobby {
         if (connections.size() == 1) {
             sendDataToConnections(new SwitchToLobbyScreenMessage());
         }
+    }
+    public void sendToAllUDP(Object message) {
+        kryoServer.sendToAllUDP(message);
     }
 
     public void removeConnection(Connection connection) {

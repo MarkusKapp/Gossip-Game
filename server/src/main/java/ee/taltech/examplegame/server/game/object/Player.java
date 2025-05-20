@@ -5,6 +5,7 @@ import com.badlogic.gdx.Input;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.Body;
 import com.badlogic.gdx.physics.box2d.BodyDef;
+import com.badlogic.gdx.physics.box2d.Fixture;
 import com.badlogic.gdx.physics.box2d.FixtureDef;
 import com.badlogic.gdx.physics.box2d.PolygonShape;
 import com.badlogic.gdx.physics.box2d.Shape;
@@ -144,8 +145,6 @@ public class Player {
      * Ensures the player stays within the arena bounds.
      */
     private void enforceArenaBounds() {
-
-
         float minX = ARENA_LOWER_BOUND_X / PPM;
         float maxX = (ARENA_UPPER_BOUND_X - PLAYER_WIDTH_IN_PIXELS) / PPM;
         float minY = ARENA_LOWER_BOUND_Y / PPM;
@@ -177,6 +176,7 @@ public class Player {
         playerState.setX(x);
         playerState.setY(y);
         playerState.setLives(lives);
+
         return playerState;
     }
 
