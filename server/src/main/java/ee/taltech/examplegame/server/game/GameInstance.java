@@ -404,6 +404,7 @@ public class GameInstance extends Thread {
      */
     @Override
     public void run() {
+        generateAiBots();
         boolean isGameRunning = true;
 
 
@@ -424,6 +425,7 @@ public class GameInstance extends Thread {
             //players.forEach(Player::applyGravitation);
 
 
+
             float timeStep = 1 / 60f; // 60 updates per second
             int velocityIterations = 12; // Recommended for Box2D
             int positionIterations = 12; // Recommended for Box2D
@@ -435,8 +437,6 @@ public class GameInstance extends Thread {
             connections.forEach(connection -> connection.sendUDP(gameStateMessage));
             players.forEach(Player::updatePlayer);
 
-            // Monster follow player
-            monster.follow(players.getFirst(), players.getLast());
 
             // If any player is dead, end the game
             if (players.stream().anyMatch(x -> x.getLives() == 0) || monster.getLives() == 0) {
@@ -446,7 +446,7 @@ public class GameInstance extends Thread {
                 isGameRunning = false;
             }
             // If no players are connected, stop the game loop
-            if (connections.isEmpty() || connections.size() == 1) {
+            if (connections.isEmpty() || connections.size() == 0) {
                 Log.info("No players connected, stopping game loop.");
                 disposeGame();
                 isGameRunning = false;

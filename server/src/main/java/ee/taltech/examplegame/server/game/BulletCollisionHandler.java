@@ -45,7 +45,7 @@ public class BulletCollisionHandler {
             int tileX = (int)(bullet.getX() / 32f);
             int tileY = (int)(bullet.getY() / 32f);
             if (tileX >= 0 && tileY >= 0 && tileX < 1020 && tileY < 960) {
-                if (collisionmap[tileX][tileY] == 1) {
+                if (collisionmap[tileY][tileX] == 1) {
                     bulletsToBeRemoved.add(bullet);
                     Log.info("wall hit ");
                     hitSomething = true;

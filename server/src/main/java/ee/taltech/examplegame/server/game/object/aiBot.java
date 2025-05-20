@@ -77,7 +77,7 @@ public class aiBot {
         List<AStar.Node> bestPath = null;
 
         for (Player player : players) {
-            int playerX = (int) (player.getX() / tileSize);
+            int playerX = (int) ((player.getX() + 16) / tileSize);
             int playerY = (int) ((player.getY() + 16) / tileSize);
 
             // Bounds check
