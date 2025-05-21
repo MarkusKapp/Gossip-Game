@@ -6,7 +6,7 @@ public class Constants {
     public static final int PORT_TCP = 8086;
     public static final int PORT_UDP = 8092;
     // this should be changed depending on where the server is hosted
-    public static final String SERVER_IP = "localhost";
+    public static final String SERVER_IP = "100.99.43.119";
 
     // --- player constants ---
     public static final float PLAYER_SPEED = 2.0f;
