@@ -58,7 +58,7 @@ public class GameInstance extends Thread {
     private int[][] collisionMap;
     private boolean button1Pressed = false;
     private boolean button2Pressed = false;
-    private boolean aiSpawned = true;
+    private boolean aiSpawned = false;
     private List<aiBot> removalBots = new ArrayList<>();
 
 
@@ -450,7 +450,7 @@ public class GameInstance extends Thread {
                 isGameRunning = false;
             }
             // If no players are connected, stop the game loop
-            if (connections.isEmpty() || connections.size() == 0) {
+            if (connections.isEmpty() || connections.size() == 1) {
                 Log.info("No players connected, stopping game loop.");
                 disposeGame();
                 isGameRunning = false;
