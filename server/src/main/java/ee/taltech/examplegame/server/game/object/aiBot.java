@@ -36,7 +36,7 @@ public class aiBot {
     private final int movementIntervalMs = 300; // Update every 100ms
     private AStar.Node currentNode;
     private final float stepSize = 1f; // pixels per second
-    private final float speed = 1.5f;
+    private final float speed = 2f;
     private float targetX = -1;
     private float targetY = -1;
     private static final long MOVE_DELAY = 500; // Move every 2 seconds
@@ -44,7 +44,6 @@ public class aiBot {
     private long lastMoveTime = 0;
     private long lastShootTime = 0;
     private AStar aStar;
-    private boolean delete = false;
 
     /**
      * Instantiates a new Ai bot.
@@ -166,12 +165,7 @@ public class aiBot {
         state.setX(x);
         state.setY(y);
         state.setLives(lives);
-        state.setDelete(delete);
         return state;
-    }
-
-    public void deleteAi() {
-        delete = true;
     }
 
     public void tookDamage() {
