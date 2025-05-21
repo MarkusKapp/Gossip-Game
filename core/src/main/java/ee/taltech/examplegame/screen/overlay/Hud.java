@@ -148,7 +148,7 @@ public class Hud {
             if (gameState.getPlayerStates().stream().anyMatch(playerState -> playerState.getLives() < 1)) {
                 gameStatusLabel.getStyle().fontColor = Color.RED;  // Make displayed game status message red
                 gameStatusLabel.setText("You lost");
-            } else if (gameState.getAiBotStates().stream().allMatch(aiBotState -> aiBotState.getLives() < 1)) {
+            } else if (!gameState.getAiBotStates().isEmpty() && gameState.getAiBotStates().stream().allMatch(aiBotState -> aiBotState.getLives() < 1)) {
                 gameStatusLabel.getStyle().fontColor = Color.GREEN;  // Make displayed game status message green
                 gameStatusLabel.setText("YOU HAVE BEHEADED THE EVIL");
             }
