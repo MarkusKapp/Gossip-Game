@@ -35,7 +35,8 @@ public class aiBot {
     private long lastUpdateTime;
     private final int movementIntervalMs = 300; // Update every 100ms
     private AStar.Node currentNode;
-    private final float stepSize = 1.5f; // pixels per second
+    private final float stepSize = 1f; // pixels per second
+    private final float speed = 1.5f;
     private float targetX = -1;
     private float targetY = -1;
     private static final long MOVE_DELAY = 500; // Move every 2 seconds
@@ -116,8 +117,8 @@ public class aiBot {
 
         float vx = 0, vy = 0;
         if (Math.abs(dx) >= stepSize || Math.abs(dy) >= stepSize) {
-            if (Math.abs(dx) >= stepSize) vx = (dx > 0 ? 1 : -1) * stepSize;
-            if (Math.abs(dy) >= stepSize) vy = (dy > 0 ? 1 : -1) * stepSize;
+            if (Math.abs(dx) >= stepSize) vx = (dx > 0 ? 1 : -1) * speed;
+            if (Math.abs(dy) >= stepSize) vy = (dy > 0 ? 1 : -1) * speed;
         }
 
         x += vx;
