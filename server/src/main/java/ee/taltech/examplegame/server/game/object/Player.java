@@ -85,6 +85,9 @@ public class Player {
             // Add collision filtering
             fdef.shape = shape;
             fdef.friction = 0;
+            Fixture fixture = body.createFixture(fdef);
+            fixture.setUserData("player");
+
 
             body.createFixture(fdef);
 

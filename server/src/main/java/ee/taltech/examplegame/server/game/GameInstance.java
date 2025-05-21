@@ -396,7 +396,7 @@ public class GameInstance extends Thread {
     }
 
     private void generateAiBots() {
-        this.aiBots.add(new aiBot(500, 830, this, collisionMap, players));
+        this.aiBots.add(new aiBot(700, 830, this, collisionMap, players));
         this.aiBots.add(new aiBot(100, 830, this, collisionMap, players));
     }
 
