@@ -145,15 +145,12 @@ public class Hud {
             gameStatusLabel.setText("");  // Remove "Waiting for other players ..."
         }
         for (PlayerState player : gameState.getPlayerStates()) {
-            if (player.getId() == localPLayerId && player.getLives() == 0) {
+            if (gameState.getPlayerStates().stream().anyMatch(playerState -> playerState.getLives() < 1)) {
                 gameStatusLabel.getStyle().fontColor = Color.RED;  // Make displayed game status message red
                 gameStatusLabel.setText("You lost");
-            } else if (player.getId() != localPLayerId && player.getLives() == 0) {
+            } else if (gameState.getAiBotStates().stream().allMatch(aiBotState -> aiBotState.getLives() < 1)) {
                 gameStatusLabel.getStyle().fontColor = Color.GREEN;  // Make displayed game status message green
-                gameStatusLabel.setText("You won");
-            } else if (gameState.getMonsterState().getLives() == 0) {
-                gameStatusLabel.getStyle().fontColor = Color.GREEN;  // Make displayed game status message green
-                gameStatusLabel.setText("YALL WON");
+                gameStatusLabel.setText("YOU HAVE BEHEADED THE EVIL");
             }
         }
     }

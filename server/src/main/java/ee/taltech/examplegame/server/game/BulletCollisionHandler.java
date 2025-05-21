@@ -56,7 +56,7 @@ public class BulletCollisionHandler {
             for (Player player : players) {
                 Rectangle playerhitBox = constructPlayerHitBox(player);
                 if (bullet.getShotById() != player.getId() && playerhitBox.contains(bullet.getX(), bullet.getY())) {
-                    player.decreaseLives();
+                    player.decreaseLives(1);
                     bulletsToBeRemoved.add(bullet);
                     Log.info("Player with id " + player.getId() + " was hit. " + player.getState() + " lives left.");
                     hitSomething = true;
@@ -64,6 +64,10 @@ public class BulletCollisionHandler {
                 }
                 for (aiBot aibot : aibots) {
                     Rectangle aibotHitBox = constructAiBotHitBox(aibot);
+                    if (aibotHitBox.contains(playerhitBox)) {
+                        player.decreaseLives(2);
+                        break;
+                    }
                     if (aibotHitBox.contains(bullet.getX(), bullet.getY()) && bullet.getShotById() != 1000) {
                         bulletsToBeRemoved.add(bullet);
                         aibot.tookDamage();

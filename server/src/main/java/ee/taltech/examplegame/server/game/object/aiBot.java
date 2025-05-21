@@ -3,6 +3,7 @@ package ee.taltech.examplegame.server.game.object;
 import ee.taltech.examplegame.server.Ai.AStar;
 import ee.taltech.examplegame.server.game.GameInstance;
 import lombok.Getter;
+import lombok.Setter;
 import message.dto.Direction;
 import message.dto.aiBotState;
 
@@ -19,6 +20,7 @@ import static constant.Constants.MONSTER_WIDTH_IN_PIXELS;
  * The type Ai bot.
  */
 @Getter
+@Setter
 public class aiBot {
     private static int currentId = 0;
     private final int netId;
@@ -41,6 +43,7 @@ public class aiBot {
     private long lastMoveTime = 0;
     private long lastShootTime = 0;
     private AStar aStar;
+    private boolean delete = false;
 
     /**
      * Instantiates a new Ai bot.
@@ -162,7 +165,12 @@ public class aiBot {
         state.setX(x);
         state.setY(y);
         state.setLives(lives);
+        state.setDelete(delete);
         return state;
+    }
+
+    public void deleteAi() {
+        delete = true;
     }
 
     public void tookDamage() {

@@ -8,4 +8,5 @@ public class aiBotState {
     private float y;
     private int id;
     private int lives;
+    private boolean delete;
 }

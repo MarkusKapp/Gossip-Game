@@ -58,7 +58,8 @@ public class GameInstance extends Thread {
     private int[][] collisionMap;
     private boolean button1Pressed = false;
     private boolean button2Pressed = false;
-    private boolean aiSpawned = false;
+    private boolean aiSpawned = true;
+    private List<aiBot> removalBots = new ArrayList<>();
 
 
 
@@ -396,6 +397,16 @@ public class GameInstance extends Thread {
 
     private void generateAiBots() {
         this.aiBots.add(new aiBot(500, 830, this, collisionMap, players));
+        this.aiBots.add(new aiBot(100, 830, this, collisionMap, players));
+    }
+
+    public void deleteAiFirst(aiBot aiBot) {
+        aiBot.setX(-111);
+        aiBot.setY(-111);
+    }
+
+    public void deleteAiSecond(aiBot aiBot) {
+        aiBots.remove(aiBot);
     }
 
     /**
@@ -404,7 +415,6 @@ public class GameInstance extends Thread {
      */
     @Override
     public void run() {
-        generateAiBots();
         boolean isGameRunning = true;
 
 
@@ -413,18 +423,12 @@ public class GameInstance extends Thread {
 
             // Safely get all bot states
             aiBots.forEach(aiBot::moveThread);
+            removalBots = aiBots.stream().filter(aiBot -> aiBot.getLives() < 1).toList();
+            removalBots.forEach(this::deleteAiFirst);
 
             // update bullets, check for collisions and remove out of bounds bullets
             bullets.forEach(Bullet::update);
             bullets = collisionHandler.handleCollisions(bullets, players, aiBots, collisionMap);
-
-
-
-            //Monster damage do
-            // collisionHandler.monsterDamage(players, monster);
-            //players.forEach(Player::applyGravitation);
-
-
 
             float timeStep = 1 / 60f; // 60 updates per second
             int velocityIterations = 12; // Recommended for Box2D
@@ -433,13 +437,13 @@ public class GameInstance extends Thread {
 
             // construct gameStateMessage
             var gameStateMessage = gameStateHandler.getGameStateMessage(players, bullets, monster, aiBots);
+            removalBots.forEach(this::deleteAiSecond);
             // send the state of current game to all connected clients
             connections.forEach(connection -> connection.sendUDP(gameStateMessage));
             players.forEach(Player::updatePlayer);
 
-
             // If any player is dead, end the game
-            if (players.stream().anyMatch(x -> x.getLives() == 0) || monster.getLives() == 0) {
+            if (players.stream().anyMatch(x -> x.getLives() == 0) || aiSpawned && aiBots.isEmpty()) {
                 // Use TCP to ensure that the last gameStateMessage reaches all clients
                 connections.forEach(connection -> connection.sendTCP(gameStateMessage));
                 disposeGame();
