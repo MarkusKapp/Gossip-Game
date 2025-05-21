@@ -115,12 +115,14 @@ public class GameInstance extends Thread {
 
                     for (Connection conn : server.getConnections()) {
                         conn.sendUDP(new PlaySoundMessage("button_press"));
-                        conn.sendUDP(new PlaySoundMessage("game_start"));
                     }
 
 //                    MusicControl.getInstance().playSound(buttonPressSound, 1f);
 //                    MusicControl.getInstance().playSound(gameStart, 1f);
                     System.out.println("🎉 Both buttons pressed!");
+                    for (Connection conn : server.getConnections()) {
+                        conn.sendUDP(new PlaySoundMessage("game_start"));
+                    }
                     generateAiBots();
                 }
             }
