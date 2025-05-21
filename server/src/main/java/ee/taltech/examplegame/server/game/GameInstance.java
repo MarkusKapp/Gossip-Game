@@ -59,6 +59,7 @@ public class GameInstance extends Thread {
     private boolean button1Pressed = false;
     private boolean button2Pressed = false;
     private boolean aiSpawned = false;
+    private List<aiBot> removalBots = new ArrayList<>();
 
 
 
@@ -114,12 +115,14 @@ public class GameInstance extends Thread {
 
                     for (Connection conn : server.getConnections()) {
                         conn.sendUDP(new PlaySoundMessage("button_press"));
-                        conn.sendUDP(new PlaySoundMessage("game_start"));
                     }
 
 //                    MusicControl.getInstance().playSound(buttonPressSound, 1f);
 //                    MusicControl.getInstance().playSound(gameStart, 1f);
                     System.out.println("🎉 Both buttons pressed!");
+                    for (Connection conn : server.getConnections()) {
+                        conn.sendUDP(new PlaySoundMessage("game_start"));
+                    }
                     generateAiBots();
                 }
             }
@@ -256,7 +259,7 @@ public class GameInstance extends Thread {
         int tileWidth = tiledMap.getProperties().get("tilewidth", Integer.class);
         int tileHeight = tiledMap.getProperties().get("tileheight", Integer.class);
 
-        collisionMap = new int[mapWidth][mapHeight];
+        collisionMap = new int[mapHeight][mapWidth];
 
         for (MapObject tileObject : mapLayer.getObjects().getByType(MapObject.class)) {
 
@@ -298,18 +301,19 @@ public class GameInstance extends Thread {
             shape.dispose();
 
             // Mark collision map areas as blocked based on tile position
-            int startX = (int) (x * PPM / tileWidth);  // Convert back to tile indices
-            int startY = (int) (y * PPM / tileHeight);
-            int endX = (int) ((x + width) * PPM / tileWidth);
-            int endY = (int) ((y + height) * PPM / tileHeight);
+            int startX = (int)Math.floor(x * PPM / tileWidth);
+            int startY = (int)Math.floor(y * PPM / tileHeight);
+            int endX = (int)Math.ceil((x * PPM + width * PPM) / tileWidth);
+            int endY = (int)Math.ceil((y * PPM + height * PPM) / tileHeight);
 
             for (int i = startX; i < endX; i++) {
                 for (int j = startY; j < endY; j++) {
-                    if (i >= 0 && j >= 0 && i < mapWidth && j < mapHeight) {
-                        collisionMap[i][j] = 1; // Mark as blocked
+                    if (i >= 0 && j >= 0) {
+                        collisionMap[j][i] = 1; // Assuming [y][x]
                     }
                 }
             }
+
         }
         // Button collision
         BodyDef bDef = new BodyDef();
@@ -394,7 +398,17 @@ public class GameInstance extends Thread {
     }
 
     private void generateAiBots() {
-        this.aiBots.add(new aiBot(500, 830, this, collisionMap, players));
+        this.aiBots.add(new aiBot(700, 760, this, collisionMap, players));
+        this.aiBots.add(new aiBot(200, 760, this, collisionMap, players));
+    }
+
+    public void deleteAiFirst(aiBot aiBot) {
+        aiBot.setX(-111);
+        aiBot.setY(-111);
+    }
+
+    public void deleteAiSecond(aiBot aiBot) {
+        aiBots.remove(aiBot);
     }
 
     /**
@@ -410,18 +424,13 @@ public class GameInstance extends Thread {
             gameStateHandler.incrementGameTimeIfPlayersPresent();
 
             // Safely get all bot states
-            aiBots.forEach(aiBot::update);
+            aiBots.forEach(aiBot::moveThread);
+            removalBots = aiBots.stream().filter(aiBot -> aiBot.getLives() < 1).toList();
+            removalBots.forEach(this::deleteAiFirst);
 
             // update bullets, check for collisions and remove out of bounds bullets
             bullets.forEach(Bullet::update);
-            bullets = collisionHandler.handleCollisions(bullets, players, monster, aiBots, collisionMap);
-
-
-
-            //Monster damage do
-            collisionHandler.monsterDamage(players, monster);
-            //players.forEach(Player::applyGravitation);
-
+            bullets = collisionHandler.handleCollisions(bullets, players, aiBots, collisionMap);
 
             float timeStep = 1 / 60f; // 60 updates per second
             int velocityIterations = 12; // Recommended for Box2D
@@ -430,15 +439,13 @@ public class GameInstance extends Thread {
 
             // construct gameStateMessage
             var gameStateMessage = gameStateHandler.getGameStateMessage(players, bullets, monster, aiBots);
+            removalBots.forEach(this::deleteAiSecond);
             // send the state of current game to all connected clients
             connections.forEach(connection -> connection.sendUDP(gameStateMessage));
             players.forEach(Player::updatePlayer);
 
-            // Monster follow player
-            monster.follow(players.getFirst(), players.getLast());
-
             // If any player is dead, end the game
-            if (players.stream().anyMatch(x -> x.getLives() == 0) || monster.getLives() == 0) {
+            if (players.stream().anyMatch(x -> x.getLives() == 0) || aiSpawned && aiBots.isEmpty()) {
                 // Use TCP to ensure that the last gameStateMessage reaches all clients
                 connections.forEach(connection -> connection.sendTCP(gameStateMessage));
                 disposeGame();

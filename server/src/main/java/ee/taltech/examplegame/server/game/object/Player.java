@@ -42,6 +42,7 @@ public class Player {
     private float velocityY = 0f;
     private Body body;
     private World world;
+    private long lastTimeShot;
 
     private int playerNumber;
 
@@ -83,10 +84,7 @@ public class Player {
             FixtureDef fdef = new FixtureDef();
             // Add collision filtering
             fdef.shape = shape;
-            fdef.density = 0;  // Adjust for desired mass
-//            fdef.friction = 0.0f; // Friction against other dynamic/static bodies (adjust!)
-//            fdef.restitution = 0f;
-//            body.setLinearDamping(0f);
+            fdef.friction = 0;
             Fixture fixture = body.createFixture(fdef);
             fixture.setUserData("player");
 
@@ -193,9 +191,13 @@ public class Player {
         );
     }
 
-    public void decreaseLives() {
-        if (lives > 0) {
-            setLives(getLives() - 1);
+    public void decreaseLives(int damage) {
+        long currentTime = System.currentTimeMillis();
+        if (currentTime - lastTimeShot > 1000) {
+            if (lives > 0) {
+                lives -= damage;
+            }
+            lastTimeShot = currentTime;
         }
     }
 

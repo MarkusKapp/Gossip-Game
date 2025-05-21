@@ -3,15 +3,24 @@ package ee.taltech.examplegame.server.game.object;
 import ee.taltech.examplegame.server.Ai.AStar;
 import ee.taltech.examplegame.server.game.GameInstance;
 import lombok.Getter;
+import lombok.Setter;
+import message.dto.Direction;
 import message.dto.aiBotState;
+
+import java.util.Arrays;
 import java.util.List;
 
 import java.util.concurrent.locks.ReentrantLock;
+
+import static constant.Constants.MONSTER_HEIGHT_IN_PIXELS;
+import static constant.Constants.MONSTER_LIVES_COUNT;
+import static constant.Constants.MONSTER_WIDTH_IN_PIXELS;
 
 /**
  * The type Ai bot.
  */
 @Getter
+@Setter
 public class aiBot {
     private static int currentId = 0;
     private final int netId;
@@ -21,10 +30,20 @@ public class aiBot {
 
     private float x;
     private float y;
-    private List<AStar.Node> path;
+    private int lives = MONSTER_LIVES_COUNT;
     private int[][] navigationMap;
     private long lastUpdateTime;
     private final int movementIntervalMs = 300; // Update every 100ms
+    private AStar.Node currentNode;
+    private final float stepSize = 1f; // pixels per second
+    private final float speed = 2f;
+    private float targetX = -1;
+    private float targetY = -1;
+    private static final long MOVE_DELAY = 500; // Move every 2 seconds
+    private static final long SHOOT_DELAY = 500;
+    private long lastMoveTime = 0;
+    private long lastShootTime = 0;
+    private AStar aStar;
 
     /**
      * Instantiates a new Ai bot.
@@ -40,74 +59,99 @@ public class aiBot {
         this.y = y;
         this.game = game;
         this.netId = currentId++;
-        this.navigationMap = transpose(map);
+        this.navigationMap = map;
         this.lastUpdateTime = System.currentTimeMillis();
         this.players = players;
+        aStar = new AStar(navigationMap);
     }
 
+
     /**
-     * Updates the bot's position (call this from game loop)
-     *
-     * @return true if position changed
+     * Update.
      */
-    public boolean update() {
+    public void moveThread() {
         long currentTime = System.currentTimeMillis();
-        if (currentTime - lastUpdateTime < movementIntervalMs) {
-            return false;
+
+        int aiX = (int) (x / 32f);
+        int aiY = (int) (y / 32f);
+        float tileSize = 32f;
+        int shortestLength = Integer.MAX_VALUE;
+        List<AStar.Node> bestPath = null;
+
+        for (Player player : players) {
+            int playerX = (int) ((player.getX() + 16) / tileSize);
+            int playerY = (int) ((player.getY() + 16) / tileSize);
+
+            // Bounds check
+            if (playerY < 0 || playerY >= navigationMap.length || playerX < 0 || playerX >= navigationMap[0].length)
+                continue;
+
+            // Skip invalid target
+            if (navigationMap[playerY][playerX] != 0) continue;
+
+            // Corrected path direction
+            List<AStar.Node> potentialPath = aStar.findPath(aiX, aiY, playerX, playerY);
+
+            if (potentialPath != null && potentialPath.size() < shortestLength) {
+                shortestLength = potentialPath.size();
+                bestPath = potentialPath;
+            }
+        }
+        if (bestPath == null) {
+            return;
         }
 
-        positionLock.lock();
-        try {
-            lastUpdateTime = currentTime;
-
-            if (path == null || path.isEmpty()) {
-                generateNewPath();
-                return false;
+        if (!bestPath.isEmpty()) {
+            bestPath.removeLast();
+            if (!bestPath.isEmpty()) {
+                AStar.Node node = bestPath.removeLast();
+                targetX = node.x * tileSize;
+                targetY = node.y * tileSize;
             }
+        }
 
-            AStar.Node nextNode = path.remove(0);
-            this.x = nextNode.x * 32;
-            this.y = nextNode.y * 32;
-            return true;
+        float dx = targetX - x;
+        float dy = targetY - y;
 
-        } finally {
-            positionLock.unlock();
+
+        float vx = 0, vy = 0;
+        if (Math.abs(dx) >= stepSize || Math.abs(dy) >= stepSize) {
+            if (Math.abs(dx) >= stepSize) vx = (dx > 0 ? 1 : -1) * speed;
+            if (Math.abs(dy) >= stepSize) vy = (dy > 0 ? 1 : -1) * speed;
+        }
+
+        x += vx;
+        y += vy;
+
+        // Handle shooting logic
+        if (currentTime - lastShootTime >= SHOOT_DELAY) {
+            lastShootTime = currentTime; // Update last shoot time
+            shoot(); // Call shoot method
         }
     }
 
-    /**
-     * Generates a path for the AI.
-     */
-    private void generateNewPath() {
-        int targetX, targetY;
-        int attempts = 0;
-        final int maxAttempts = 10;
-        int tileSize = 32;
+    public void shoot() {
+        for (Player player : players) {
+            float playerX = player.getX();
+            float playerY = player.getY();
 
-        do {
-            float playerX = players.getFirst().getX() - 16;
-            float playerY = players.getFirst().getY();
-
-            // Convert to tile coords and clamp safely
-            targetX = Math.min(Math.max((int)((playerX + tileSize) / tileSize), 0), navigationMap[0].length - 1);
-            targetY = Math.min(Math.max((int)((playerY + tileSize) / tileSize), 0), navigationMap.length - 1);
-
-            attempts++;
-            if (attempts > maxAttempts) {
-                System.out.println("Failed to find a valid target after " + maxAttempts + " tries.");
-                return;
+            if (Math.abs(playerY - y) < 24) { // Check if both are at the same Y level or close enough
+                if (playerX > x) {
+                    game.addBullet(new Bullet(x + MONSTER_WIDTH_IN_PIXELS / 2, y + MONSTER_HEIGHT_IN_PIXELS / 2, Direction.RIGHT, 1000));
+                } else if (playerX < x) {
+                    game.addBullet(new Bullet(x + MONSTER_WIDTH_IN_PIXELS / 2, y + MONSTER_HEIGHT_IN_PIXELS / 2, Direction.LEFT, 1000));
+                }
             }
 
-        } while ((navigationMap[targetY][targetX] != 0 || (targetX == (int)x && targetY == (int)y)));
-
-        this.path = new AStar(navigationMap).findPath((int)x, (int)y, targetX, targetY);
-        System.out.println("x " + x + "y " + y);
-//        Used for testing later
-//        if (this.path == null) {
-//            System.out.println("A* returned null path from " + (int)x + "," + (int)y + " to " + targetX + "," + targetY);
-//        } else {
-//            System.out.println("Path found: " + this.path);
-//        }
+            // Vertical shooting (same X level)
+            if (Math.abs(playerX - x) < 24) { // Check if both are at the same X level or close enough
+                if (playerY > y) {
+                    game.addBullet(new Bullet(x + MONSTER_WIDTH_IN_PIXELS / 2, y + MONSTER_HEIGHT_IN_PIXELS / 2, Direction.UP, 1000));
+                } else if (playerY < y) {
+                    game.addBullet(new Bullet(x + MONSTER_WIDTH_IN_PIXELS / 2, y + MONSTER_HEIGHT_IN_PIXELS / 2, Direction.DOWN, 1000));
+                }
+            }
+        }
     }
 
     /**
@@ -120,21 +164,11 @@ public class aiBot {
         state.setId(netId);
         state.setX(x);
         state.setY(y);
+        state.setLives(lives);
         return state;
     }
 
-    /**
-     * Flips the map the right way.
-     * @param map map of collisions
-     * @return correct map
-     */
-    private int[][] transpose(int[][] map) {
-        int[][] transposed = new int[map[0].length][map.length];
-        for (int y = 0; y < map.length; y++) {
-            for (int x = 0; x < map[0].length; x++) {
-                transposed[x][y] = map[y][x];
-            }
-        }
-        return transposed;
+    public void tookDamage() {
+        lives--;
     }
 }

@@ -6,16 +6,16 @@ public class Constants {
     public static final int PORT_TCP = 8086;
     public static final int PORT_UDP = 8092;
     // this should be changed depending on where the server is hosted
-    public static final String SERVER_IP = "localhost";
+    public static final String SERVER_IP = "100.99.43.119";
 
     // --- player constants ---
     public static final float PLAYER_SPEED = 2.0f;
-    public static final int PLAYER_LIVES_COUNT = 50;
+    public static final int PLAYER_LIVES_COUNT = 5;
     public static final float PLAYER_HEIGHT_IN_PIXELS = 42f;
     public static final float PLAYER_WIDTH_IN_PIXELS = 28f;
 
     // monster constants
-    public static final int MONSTER_LIVES_COUNT = 10;
+    public static final int MONSTER_LIVES_COUNT = 25;
     public static final float MONSTER_HEIGHT_IN_PIXELS = 32;
     public static final float MONSTER_WIDTH_IN_PIXELS = 32;
 

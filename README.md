@@ -26,6 +26,7 @@ Currently, the server is configured to run only one game instance at a time, wit
 6. Choose a character on both clients by pressing on them
 7. Press "Start Game" on both clients
 8. Start playing!
+9. For correct animations please put the monitor on 60 Hz!!
 
 ## Creators of the game
 

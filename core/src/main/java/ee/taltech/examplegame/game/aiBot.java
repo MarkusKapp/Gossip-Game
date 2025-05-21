@@ -11,8 +11,8 @@ public class aiBot{
     private float x;
     private float y;
     private int id;
-    public float moveX;
-    public float moveY;
+    private boolean delete;
+
 
     public aiBot(int id) {
         this.id = id;
@@ -38,7 +38,11 @@ public class aiBot{
         return id;
     }
 
+    public void deleteAi() {
+
+    }
+
     public void render(SpriteBatch spriteBatch) {
-        spriteBatch.draw(Sprites.aiBot, x, y, AIBOT_WIDTH_IN_PIXELS, AIBOT_HEIGHT_IN_PIXELS);
+        spriteBatch.draw(Sprites.monster, x, y, AIBOT_WIDTH_IN_PIXELS, AIBOT_HEIGHT_IN_PIXELS);
     }
 }

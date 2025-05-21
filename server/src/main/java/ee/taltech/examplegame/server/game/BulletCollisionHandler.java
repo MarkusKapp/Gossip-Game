@@ -3,7 +3,6 @@ package ee.taltech.examplegame.server.game;
 import com.esotericsoftware.minlog.Log;
 import ee.taltech.examplegame.server.game.object.Bullet;
 import ee.taltech.examplegame.server.game.object.Player;
-import ee.taltech.examplegame.server.game.object.Monster;
 import ee.taltech.examplegame.server.game.object.aiBot;
 
 import java.awt.Rectangle;
@@ -18,8 +17,7 @@ import static constant.Constants.ARENA_UPPER_BOUND_X;
 import static constant.Constants.ARENA_UPPER_BOUND_Y;
 import static constant.Constants.PLAYER_HEIGHT_IN_PIXELS;
 import static constant.Constants.PLAYER_WIDTH_IN_PIXELS;
-import static constant.Constants.MONSTER_HEIGHT_IN_PIXELS;
-import static constant.Constants.MONSTER_WIDTH_IN_PIXELS;
+
 
 
 
@@ -38,9 +36,8 @@ public class BulletCollisionHandler {
      * @param players The list of players to check for collisions.
      * @return A list of remaining bullets after handling collisions.
      */
-    public List<Bullet> handleCollisions(List<Bullet> bullets, List<Player> players, Monster monster, List<aiBot> aibots, int[][] collisionmap) {
+    public List<Bullet> handleCollisions(List<Bullet> bullets, List<Player> players, List<aiBot> aibots, int[][] collisionmap) {
         List<Bullet> bulletsToBeRemoved = new ArrayList<>();
-        Rectangle monsterhitbox = (monster != null) ? constructMonsterHitBox(monster) : null;
 
         for (Bullet bullet : bullets) {
             boolean hitSomething = false;
@@ -48,7 +45,7 @@ public class BulletCollisionHandler {
             int tileX = (int)(bullet.getX() / 32f);
             int tileY = (int)(bullet.getY() / 32f);
             if (tileX >= 0 && tileY >= 0 && tileX < 1020 && tileY < 960) {
-                if (collisionmap[tileX][tileY] == 1) {
+                if (collisionmap[tileY][tileX] == 1) {
                     bulletsToBeRemoved.add(bullet);
                     Log.info("wall hit ");
                     hitSomething = true;
@@ -59,24 +56,21 @@ public class BulletCollisionHandler {
             for (Player player : players) {
                 Rectangle playerhitBox = constructPlayerHitBox(player);
                 if (bullet.getShotById() != player.getId() && playerhitBox.contains(bullet.getX(), bullet.getY())) {
-                    player.decreaseLives();
+                    player.decreaseLives(1);
                     bulletsToBeRemoved.add(bullet);
                     Log.info("Player with id " + player.getId() + " was hit. " + player.getState() + " lives left.");
                     hitSomething = true;
                     break;
                 }
-                if (monster != null) {
-                if (playerhitBox.contains(monster.getX(), monster.getY())) {
-                    player.decreaseLives();
-                    monster.move();
-                    hitSomething = true;
-                    Log.info("Hit by monster");
-                    break;
-                }
                 for (aiBot aibot : aibots) {
                     Rectangle aibotHitBox = constructAiBotHitBox(aibot);
-                    if (aibotHitBox.contains(bullet.getX(), bullet.getY())) {
+                    if (aibotHitBox.contains(playerhitBox)) {
+                        player.decreaseLives(2);
+                        break;
+                    }
+                    if (aibotHitBox.contains(bullet.getX(), bullet.getY()) && bullet.getShotById() != 1000) {
                         bulletsToBeRemoved.add(bullet);
+                        aibot.tookDamage();
                         hitSomething = true;
                         break;
                     }
@@ -84,33 +78,10 @@ public class BulletCollisionHandler {
                 }
             }
 
-            if (!hitSomething && monster != null && monsterhitbox.contains(bullet.getX(), bullet.getY())) {
-                System.out.println("HIRT");
-                monster.decreaseLives();
-                bulletsToBeRemoved.add(bullet);
-                monster.move();
-            }
-        }
-
         bulletsToBeRemoved.addAll(findOutOfBoundsBullets(bullets));
         bullets.removeAll(bulletsToBeRemoved);
 
         return bullets;
-    }
-
-    /**
-     * Checks if monster is inside player, if so then does damage and moves on.
-     */
-    public void monsterDamage(List<Player> players, Monster monster) {
-        Rectangle monsterHitBox = constructMonsterHitBox(monster);
-        for (Player player : players) {
-            Rectangle playerhitBox = constructPlayerHitBox(player);
-            if (playerhitBox.intersects(monsterHitBox)) {
-                player.decreaseLives();
-                monster.move();
-                Log.info("Hit by monster");
-            }
-        }
     }
 
     /**
@@ -160,15 +131,4 @@ public class BulletCollisionHandler {
                 (int) (AIBOT_HEIGHT_IN_PIXELS)
             );
     }
-
-    private Rectangle constructMonsterHitBox(Monster monster) {
-        return
-            new Rectangle(
-                (int) (monster.getX()),  // bottom left corner coordinates
-                (int) (monster.getY()),  // bottom left corner coordinates
-                (int) MONSTER_WIDTH_IN_PIXELS,  // rectangle width
-                (int) MONSTER_HEIGHT_IN_PIXELS  // rectangle height
-            );
-    }
-
 }

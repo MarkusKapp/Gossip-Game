@@ -33,9 +33,9 @@ public class Hud {
     private final Integer localPLayerId;
 
     // Initialize HUD labels with placeholder values, which can later be updated as the game state changes
-    private final Label localPlayerNameLabel = createLabelWithBackground("You", Color.GREEN, LABEL_SIZE);
+    private final Label localPlayerNameLabel = createLabelWithBackground("Triinu", Color.GREEN, LABEL_SIZE);
     private final Label timeLabel = createLabelWithBackground("0:00", Color.WHITE, LABEL_SIZE);
-    private final Label remotePlayerNameLabel = createLabelWithBackground("Enemy", Color.WHITE, LABEL_SIZE);
+    private final Label remotePlayerNameLabel = createLabelWithBackground("Erki", Color.WHITE, LABEL_SIZE);
     private final Label monsterNameLabel = createLabelWithBackground("Monster", Color.RED, LABEL_SIZE);
 
     private final Label localPlayerLivesLabel = createLabelWithBackground(INITIAL_LIVES_COUNT, Color.RED, LABEL_SIZE);
@@ -87,12 +87,11 @@ public class Hud {
 
         // Second row: player lives
         table.add(localPlayerLivesLabel);
-        table.add(monsterNameLabel);  // empty label as a placeholder for alignment
+        table.add(emptyLabel);  // empty label as a placeholder for alignment
         table.add(remotePlayerLivesLabel);
         table.row().expandX();
 
         table.add(emptyLabel);
-        table.add(monsterLivesLabel);
         table.add(emptyLabel);
         table.row().expand();
 
@@ -146,15 +145,12 @@ public class Hud {
             gameStatusLabel.setText("");  // Remove "Waiting for other players ..."
         }
         for (PlayerState player : gameState.getPlayerStates()) {
-            if (player.getId() == localPLayerId && player.getLives() == 0) {
+            if (gameState.getPlayerStates().stream().anyMatch(playerState -> playerState.getLives() < 1)) {
                 gameStatusLabel.getStyle().fontColor = Color.RED;  // Make displayed game status message red
                 gameStatusLabel.setText("You lost");
-            } else if (player.getId() != localPLayerId && player.getLives() == 0) {
+            } else if (!gameState.getAiBotStates().isEmpty() && gameState.getAiBotStates().stream().allMatch(aiBotState -> aiBotState.getLives() < 1)) {
                 gameStatusLabel.getStyle().fontColor = Color.GREEN;  // Make displayed game status message green
-                gameStatusLabel.setText("You won");
-            } else if (gameState.getMonsterState().getLives() == 0) {
-                gameStatusLabel.getStyle().fontColor = Color.GREEN;  // Make displayed game status message green
-                gameStatusLabel.setText("YALL WON");
+                gameStatusLabel.setText("YOU HAVE BEHEADED THE EVIL");
             }
         }
     }
