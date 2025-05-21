@@ -11,6 +11,7 @@ public class aiBot{
     private float x;
     private float y;
     private int id;
+    private boolean delete;
 
 
     public aiBot(int id) {
@@ -35,6 +36,10 @@ public class aiBot{
 
     public int getId() {
         return id;
+    }
+
+    public void deleteAi() {
+
     }
 
     public void render(SpriteBatch spriteBatch) {
