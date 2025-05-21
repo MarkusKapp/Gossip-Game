@@ -57,7 +57,6 @@ public class aiBot {
         this.game = game;
         this.netId = currentId++;
         this.navigationMap = map;
-        System.out.println(Arrays.deepToString(navigationMap));
         this.lastUpdateTime = System.currentTimeMillis();
         this.players = players;
         aStar = new AStar(navigationMap);
@@ -81,7 +80,8 @@ public class aiBot {
             int playerY = (int) ((player.getY() + 16) / tileSize);
 
             // Bounds check
-            if (playerY < 0 || playerY >= navigationMap.length || playerX < 0 || playerX >= navigationMap[0].length) continue;
+            if (playerY < 0 || playerY >= navigationMap.length || playerX < 0 || playerX >= navigationMap[0].length)
+                continue;
 
             // Skip invalid target
             if (navigationMap[playerY][playerX] != 0) continue;
@@ -94,44 +94,31 @@ public class aiBot {
                 bestPath = potentialPath;
             }
         }
-        if (bestPath != null) {
-            System.out.println(bestPath.size() + "bestpath size");
-        } else {
-            System.out.println("ILLEGAL SHIIII");
+        if (bestPath == null) {
+            return;
         }
 
-        if ((targetX == -1 && targetY == -1) && bestPath != null && !bestPath.isEmpty()) {
-            AStar.Node node = bestPath.remove(0);
-            targetX = node.x * tileSize;
-            targetY = node.y * tileSize;
+        if (!bestPath.isEmpty()) {
+            bestPath.removeLast();
+            if (!bestPath.isEmpty()) {
+                AStar.Node node = bestPath.removeLast();
+                targetX = node.x * tileSize;
+                targetY = node.y * tileSize;
+            }
         }
 
         float dx = targetX - x;
         float dy = targetY - y;
 
-        // Only allow one axis of movement at a time (prioritize X first, or Y if X is aligned)
-        float vx = 0, vy = 0;
-        if (Math.abs(dx) > stepSize) {
-            vx = (dx > 0 ? 1 : -1) * stepSize;
-        } else if (Math.abs(dy) > stepSize) {
-            vy = (dy > 0 ? 1 : -1) * stepSize;
-        } else {
-            // Snap to target and get next path node
-            x = targetX;
-            y = targetY;
-            targetX = -1;
-            targetY = -1;
 
-            if (bestPath != null && !bestPath.isEmpty()) {
-                AStar.Node nextNode = bestPath.remove(0);
-                targetX = nextNode.x * tileSize;
-                targetY = nextNode.y * tileSize;
-            }
+        float vx = 0, vy = 0;
+        if (Math.abs(dx) >= stepSize || Math.abs(dy) >= stepSize) {
+            if (Math.abs(dx) >= stepSize) vx = (dx > 0 ? 1 : -1) * stepSize;
+            if (Math.abs(dy) >= stepSize) vy = (dy > 0 ? 1 : -1) * stepSize;
         }
 
         x += vx;
         y += vy;
-
 
         // Handle shooting logic
         if (currentTime - lastShootTime >= SHOOT_DELAY) {
@@ -141,27 +128,27 @@ public class aiBot {
     }
 
     public void shoot() {
-            for (Player player : players) {
-                float playerX = player.getX();
-                float playerY = player.getY();
+        for (Player player : players) {
+            float playerX = player.getX();
+            float playerY = player.getY();
 
-                if (Math.abs(playerY - y) < 24) { // Check if both are at the same Y level or close enough
-                    if (playerX > x) {
-                        game.addBullet(new Bullet(x + MONSTER_WIDTH_IN_PIXELS / 2, y + MONSTER_HEIGHT_IN_PIXELS / 2, Direction.RIGHT, 1000));
-                    } else if (playerX < x) {
-                        game.addBullet(new Bullet(x + MONSTER_WIDTH_IN_PIXELS / 2, y + MONSTER_HEIGHT_IN_PIXELS / 2, Direction.LEFT, 1000));
-                    }
-                }
-
-                // Vertical shooting (same X level)
-                if (Math.abs(playerX - x) < 24) { // Check if both are at the same X level or close enough
-                    if (playerY > y) {
-                        game.addBullet(new Bullet(x + MONSTER_WIDTH_IN_PIXELS / 2, y + MONSTER_HEIGHT_IN_PIXELS / 2, Direction.UP, 1000));
-                    } else if (playerY < y) {
-                        game.addBullet(new Bullet(x + MONSTER_WIDTH_IN_PIXELS / 2, y + MONSTER_HEIGHT_IN_PIXELS / 2, Direction.DOWN, 1000));
-                    }
+            if (Math.abs(playerY - y) < 24) { // Check if both are at the same Y level or close enough
+                if (playerX > x) {
+                    game.addBullet(new Bullet(x + MONSTER_WIDTH_IN_PIXELS / 2, y + MONSTER_HEIGHT_IN_PIXELS / 2, Direction.RIGHT, 1000));
+                } else if (playerX < x) {
+                    game.addBullet(new Bullet(x + MONSTER_WIDTH_IN_PIXELS / 2, y + MONSTER_HEIGHT_IN_PIXELS / 2, Direction.LEFT, 1000));
                 }
             }
+
+            // Vertical shooting (same X level)
+            if (Math.abs(playerX - x) < 24) { // Check if both are at the same X level or close enough
+                if (playerY > y) {
+                    game.addBullet(new Bullet(x + MONSTER_WIDTH_IN_PIXELS / 2, y + MONSTER_HEIGHT_IN_PIXELS / 2, Direction.UP, 1000));
+                } else if (playerY < y) {
+                    game.addBullet(new Bullet(x + MONSTER_WIDTH_IN_PIXELS / 2, y + MONSTER_HEIGHT_IN_PIXELS / 2, Direction.DOWN, 1000));
+                }
+            }
+        }
     }
 
     /**

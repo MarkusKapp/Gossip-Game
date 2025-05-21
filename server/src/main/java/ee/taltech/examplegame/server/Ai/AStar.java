@@ -2,13 +2,7 @@ package ee.taltech.examplegame.server.Ai;
 
 import lombok.Getter;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.HashSet;
-import java.util.List;
-import java.util.PriorityQueue;
-import java.util.Set;
+import java.util.*;
 
 /**
  * The type A star.
@@ -81,7 +75,7 @@ public class AStar {
      * @return the list
      */
     public List<Node> findPath(int srcX, int srcY, int dstX, int dstY) {
-        List<Node> path = new ArrayList<>();
+        List<Node> path = new LinkedList<>();
         PriorityQueue<Node> openSet = new PriorityQueue<>(Comparator.comparingInt(Node::getFScore));
         openSet.add(new Node(srcX, srcY));
         Set<Node> closedSet = new HashSet<>();
@@ -94,6 +88,7 @@ public class AStar {
                     path.add(current);
                     current = current.parent;
                 }
+
                 return path;
             }
 
@@ -123,4 +118,5 @@ public class AStar {
 
         return null;
     }
+
 }
