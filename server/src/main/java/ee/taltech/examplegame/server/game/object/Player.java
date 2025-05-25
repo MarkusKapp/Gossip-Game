@@ -120,7 +120,7 @@ public class Player {
         }
 
         if (direction == Direction.UP) {
-            body.applyLinearImpulse(new Vector2(0, JUMP), body.getWorldCenter(), true);
+            jump();
         } else if (direction == Direction.RIGHT && body.getLinearVelocity().x <= MOVE_RIGHT) {
             body.setLinearVelocity(MOVE_RIGHT, body.getLinearVelocity().y);
         }
@@ -141,7 +141,6 @@ public class Player {
             body.applyLinearImpulse(new Vector2(0, JUMP), body.getWorldCenter(), true);
 
             // Set isGrounded to false as the player is now in the air
-            isGrounded = false;
         }
     }
 
