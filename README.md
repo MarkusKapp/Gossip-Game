@@ -10,8 +10,10 @@ Currently, the server is configured to run only one game instance at a time, wit
 - On the title screen, press "Start" to begin a new game or "Exit" to close the application.
 - Wait for the second player to join—the game will begin automatically.
 - Both players can move using the WASD keys and shoot bullets using the arrow keys.
+- Parkour up and help each other on both buttons.
+- When both buttons are pressed then the AI monsters spawn
 - Theres a monster both players can shoot at currently
-- Each bullet hit decreases the opponent’s lives by 1. The game ends when one player’s lives reach 0 or the monster dies from several hits.
+- Each bullet hit decreases the monster’s lives by 1. The game ends when one player’s lives reach 0 or the monster dies from several hits.
 - Once the game is over, you have to close the game and start again to play it.
 
 ## How to run
